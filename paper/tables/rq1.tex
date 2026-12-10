@@ -2,7 +2,7 @@
   \caption{RQ1 and RQ2, hand-picked sample: predicting hedge funds' quarterly trades, test period
   2022Q1--2026Q2 (\testrowsM{} positions). Fund acc.\ is accuracy averaged over funds; AUC ranks
   BUY against SELL from each model's continuous score. Foundation models are zero-shot on each
-  position's share history. Best value in each column in bold; fund accuracy is the primary metric.}
+  position's share history. Best value in each column in bold; fund accuracy is the primary metric. LightGBM is the main model because it gives the class probabilities used in RQ3; the LSTM leads on fund accuracy by under a point.}
   \label{tab:rq1}
   \small
   \setlength{\tabcolsep}{3pt}

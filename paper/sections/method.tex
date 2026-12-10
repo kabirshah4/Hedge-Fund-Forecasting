@@ -69,9 +69,11 @@ and policy uncertainty as covariates. A Chronos model pre-trained from scratch
 on U.S.\ stock returns up to 2020~\cite{rahimikia2025tsfm}
 (\texttt{FinText/Chronos\_Small\_2020\_US}), which has never seen our
 validation or test years, forecasts the position's quarterly log changes.
-Each model returns nine quantiles (deciles 0.1--0.9), from which we compute
-$P(\text{up}>1\%) - P(\text{down}>1\%)$. Two cut-offs chosen on 2021 turn this
-score into a label, and we also evaluate how well the score ranks (AUC).
+Each model forecasts the next share count as nine quantiles. From them we
+score each position by the chance of a rise above 1\% minus the chance of a
+fall below $-1\%$. Two cut-offs on this score, set on 2021, turn it into
+BUY, HOLD or SELL; we also report how well the score alone ranks BUYs above
+SELLs (AUC).
 \emph{Foundation models, trained:} Chronos-2 is also fine-tuned (all
 weights, 2,000 steps, learning rate $10^{-5}$) on every position's share
 history ending in the training period, with returns as a covariate and 2021
@@ -118,11 +120,12 @@ primary test uses the pre-disclosure window: from the end of quarter $t$ to the
 day the fund's 13F for $t$ became public (its first filing, capped at the
 45-day deadline). For each trade we take the stock's dividend-adjusted return
 over this window minus the average universe stock's return, and average across
-trades each quarter. We form three spreads, signed so that a positive value means the
-surprising trades did better: \emph{sells} (predicted minus surprise sells),
-\emph{buys} (surprise minus predicted buys), and \emph{stocks} (least minus
-most predictable quintile of stocks, by the share of their holders' trades
-the model predicted). We test the \rqthreequartersM{}
+trades each quarter. We form three spreads. Each is signed so that a positive value means the
+surprising trades did better. \emph{Sells:} the return of predicted sells
+minus surprise sells.
+\emph{Buys:} surprise buys minus predicted buys. \emph{Stocks:} we rank
+stocks by how many of their holders' trades the model predicted, and take
+the least minus the most predictable fifth. We test the \rqthreequartersM{}
 quarterly spreads (2022Q1--2026Q1; our prices end at 2026Q2's quarter-end) with Newey--West standard errors (one lag)
 and $t$-distribution $p$-values, and correct for multiple testing with Holm's
 method within each sample and across samples. The main secondary test uses a size- and momentum-matched

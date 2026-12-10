@@ -43,10 +43,11 @@ random BUY above a random SELL with probability \aucbsM{}. Macro-F1 rises
 from \majfoneM{} to \lgbfoneM, a larger jump only because the majority
 baseline always predicts one class.
 
-For the hedge funds the gain stays positive in most alternatives of
-Table~\ref{tab:samples}: other HOLD bands, large trades only, yearly
-retraining, firm types, dollar weights, and other validation years
-(\valloM--\valhiM). There are four exceptions. The per-fund protocol
+How stable is the gain? For the hand-picked funds it stays positive but
+often smaller under the alternatives of Table~\ref{tab:samples} (other HOLD
+bands, large trades only, labels net of scaling), and it is \valloM--\valhiM{}
+with other validation years. It is not significant in four cases, so it
+should be read as a gain of a few points, specific to the period. The four cases: the per-fund protocol
 of~\cite{cohen2026mimicking} (one model per fund) falls below the baseline,
 as one fund's history is too short; pooling funds over the same blocks
 restores the gain. On N-PORT's six-quarter training window the hand-picked
@@ -74,7 +75,7 @@ three draws per rule):
   \item a rule on a feature the model does not see: \hardhidden\%, the part
   visible through correlated inputs;
   \item a rule on only 20\% of positions (about \hardweakatt{} attainable
-  points, the size of the real effect): planted funds gain \hardweakdiff{}
+  points, the size of the lookup-table gain above): planted funds gain \hardweakdiff{}
   points more than the others, in \hardweakpos{} of \hardweakn{} draws.
 \end{itemize}
 So a rule on observed features worth more than a few points of accuracy
