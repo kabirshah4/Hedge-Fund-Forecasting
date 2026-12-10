@@ -5,7 +5,7 @@
 
 \subsection{RQ1: How predictable are hedge funds' trades?}
 
-Hedge fund trades are only modestly predictable (Table~\ref{tab:rq1}).
+\textbf{Takeaway: hedge fund trades are predictable mostly from habit.}
 LightGBM raises mean per-fund accuracy from \baseM\% for each fund's majority
 action to \lgbM\%, a gain of \gainM{} points (95\% CI \gainloM{} to
 \gainhiM{} resampling funds; \twowayloM{} to \twowayhiM{} resampling funds and
@@ -13,7 +13,7 @@ quarters together, which allows for common shocks). The gain appears
 in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
 \dmtminall$ in the other samples). The model class matters little: logistic
 regression reaches \logitM\% and an LSTM over each position's last eight
-quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\%. The LSTM is slightly ahead on this metric; we keep
+quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\%. The LSTM is slightly ahead on this metric (\lstmgainM{} points [\lstmloM, \lstmhiM], median fund \lstmmedM); we keep
 LightGBM, which gives the class probabilities used below and is best on the
 three other metrics, the RQ1 conclusions are the same with the LSTM. Simple rules do not beat the baseline, and the
 model relies mostly on fund identity, the position's weight and rank, and
@@ -43,11 +43,11 @@ baseline always predicts one direction.
 For the hedge funds the gain stays positive under the alternatives in
 Table~\ref{tab:samples} (training weights, HOLD band, large trades, yearly
 retraining, other validation years: \valloM--\valhiM, firm types, dollar
-weights), with three exceptions. The per-fund protocol
+weights), with four exceptions. The per-fund protocol
 of~\cite{cohen2026mimicking} (one model per fund) falls below the baseline,
 as one fund's history is too short; pooling funds over the same blocks
 restores the gain. On N-PORT's six-quarter training window the hand-picked
-gain is not significant, and long-only large trades show none. Labels net of fund-wide scaling (\relabM\% relabelled) leave
+gain is not significant, as it is in the earlier test period (\earlyM{} [\earlyloM, \earlyhiM]), and long-only large trades show none. Labels net of fund-wide scaling (\relabM\% relabelled) leave
 \activegainM{} points, and dropping positions under \$1 million leaves
 \bigposgainM.
 
@@ -88,7 +88,8 @@ are less predictable. Long-only managers hold far more HOLD positions
 (\holdL\% of labels against \holdM\%), but the model's gain is similar
 (\gainL{} points [\gainloL, \gainhiL], \errredL\% of errors fixed); the
 long-only advantage over the hand-picked hedge funds, \diffgainM{}
-[\diffgainloM, \diffgainhiM], is not significant, but its 90\% interval
+[\diffgainloM, \diffgainhiM], is not significant, but its 90\% interval (the one used for
+equivalence tests)
 reaches \eqhiML{} points, so a moderate advantage cannot be ruled out.
 Against individual N-PORT mutual funds, the unit of~\cite{cohen2026mimicking},
 the evidence is sharper: these \activeN{} funds gain \gainN{} points
@@ -128,9 +129,9 @@ together; we cannot tell which of them matters.
   \label{fig:gap}
 \end{figure}
 
-\subsection{What drives the low predictability?}
+\subsection{Direction is predictable, stock selection is not}
 
-Stock selection, not fund-wide direction, is what stays unpredictable. An
+\textbf{Takeaway: what no model of public holdings recovers is which stocks a fund trades.} An
 oracle told each fund's actual net direction in quarter $t$ gains only
 \oraclegainM{} points, and adding the fund's actual quarter-$t$ buy share to
 LightGBM raises the gain to \lgboraclegainM{} points (\lgboraclegainA{} to
@@ -143,7 +144,7 @@ correlation \rhoholdingsM{} [\rhoholdingsloM, \rhoholdingshiM]).
 
 \subsection{RQ2: Do foundation models and news help?}
 
-Zero-shot, none of the three foundation models significantly beats the
+\textbf{Takeaway: no variant helps.} Zero-shot, none of the three foundation models significantly beats the
 majority baseline in mean per-fund accuracy (Table~\ref{tab:rq1}): Chronos-2 reaches
 \chronosM\%, TimesFM~2.5 \timesfmM\%, and the Chronos model pre-trained only on
 U.S.\ stock returns up to 2020 \fintextM\%. Diebold--Mariano tests find
@@ -182,7 +183,7 @@ We test these models as share-history forecasters, not with a classification hea
 
 \input{tables/rq3main}
 
-Apart from one sample-specific result, they do not. The primary test uses
+\textbf{Takeaway: apart from one sample-specific result, they do not.} The primary test uses
 the window in which only the fund knew its trades: from the end of quarter
 $t$ to the day its 13F for $t$ became public (median \filinglagmedian{} days),
 over \rqthreequartersM{} quarters. Spreads are per window, not per month. Because the model barely beats each fund's

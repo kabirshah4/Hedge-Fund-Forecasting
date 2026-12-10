@@ -1,22 +1,20 @@
 \begin{abstract}
 Machine learning is reported to predict the direction of 71\% of mutual fund
-managers' trades. We ask whether hedge funds, whose only public record of
-positions is the quarterly 13F filing, are as predictable, and why our
-numbers differ. With free SEC filings from 2013 to 2026 and one fixed
-pipeline, we predict the buy, hold, or sell action on each existing position
-in the 500 most widely held U.S.\ stocks, and which stocks a fund newly buys,
-for hand-picked and rule-selected hedge funds, active long-only managers,
-and N-PORT mutual funds. Hedge fund trades are predictable mainly from
-habit: a gradient-boosted model beats each fund's majority action by
-\gainM{} points of mean per-fund accuracy (95\% CI \gainloM{} to \gainhiM), the median fund gains
-nothing, and new positions are predicted almost as well by re-entering past
-holdings. We rule out differences larger than \eqmarginMN{} points from
-individual mutual funds but cannot rule out a moderate long-only advantage.
-Changing one factor at a time toward the 71\% study (its model and protocol,
-fund-level data, history, period, labels net of flows) never lifts accuracy
-above \gapbest\%. Time-series foundation models used as forecasters of share histories,
-zero-shot or fine-tuned, and news add less than half a point in point estimates. The pipeline recovers planted interaction
-and noisy rules but signals of one to two points are at the edge of
-detection, and with \rqthreequartersM{} quarters unpredicted trades show no
-robust extra return, without ruling out mutual-fund-sized effects.
+managers' trades. We ask whether hedge funds, seen only through quarterly 13F
+filings, are as predictable. One pipeline on free SEC data from 2013 to 2026
+predicts the buy, hold, or sell action on each existing position for hedge
+funds, long-only managers, and N-PORT mutual funds. Three findings stand out.
+First, hedge fund trades are predictable mainly from habit: gradient boosting
+beats each fund's own majority action by \gainM{} points of mean per-fund
+accuracy (95\% CI \gainloM{} to \gainhiM), the median fund gains nothing, and
+differences from individual mutual funds above \eqmarginMN{} points are
+ruled out. Second,
+what stays unpredictable is which stocks a fund trades, not which way: told
+each fund's actual net direction, the model gains only \lgboraclegainM{}
+points. No factor we can move toward the 71\% study closes the gap, so it is
+not specific to hedge funds. Third, time-series foundation models used as
+forecasters of share histories, and news, add under half a point in point estimates, and
+unpredicted trades earn no robust extra return. Planted rules on observed
+features are recovered at \hardnoisylo\% or more, but a rule on an unseen
+feature only at \hardhidden\%.
 \end{abstract}

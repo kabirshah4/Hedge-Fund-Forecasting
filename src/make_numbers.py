@@ -337,15 +337,12 @@ def samples_table():
                        ("\\quad SELL/BUY/HOLD (\\%)", "mix"), ("Test cases", "test"), ("Training window", "train"),
                        ("\\midrule Majority baseline", "base"), ("Gain [95\\% CI]", "gain"),
                        ("Baseline errors fixed", "err"),
-                       ("Fund-weighted training, gain", "fw"),
-                       ("BUY vs.\\ SELL only, gain", "bs"), ("HOLD band $\\pm5\\%$, gain", "hb"),
+("HOLD band $\\pm5\\%$, gain", "hb"),
                        ("Large trades only ($\\pm25\\%$ band), gain", "large"),
                        ("Labels net of fund-wide scaling, gain", "act"),
-                       ("Positions worth \\$1m or more, gain", "big"),
                        ("\\midrule Per-fund protocol of~\\cite{cohen2026mimicking}: LightGBM", "prot"),
-                       ("\\quad logistic regression", "protlogit"), ("\\quad LSTM", "protlstm"),
                        ("\\quad pooled LightGBM", "pool"),
-                       ("\\midrule Same training window: gain", "short"), ("\\quad errors fixed", "shorterr"),
+                       ("\\midrule Same training window: gain", "short"),
                        ("\\midrule New positions: AUC (re-entry rule)", "eauc"),
                        ("\\quad top-$k$ hit rate (random)", "ehit"),
                        ("\\midrule Oracle (fund's direction at $t$), gain", "oracle"),
@@ -529,7 +526,7 @@ def rq3_main():
              r"  \caption{RQ3: return spreads before disclosure, from the end of quarter $t$ to the day each",
              r"  fund's 13F for $t$ became public (at most 45 days), in excess of the average universe stock;",
              r"  \% per window, averaged over \rqthreequartersM{} quarters (Newey--West $t$). Primary tests show Holm-adjusted",
-             r"  $p$-values within each sample in brackets. Positive values mean surprising trades did better.}",
+             r"  $p$-values within each sample in brackets; values in parentheses are $t$-statistics. Positive values mean surprising trades did better.}",
              r"  \label{tab:rq3main}", r"  \footnotesize", r"  \setlength{\tabcolsep}{1pt}",
              r"  \begin{tabular}{@{}lccc@{}}", r"    \toprule",
              r"     & \multicolumn{2}{c}{Hedge funds} & Long-only \\ \cmidrule(lr){2-3}",
@@ -543,13 +540,8 @@ def rq3_main():
         lines.append(f"    {label} & " + " & ".join(cell(k, test, True) for k in "MAL") + r" \\")
         if test == "sells":
             lines.append(r"    \quad Holm over all nine & " + " & ".join(holm_all(k) for k in "MAL") + r" \\")
-    lines.append(r"    \multicolumn{4}{@{}l}{\emph{Secondary}} \\")
-    for label, test in [("All buys $-$ sells", "unconditional"),
-                        ("Sells, size--mom. adj.", "sells (size-momentum adjusted)"),
-                        ("Sells, intensity", "intensity sells"),
-                        ("Sells, within fund", "sells (within fund-quarter)"),
-                        ("Sells, after filing", "sells (after filing, copier)"),
-                        ("Buys, after filing", "buys (after filing, copier)")]:
+    lines.append(r"    \multicolumn{4}{@{}l}{\emph{Secondary (others in the repository)}} \\")
+    for label, test in [("Sells, size--mom. adj.", "sells (size-momentum adjusted)")]:
         lines.append(f"    {label} & " + " & ".join(cell(k, test) for k in "MAL") + r" \\")
     lines += [r"    \bottomrule", r"  \end{tabular}", r"\end{table}"]
     (TAB / "rq3main.tex").write_text("\n".join(lines) + "\n")
@@ -563,6 +555,12 @@ def rq3_main():
             m(f"{key}{k}", num(r["mean_pct"], 2, sign=True)); m(f"{key}t{k}", num(r["t"]))
         m(f"pdsellsholm{k}", f"{g(k, 'sells')['p_holm']:.3f}")
         m(f"fillcov{k}", num(g(k, "fill coverage")["mean_pct"], 0))
+
+
+def lstm_ci():
+    r = pd.read_csv(ROOT / "experiments" / "rq1_lstm_ci.csv").iloc[0]
+    m("lstmgainM", num(r["gain_points"], sign=True)); m("lstmloM", num(r["ci95_low"]))
+    m("lstmhiM", num(r["ci95_high"])); m("lstmmedM", num(r["median_fund_gain"], sign=True))
 
 
 def f1_numbers():
@@ -584,6 +582,11 @@ def survivors():
     m("advdead", str(int((last < pd.Timestamp("2026-03-31")).sum())))
     m("advdeadpre", str(int((last < pd.Timestamp("2022-01-01")).sum())))
     m("advn", str(int(len(last))))
+    L = pd.read_parquet(ROOT / "data/processed_adv/labels.parquet", columns=["fund", "period"])
+    L["period"] = pd.to_datetime(L["period"])
+    m("advlab", str(int(L["fund"].nunique())))
+    m("advtestfile", str(int((last >= pd.Timestamp("2022-01-01")).sum())))
+    m("advtestlab", str(int(L.loc[L["period"] >= "2022-03-31", "fund"].nunique())))
 
 
 def data_quality():
@@ -874,7 +877,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, survivors, val_sens, f1_numbers, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()
