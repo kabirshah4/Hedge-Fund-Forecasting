@@ -66,57 +66,55 @@ also habit, and the surprising ones earn no more before disclosure
 (\entryretM\%, $t = \entryrettM$; \entryretA{} and \entryretL{} elsewhere).
 
 \paragraph{Can the pipeline find predictability where it exists?} A null
-only means something if a positive could have been found
-(Table~\ref{tab:controls}). We plant rules in a random quarter of the funds.
-The model recovers \hardint\% of the attainable gain when the rule is an
-interaction of two features neither of which is informative alone, and
-\hardnoisylo--\hardnoisyhi\% when the rule is probabilistic; for a rule on a
-feature the model does not see, it recovers \hardhidden\%, the part visible
-through correlated inputs. When the rule touches only 20\% of a fund's
-positions (about \hardweakatt{} attainable points, the size of the real
-effect), the gain on planted funds exceeds that on the others by
-\hardweakdiff{} points on average, in \hardweakpos{} of \hardweakn{} draws. Recovered shares are means of
-per-draw ratios over three draws per rule.
-Signals of a few points are thus at the edge of detection, but anything
-larger would have been found; real hedge fund trades carry little of it.
+means something only if a positive could have been found
+(Table~\ref{tab:controls}). We plant rules in a random quarter of the funds
+and measure how much of the attainable gain the model recovers (mean over
+three draws per rule):
+\begin{itemize}
+  \item an interaction of two features, each useless alone: \hardint\%;
+  \item probabilistic rules: \hardnoisylo--\hardnoisyhi\%;
+  \item a rule on a feature the model does not see: \hardhidden\%, the part
+  visible through correlated inputs;
+  \item a rule on only 20\% of positions (about \hardweakatt{} attainable
+  points, the size of the real effect): planted funds gain \hardweakdiff{}
+  points more than the others, in \hardweakpos{} of \hardweakn{} draws.
+\end{itemize}
+Signals on observed features of more than a few points would have been
+found; smaller ones, and private signals the model cannot see, may not be.
 
 \input{tables/controls}
 
 \paragraph{Hedge funds against other managers.} The same pipeline on the
 other samples (Table~\ref{tab:samples}) gives no evidence that hedge funds
-are less predictable. Long-only managers hold far more HOLD positions
-(\holdL\% of labels against \holdM\%), but the model's gain is similar
-(\gainL{} points [\gainloL, \gainhiL], \errredL\% of errors fixed); the
-long-only advantage over the hand-picked hedge funds, \diffgainM{}
-[\diffgainloM, \diffgainhiM], is not significant, but its 90\% interval (the one used for
-equivalence tests)
-reaches \eqhiML{} points, so a moderate advantage cannot be ruled out.
-Against individual N-PORT mutual funds, the unit of~\cite{cohen2026mimicking},
-the evidence is sharper: these \activeN{} funds gain \gainN{} points
-[\gainloN, \gainhiN], and the 90\% intervals of the difference (two one-sided
-tests at 5\%) rule out differences larger than \eqmarginMN{} points for the
-hand-picked and \eqmarginAN{} for the Form ADV hedge funds. We did not fix a
-margin in advance, so we report these bounds rather than claim equivalence.
-Adding the funds up to their families does not significantly change
-predictability (family minus member funds: \diffgainNP{} [\diffgainloNP,
-\diffgainhiNP]).
+are less predictable.
+\emph{Long-only managers} hold far more HOLD positions (\holdL\% of labels
+against \holdM\%) and gain \gainL{} points [\gainloL, \gainhiL]. Their
+advantage over the hand-picked hedge funds, \diffgainM{} [\diffgainloM,
+\diffgainhiM], is not significant, but a moderate one is not ruled out: the
+90\% interval used for equivalence tests reaches \eqhiML{} points.
+\emph{Individual N-PORT mutual funds}, the unit of~\cite{cohen2026mimicking},
+give a sharper answer. These \activeN{} funds gain \gainN{} points [\gainloN,
+\gainhiN], and two one-sided tests at 5\% rule out differences larger than
+\eqmarginMN{} points for the hand-picked and \eqmarginAN{} for the Form ADV
+hedge funds. We did not fix a margin in advance, so we report these as
+bounds, not as equivalence.
+\emph{Fund families:} adding the funds up to their families changes little
+(\diffgainNP{} [\diffgainloNP, \diffgainhiNP]).
 
 \input{tables/samples}
 
-\paragraph{Why not 71\%?} No sample in our pipeline approaches the 71\%
+\paragraph{Why not 71\%?} No sample approaches the 71\%
 of~\cite{cohen2026mimicking}, so we move our setting toward theirs one factor
-at a time (Figure~\ref{fig:gap}). Their model class, their per-fund rolling
-protocol, more or less training history, an earlier test period, fund-level
-mutual-fund data, \firmn{} firm characteristics (at most
-\firmextramax{} points), labels net of fund-wide scaling, and fine-tuned
-foundation-model features (RQ2) each move accuracy by a few points at most;
-none exceeds \gapbest\% or fixes more than \gapbesterr\% of the baseline's
-errors, against their 40\%. Even an oracle told each N-PORT fund's actual
-direction in quarter $t$, on top of LightGBM, reaches only \gaporacle\%. The
-gap is therefore not specific to hedge funds. Factors we could not vary
-remain: the holdings source (long fund-level Morningstar histories), the
-years before 2013, all-stock universes, and several of these changes
-together; we cannot tell which of them matters.
+at a time (Figure~\ref{fig:gap}): their model class and per-fund rolling
+protocol, more or less history, an earlier test period, fund-level
+mutual-fund data, \firmn{} firm characteristics, labels net of fund-wide
+scaling, and fine-tuned foundation-model features. Each moves accuracy by a
+few points at most. None exceeds \gapbest\% or fixes more than
+\gapbesterr\% of the baseline's errors, against their 40\%; even LightGBM
+told each N-PORT fund's actual direction reaches only \gaporacle\%. The gap
+is therefore not specific to hedge funds. What we could not vary remains:
+long fund-level Morningstar histories, the years before 2013, all-stock
+universes, and combinations of these.
 
 \begin{figure}[t]
   \centering
@@ -183,36 +181,36 @@ We test these models as share-history forecasters, not with a classification hea
 
 \input{tables/rq3main}
 
-\textbf{Takeaway: apart from one sample-specific result, they do not.} The primary test uses
-the window in which only the fund knew its trades: from the end of quarter
-$t$ to the day its 13F for $t$ became public (median \filinglagmedian{} days),
-over \rqthreequartersM{} quarters. Spreads are per window, not per month. Because the model barely beats each fund's
-majority action, a ``surprise'' is mostly a trade against the fund's usual
-direction. In the hand-picked sample, stocks sold unexpectedly did worse than
-stocks sold as predicted, by \pdsellsM\% (Table~\ref{tab:rq3main}; $t =
-\pdsellstM$, Holm $p = \pdsellsholmM$ within the sample and \pdsellsholmallM{}
-across samples). The same holds when trades without a daily price are
-priced from 13F filings instead (\pdsellsfillM\%, $t = \pdsellsfilltM$;
-\fillcovM\% of them recovered) and when every one is treated as a 30\%
-delisting loss (\pdsellsdlM\%). But the spread shrinks after size and
-momentum matching (\pdsellschM\%, $t = \pdsellschtM$), and does not replicate
-in the Form ADV sample (\pdsellsA\%, $t = \pdsellstA$) or among long-only
-managers (\pdsellsL\%, $t = \pdsellstL$). Surprise buys, the stock-level
-spread and sorts on the model's probability show no edge in any sample, and
-a fund's predictability is unrelated to the payoff of its trades (rank
-correlation \mgrrhoM{} [\mgrloM, \mgrhiM]). A circular block bootstrap confirms the hand-picked sell spread ($p =
-\pdsellsbootM$) and no other primary test ($p \geq \bootminother$).
-Calendar-time portfolios over the three months after quarter-end agree:
-\rqthreesig{} of 24 dependent specifications reach $|t| \geq 1.96$, about
-what chance alone gives, and we treat them, and the sample-specific sell
-spread, as exploratory. Spreads are measured against the equal-weighted
-average universe stock.
+\textbf{Takeaway: apart from one sample-specific result, they do not.}
 
-These tests have limited power: the smallest per-month alpha detectable with
-80\% power is \trademdelo--\trademdehi\% for trade-level spreads and
-\stockmdeM\% for the stock-level spread, whose 95\% intervals ([\stockciloM,
-\stockcihiM] and [\stockciloA, \stockcihiA] per month) include the 0.32\% per month
-of~\cite{cohen2026mimicking}; over a median window of about 1.5 months that is
-about 0.5\% per window. Any extra return to unpredicted 13F trades is
-statistically indistinguishable from zero over this window, but a
-mutual-fund-sized effect cannot be ruled out.
+\emph{Design.} We use the window in which only the fund knew its trades: from
+the end of quarter $t$ to the day its 13F for $t$ became public (median
+\filinglagmedian{} days), over \rqthreequartersM{} quarters. Spreads are per
+window and measured against the equal-weighted universe stock. Because the
+model barely beats each fund's majority action, a ``surprise'' is mostly a
+trade against the fund's usual direction.
+
+\emph{The one positive result.} In the hand-picked sample, stocks sold
+unexpectedly did worse than stocks sold as predicted, by \pdsellsM\% ($t =
+\pdsellstM$; Holm $p = \pdsellsholmM$ within the sample, \pdsellsholmallM{}
+across samples; block bootstrap $p = \pdsellsbootM$). It survives pricing
+missing trades from 13F filings (\pdsellsfillM\%) or as 30\% delisting losses
+(\pdsellsdlM\%). But it shrinks after size and momentum matching
+(\pdsellschM\%, $t = \pdsellschtM$) and does not replicate for the Form ADV
+funds (\pdsellsA\%) or long-only managers (\pdsellsL\%), so we treat it as
+exploratory.
+
+\emph{Everything else is null.} Surprise buys, the stock-level spread and
+sorts on the model's probability show no edge in any sample (block bootstrap
+$p \geq \bootminother$); a fund's predictability is unrelated to its trades'
+payoff (rank correlation \mgrrhoM{} [\mgrloM, \mgrhiM]); and \rqthreesig{}
+of 24 calendar-time factor regressions reach $|t| \geq 1.96$, about what
+chance gives.
+
+\emph{Power.} The smallest per-month alpha detectable with 80\% power is
+\trademdelo--\trademdehi\% for trade-level spreads and \stockmdeM\% for the
+stock-level spread, whose 95\% intervals ([\stockciloM, \stockcihiM] and
+[\stockciloA, \stockcihiA] per month) include the 0.32\% per month
+of~\cite{cohen2026mimicking} (about 0.5\% per 1.5-month window). Unpredicted
+13F trades earn nothing detectable, but a mutual-fund-sized effect cannot be
+ruled out.
