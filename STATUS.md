@@ -40,3 +40,16 @@ copy `data/`, `experiments*/`, `paper/` back from there; raw downloads
 - `EDGAR_IDENTITY` is set in `~/.zshrc`.
 - LLM news (Llama via Ollama) not rerun; ChronoBERT replaces it as the clean test.
 - Nothing is committed.
+
+## Check (hourly)
+- Backup ok (1.9G). Jobs alive: legacy_13f_all (4 quarters done, now 2005), ChronoBERT (1.02M/1.39M), u2000 map_tickers.
+- Paper: rounds 1-4 blind review all 3/5; latest fixes in 32ec12b (power statement error fixed, LightGBM vs lookup +1.5 [0.2,2.9]).
+- Next paper step: cut RQ3 to one paragraph; FM classifier head.
+- RQ3 cut to 3 short paragraphs (uncommitted, 8 pages OK).
+- Running src/fm_probe.py: classifier head (logistic, cross-entropy) on frozen Chronos-2 embeddings, with/without fund identity -> experiments/rq2_fm_probe.csv.
+- DONE 2,000-stock RQ1 (experiments_*u2000): gain hand-picked +4.8 [2.2,7.7], ADV +5.3 [2.9,8.2], long-only +6.8 [3.8,10.0] vs top-500 +4.1/+3.5/+6.3. Small stocks do not lower predictability. Not yet in paper.
+- Paper working tree restored to 1075f2f (user request); later fixes in a66e67f..32ec12b; uncommitted RQ3 cut saved in scratchpad/pre_revert_uncommitted.diff.
+- FM classifier head done (experiments/rq2_fm_probe.csv): best fine-tuned+fund id +2.5 [0.5,4.9]; zero-shot emb only +2.0 [-0.2,4.3]; below LightGBM +4.1. Added to RQ2.
+- Re-applied factual fixes on restored 1075f2f text (robustness range, 71% softened, power units, small-stock wording) + 2,000-stock sentence. Uncommitted.
+- Rebuilt: 8 pages both, anonymity 0. Classifier head + 2,000-stock in paper (uncommitted).
+- 2026-12-10 13:04 ChronoBERT eval fixed (segfault = OpenMP threads; run with OMP_NUM_THREADS=1). +0.0 [-0.6,0.8] prev, -0.2 [-0.8,0.3] now. In RQ2 (macros cbprev/cbnow). 8 pages, anonymity 0. Uncommitted.

@@ -167,7 +167,7 @@ def rq1():
              r"  \caption{RQ1 and RQ2, hand-picked sample: predicting hedge funds' quarterly trades, test period",
              r"  2022Q1--2026Q2 (\testrowsM{} positions). Fund acc.\ is accuracy averaged over funds; AUC ranks",
              r"  BUY against SELL from each model's continuous score. Foundation models are zero-shot on each",
-             r"  position's share history. Best value in each column in bold; fund accuracy is the primary metric. LightGBM is the main model because it gives the class probabilities used in RQ3; the LSTM leads on fund accuracy by under a point.}",
+             r"  position's share history. Best value in each column in bold; fund accuracy is the primary metric.}",
              r"  \label{tab:rq1}", r"  \small", r"  \setlength{\tabcolsep}{3pt}",
              r"  \begin{tabular}{@{}lcccc@{}}", r"    \toprule", r"    Model & Accuracy & Macro-F1 & Fund acc. & AUC \\", r"    \midrule"]
     for i, (name, acc, f1, fa, au) in enumerate(rows):
@@ -334,7 +334,7 @@ def samples_table():
              r"    \cmidrule(lr){2-3} \cmidrule(lr){5-6}",
              r"     & Hand-picked & Form ADV & managers (13F) & Individual funds & Fund families \\", r"    \midrule"]
     for label, key in [("Funds (active in test)", "funds"),
-                       ("\\quad SELL/BUY/HOLD (\\%)", "mix"), ("Training window", "train"),
+                       ("\\quad SELL/BUY/HOLD (\\%)", "mix"), ("Test cases", "test"), ("Training window", "train"),
                        ("\\midrule Majority baseline", "base"), ("Gain [95\\% CI]", "gain"),
                        ("Baseline errors fixed", "err"),
 ("HOLD band $\\pm5\\%$, gain", "hb"),
@@ -344,6 +344,7 @@ def samples_table():
                        ("\\quad pooled LightGBM", "pool"),
                        ("\\midrule Same training window: gain", "short"),
                        ("\\midrule New positions: AUC (re-entry rule)", "eauc"),
+                       ("\\quad top-$k$ hit rate (random)", "ehit"),
                        ("\\midrule Oracle (fund's direction at $t$), gain", "oracle"),
                        ("LightGBM + oracle, gain", "lgbor")]:
         lab = label.replace("\\midrule ", "")
@@ -556,14 +557,6 @@ def rq3_main():
         m(f"fillcov{k}", num(g(k, "fill coverage")["mean_pct"], 0))
 
 
-def lookup():
-    for k, d in [("M", "experiments"), ("A", "experiments_adv"), ("L", "experiments_longonly")]:
-        r = pd.read_csv(ROOT / d / "lookup_baseline.csv").set_index("model")
-        m(f"lookup{k}", num(r.loc["fund x last action", "gain_points"], sign=True))
-        o = r.loc["LightGBM over lookup"]
-        m(f"overlookup{k}", num(o["gain_points"], sign=True)); m(f"overlookuplo{k}", num(o["ci_low"])); m(f"overlookuphi{k}", num(o["ci_high"]))
-
-
 def lstm_ci():
     r = pd.read_csv(ROOT / "experiments" / "rq1_lstm_ci.csv").iloc[0]
     m("lstmgainM", num(r["gain_points"], sign=True)); m("lstmloM", num(r["ci95_low"]))
@@ -581,6 +574,23 @@ def val_sens():
         es = V[V["variant"].str.startswith(("main", "validate"))]["gain_points"]
         m(f"vallo{k}", num(es.min(), 1)); m(f"valhi{k}", num(es.max(), 1))
         m(f"valthousand{k}", num(V[V["variant"].str.contains("1000")]["gain_points"].iloc[0], 1, sign=True))
+
+
+def u2000():
+    for k, d in [("M", "experiments_u2000"), ("A", "experiments_adv_u2000"), ("L", "experiments_longonly_u2000")]:
+        b = pd.read_csv(ROOT / d / "rq1_bootstrap.csv")
+        r = b[(b["resampling"] == "by fund") & (b["metric"] == "mean per-fund accuracy")].iloc[0]
+        m(f"u{k}gain", num(r["gain_points"], sign=True)); m(f"u{k}lo", num(r["ci95_low"])); m(f"u{k}hi", num(r["ci95_high"]))
+
+
+def fm_probe():
+    P = pd.read_csv(ROOT / "experiments" / "rq2_fm_probe.csv").set_index(["encoder", "head"])
+    r = P.loc[("fine-tuned", "embeddings + fund identity")]
+    m("probeft", num(r["gain_points"], sign=True)); m("probeftlo", num(r["ci_low"])); m("probefthi", num(r["ci_high"]))
+    m("probezs", num(P.loc[("zero-shot", "embeddings only"), "gain_points"], sign=True))
+    C = pd.read_csv(ROOT / "experiments" / "rq2_chrono_news.csv").set_index("model")
+    for k, n in [("prev", "+chronobert_prev"), ("now", "+chronobert_now")]:
+        m(f"cb{k}", num(C.loc[n, "gain_vs_base_points"], sign=True)); m(f"cb{k}lo", num(C.loc[n, "ci95_low"])); m(f"cb{k}hi", num(C.loc[n, "ci95_high"]))
 
 
 def survivors():
@@ -884,7 +894,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, survivors, val_sens, f1_numbers, lstm_ci, lookup, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()

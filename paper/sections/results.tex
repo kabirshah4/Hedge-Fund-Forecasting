@@ -5,7 +5,7 @@
 
 \subsection{RQ1: How predictable are hedge funds' trades?}
 
-\textbf{Hedge fund trades are predictable mostly from habit.}
+\textbf{Takeaway: hedge fund trades are predictable mostly from habit.}
 LightGBM raises mean per-fund accuracy from \baseM\% for each fund's majority
 action to \lgbM\%, a gain of \gainM{} points (95\% CI \gainloM{} to
 \gainhiM{} resampling funds; \twowayloM{} to \twowayhiM{} resampling funds and
@@ -18,12 +18,7 @@ LightGBM, which gives the class probabilities used below and is best on the
 three other metrics, the RQ1 conclusions are the same with the LSTM. Simple rules do not beat the baseline, and the
 model relies mostly on fund identity, the position's weight and rank, and
 recent fund activity rather than on returns or peers' trades: what is
-predictable is habit. A simple lookup table already captures most of it. The table predicts,
-for each fund, the action it took most often after the same last action on
-a position; it gains \lookupM{} points (\lookupA{} Form ADV, \lookupL{}
-long-only). LightGBM beats this table by \overlookupM{} points
-[\overlookuploM, \overlookuphiM] (\overlookupA{} Form ADV, \overlookupL{}
-long-only).
+predictable is habit.
 
 \begin{figure}[t]
   \centering
@@ -39,33 +34,36 @@ long-only).
 The average hides how the gain is spread (Figure~\ref{fig:rq1}). The median
 hedge fund gains \medgainM{} points; the gain comes from the \nlowbaseM{}
 funds without a dominant action (\gainlowbaseM{} points, against
-\gainrestM{} for the rest). Measures that do not depend on the class mix agree. The
-model fixes \errredM\% of the baseline's errors. It lowers log-loss by
-\llskillM\% relative to each fund's training class frequencies. It ranks a
-random BUY above a random SELL with probability \aucbsM{}. Macro-F1 rises
-from \majfoneM{} to \lgbfoneM, a larger jump only because the majority
-baseline always predicts one class.
+\gainrestM{} for the rest). On measures that do not depend on the class mix,
+the model fixes \errredM\% of the baseline's errors, lowers log-loss by
+\llskillM\% relative to each fund's training class frequencies, and ranks a
+random BUY above a random SELL with probability \aucbsM{}. Macro-F1 rises more (\majfoneM{} to \lgbfoneM), as the majority
+baseline always predicts one direction.
 
-How stable is the gain? For the hand-picked funds it stays positive but
-often smaller under the alternatives of Table~\ref{tab:samples} (other HOLD
-bands, large trades only, labels net of scaling), and it is \valloM--\valhiM{}
-with other validation years. It is not significant in four cases, so it
-should be read as a gain of a few points, specific to the period. The four cases: the per-fund protocol
+For the hedge funds the gain stays positive, though often smaller, under
+the alternatives in Table~\ref{tab:samples} (HOLD band, large trades, labels
+net of scaling, yearly retraining, firm types, dollar weights); other
+validation years give \valloM--\valhiM. It is not significant in four cases. The per-fund protocol
 of~\cite{cohen2026mimicking} (one model per fund) falls below the baseline,
 as one fund's history is too short; pooling funds over the same blocks
 restores the gain. On N-PORT's six-quarter training window the hand-picked
-gain is not significant, nor is it in the earlier test period
-(\earlyM{} [\earlyloM, \earlyhiM]). Long-only large trades show no gain. Labels net of fund-wide scaling (\relabM\% relabelled) leave
+gain is not significant, as it is in the earlier test period (\earlyM{} [\earlyloM, \earlyhiM]), and long-only large trades show none. Labels net of fund-wide scaling (\relabM\% relabelled) leave
 \activegainM{} points, and dropping positions under \$1 million leaves
 \bigposgainM.
 
-\paragraph{New positions.} Initiations, excluded above as
-in~\cite{cohen2026mimicking}, are where private information would most likely
-show. Ranking every unheld universe stock by its chance of being opened,
-LightGBM reaches an AUC of \entryaucM{} within each fund-quarter, barely
-above re-entering the fund's past holdings (\entryreaucM; similar in every
-sample, Table~\ref{tab:samples}), and surprising initiations earn no more
-before disclosure (\entryretM\%, $t = \entryrettM$). New positions are habit too.
+\paragraph{New positions.} Initiations, excluded above as in~\cite{cohen2026mimicking},
+are where private information would most likely show. For each fund and
+quarter we rank every universe stock the fund did not hold at $t-1$ by the
+probability that it opens a position (same features where they apply, plus
+whether and when the fund held the stock before and how many peers hold or
+just bought it). LightGBM reaches an AUC of \entryaucM{} within each
+fund-quarter, barely above simply re-entering the fund's past holdings
+(\entryreaucM), and among its top-$k$ stocks, with $k$ the number actually
+opened, \entryhitM\% are actually opened, against \entrybaseM\% for a random
+ranking (Table~\ref{tab:samples}; levels differ across samples, but the
+model beats re-entry by at most a few hundredths of AUC in each). New positions are
+also habit, and the surprising ones earn no more before disclosure
+(\entryretM\%, $t = \entryrettM$; \entryretA{} and \entryretL{} elsewhere).
 
 \paragraph{Can the pipeline find predictability where it exists?} A null
 means something only if a positive could have been found
@@ -78,12 +76,11 @@ three draws per rule):
   \item a rule on a feature the model does not see: \hardhidden\%, the part
   visible through correlated inputs;
   \item a rule on only 20\% of positions (about \hardweakatt{} attainable
-  points, the size of the lookup-table gain above): planted funds gain \hardweakdiff{}
+  points, the size of the real effect): planted funds gain \hardweakdiff{}
   points more than the others, in \hardweakpos{} of \hardweakn{} draws.
 \end{itemize}
-So a rule on observed features worth more than a few points of accuracy
-would have been found. A rule of 1--3 points, or one on information the
-model cannot see, may be missed.
+Signals on observed features of more than a few points would have been
+found; smaller ones, and private signals the model cannot see, may not be.
 
 \input{tables/controls}
 
@@ -101,7 +98,8 @@ give a sharper answer. These \activeN{} funds gain \gainN{} points [\gainloN,
 \eqmarginMN{} points for the hand-picked and \eqmarginAN{} for the Form ADV
 hedge funds. We did not fix a margin in advance, so we report these as
 bounds, not as equivalence.
-Adding the funds up to their families changes little (\diffgainNP{}).
+\emph{Fund families:} adding the funds up to their families changes little
+(\diffgainNP{} [\diffgainloNP, \diffgainhiNP]).
 
 \input{tables/samples}
 
@@ -111,13 +109,13 @@ at a time (Figure~\ref{fig:gap}): their model class and per-fund rolling
 protocol, more or less history, an earlier test period, fund-level
 mutual-fund data, \firmn{} firm characteristics, labels net of fund-wide
 scaling, and fine-tuned foundation-model features. Each moves accuracy by a
-few points at most. No feasible change exceeds \gapbest\% accuracy. Even an
-infeasible one, telling LightGBM each N-PORT fund's actual direction, reaches
-only \gaporacle\%. Our own
-mutual funds stay as far from 71\% as our hedge funds, so the gap does not
-come from fund type, but we cannot reproduce the 71\% and its source remains
-unresolved: long fund-level Morningstar histories, the years before 2013,
-all-stock universes, or their combination.
+few points at most. None exceeds \gapbest\% or fixes more than
+\gapbesterr\% of the baseline's errors, against their 40\%; even LightGBM
+told each N-PORT fund's actual direction reaches only \gaporacle\%. We cannot reproduce the 71\%,
+for hedge funds or mutual funds, so its source remains open. A 2,000-stock
+universe does not close it (gain \uMgain{} [\uMlo, \uMhi]; \uAgain{} Form
+ADV, \uLgain{} long-only). The likeliest candidates are long fund-level
+Morningstar histories and the years before 2013.
 
 \begin{figure}[t]
   \centering
@@ -132,19 +130,20 @@ all-stock universes, or their combination.
 
 \subsection{Direction is predictable, stock selection is not}
 
-\textbf{What our models cannot recover from public data is which stocks a fund trades.} An
+\textbf{Takeaway: what no model of public holdings recovers is which stocks a fund trades.} An
 oracle told each fund's actual net direction in quarter $t$ gains only
 \oraclegainM{} points, and adding the fund's actual quarter-$t$ buy share to
 LightGBM raises the gain to \lgboraclegainM{} points (\lgboraclegainA{} to
-\lgboraclegainL{} in the other 13F samples). Size and aggregation give no consistent pattern: the gain in the smallest
-third of the universe relative to the largest is \smlM{} points [\smlloM, \smlhiM] for the
+\lgboraclegainL{} in the other 13F samples). Size and aggregation show no
+consistent pattern: the gain in the smallest third of the universe
+relative to the largest is \smlM{} points [\smlloM, \smlhiM] for the
 hand-picked funds but \smlA{} for the Form ADV funds and \smlL{} for long-only
 managers, and funds with more holdings are not less predictable (rank
 correlation \rhoholdingsM{} [\rhoholdingsloM, \rhoholdingshiM]).
 
 \subsection{RQ2: Do foundation models and news help?}
 
-\textbf{No variant helps.} Zero-shot, none of the three foundation models significantly beats the
+\textbf{Takeaway: no variant helps.} Zero-shot, none of the three foundation models significantly beats the
 majority baseline in mean per-fund accuracy (Table~\ref{tab:rq1}): Chronos-2 reaches
 \chronosM\%, TimesFM~2.5 \timesfmM\%, and the Chronos model pre-trained only on
 U.S.\ stock returns up to 2020 \fintextM\%. Diebold--Mariano tests find
@@ -162,7 +161,9 @@ covariate) raises pooled accuracy from \zspooled\% (zero-shot with the same
 covariate) to \ftpooled\% and AUC from \zsauc{} to \ftauc, but per-fund
 accuracy, at \ftfund\%, stays below the baseline's \baseM\%. Feeding Chronos-2's encoder embeddings of each history to
 LightGBM, trained on the full window, adds \embgainzs{} points zero-shot and
-\embgainft{} fine-tuned. Used as extra inputs, the forecasts themselves add
+\embgainft{} fine-tuned. As a classifier (a head trained on the labels over
+the fine-tuned embeddings and fund identity) it gains \probeft{}
+[\probeftlo, \probefthi], still below LightGBM. Used as extra inputs, the forecasts themselves add
 \rqtwochronos{} [\rqtwochronoslo, \rqtwochronoshi] (Chronos-2) and
 \rqtwotimesfm{} [\rqtwotimesfmlo, \rqtwotimesfmhi] (TimesFM) points
 (Table~\ref{tab:rq2}).
@@ -176,27 +177,26 @@ gain in the same 2022--2023 window (\newswindowgain{} [\newswindowlo,
 \newswindowhi]). Neither does an LLM's reading of the news (\rqtwollmprev{}
 and \rqtwollmnow{} points), whose outlook does not predict returns even with
 the company name shown (rank correlation \llmmemnamed{}, against
-\llmmemanon{} hidden; gap $t = \llmmemt$). Memorization could only flatter the LLM.
+\llmmemanon{} hidden; gap $t = \llmmemt$). Nor do embeddings from ChronoBERT, a model trained only on text up to 2020 (\cbprev{} [\cbprevlo, \cbprevhi] previous quarter, \cbnow{} [\cbnowlo, \cbnowhi] same quarter). Memorization could only flatter the LLM.
 We test these models as share-history forecasters, not with a classification head.
 
 \subsection{RQ3: Do unpredicted trades earn more?}
 
 \input{tables/rq3main}
 
-\textbf{Apart from one sample-specific result, they do not.}
+\textbf{Takeaway: apart from one sample-specific result, they do not.}
 
 \emph{Design.} We use the window in which only the fund knew its trades: from
 the end of quarter $t$ to the day its 13F for $t$ became public (median
 \filinglagmedian{} days), over \rqthreequartersM{} quarters. Spreads are per
-window and measured against the equal-weighted universe stock. A ``surprise''
-is a trade the model predicted wrongly. Since the model is close to each
-fund's majority action, most surprises are trades against the fund's usual
-direction.
+window and measured against the equal-weighted universe stock. Because the
+model barely beats each fund's majority action, a ``surprise'' is mostly a
+trade against the fund's usual direction.
 
 \emph{The one positive result.} In the hand-picked sample, stocks sold
 unexpectedly did worse than stocks sold as predicted, by \pdsellsM\% ($t =
 \pdsellstM$; Holm $p = \pdsellsholmM$ within the sample, \pdsellsholmallM{}
-across samples; block bootstrap over quarters $p = \pdsellsbootM$). It survives pricing
+across samples; block bootstrap $p = \pdsellsbootM$). It survives pricing
 missing trades from 13F filings (\pdsellsfillM\%) or as 30\% delisting losses
 (\pdsellsdlM\%). But it shrinks after size and momentum matching
 (\pdsellschM\%, $t = \pdsellschtM$) and does not replicate for the Form ADV
@@ -211,10 +211,10 @@ of 24 calendar-time factor regressions reach $|t| \geq 1.96$, about what
 chance gives.
 
 \emph{Power.} We measure power on monthly calendar-time alphas, the unit
-of the 0.32\% per month in~\cite{cohen2026mimicking}. The trade-level
-spreads (buys and sells) could detect \trademdelo--\trademdehi\% per month
-with 80\% power, so an effect of that size would likely have shown. The
-stock-level spread is noisier: it would need \stockmdeM\%, more than
-0.32\%, and its 95\% interval for the Form ADV funds ([\stockciloA,
-\stockcihiA]) contains 0.32\%. A mutual-fund-sized
-effect is therefore unlikely in trades but cannot be ruled out across stocks.
+of the 0.32\% per month in~\cite{cohen2026mimicking}, not on the windows of
+Table~\ref{tab:rq3main}. Trade-level spreads could detect
+\trademdelo--\trademdehi\% per month with 80\% power, so an effect of that
+size in trades would likely have shown. The stock-level spread would need
+\stockmdeM\%, and its interval for the Form ADV funds ([\stockciloA,
+\stockcihiA]) contains 0.32\%, so across stocks a mutual-fund-sized effect
+cannot be ruled out.

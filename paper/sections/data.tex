@@ -15,39 +15,48 @@ that add positions, and convert values to dollars (the SEC switched from
 thousands to dollars in January 2023).
 
 \paragraph{Samples.} No free list says which 13F filers are hedge funds, so
-we build five samples, each with a written rule (Table~\ref{tab:samples}).
-\begin{itemize}
-  \item \textbf{Hand-picked hedge funds (49).} Well-known multi-strategy,
-  quantitative, long/short, activist, event-driven and macro managers, listed
-  in the repository. We use the entity that files holdings, join histories
-  across changes of legal entity, and exclude market makers, family offices
-  and mostly long-only managers. Chosen in 2026, this list may favor
-  survivors.
-  \item \textbf{Form ADV hedge funds (99).} To avoid that bias we select by
-  rule from Form ADV filings made before the sample (July 2012--June 2013):
-  advisers whose hedge funds hold at least \$1 billion, at least half of
-  their private-fund assets and a quarter of regulatory assets. We keep the
-  100 largest with at least 10 holdings in June 2013; 99 hold universe stocks.
-  The list keeps funds that later closed: \advdead{} stop filing before
-  2026, \advdeadpre{} before the test period. Of the \advtestfile{} still
-  filing, \advtestlab{} hold continuing universe positions (the others are
-  mainly credit and private-equity firms). The list follows each 2013 filer,
-  not later reorganizations (e.g.\ SAC Capital into Point72).
-  \item \textbf{Long-only managers (57).} Same timing and linking; over 75\%
-  of assets from mutual funds, under 5\% in hedge funds, at least \$1
-  billion, and active share~\cite{cremers2009active} of at least 0.6 in June
-  2013 (this excludes index-like filers such as Vanguard). Three sector and
-  leveraged ETF sponsors pass; results without them are in the repository.
-  Like hedge funds, these are firm-level reports.
-  \item \textbf{Individual N-PORT mutual funds (300).} The unit
-  of~\cite{cohen2026mimicking}. Form N-PORT reports each fund's holdings from
-  late 2019. We take the 300 largest active U.S.\ equity funds in December
-  2019 (at least 20 universe stocks making up 60\% of assets, active share
-  at least 0.6, no ETFs).
-  \item \textbf{N-PORT fund families (59).} The same funds added up to their
-  registrant, to isolate aggregation; a family-quarter exists only if all its
-  funds reported.
-\end{itemize}
+we build several samples (Table~\ref{tab:samples}).
+\emph{Hand-picked hedge funds:} 49 well-known managers across multi-strategy,
+quantitative, long/short equity, activist, event-driven and macro styles
+(listed in the code repository). We choose them with written rules: we use
+the entity that actually reports holdings (related entities often file notices
+only), join histories across changes of legal entity, and exclude market
+makers, family offices and mostly long-only managers.
+\emph{Form ADV hedge funds:} a list chosen in 2026 may favor survivors, so we
+also select funds by rule from SEC Form ADV filings made between July 2012 and
+June 2013, prior to the start of our sample period. We add up the gross asset value of the
+private funds each registered adviser classifies as hedge funds (excluding
+feeder funds and funds of funds). We keep advisers whose hedge funds hold at
+least \$1 billion, at least half of their private-fund assets and at least a
+quarter of their regulatory assets. We link each one to its 13F filings by the
+CIK it reports or by exact legal name, require at least 10 holdings in June
+2013, and keep the 100 largest, of which 99 hold stocks in our universe. Because
+the list is fixed in 2013, it keeps funds that later closed: \advdead{} of the
+\advn{} stop filing before 2026, \advdeadpre{} of them before the test
+period. Of the \advtestfile{} still filing then, \advtestlab{} hold
+continuing universe positions; the rest are mainly credit and private-equity firms. The
+list follows each adviser's 2013 filer, so it does not follow later
+reorganizations (e.g.\ SAC Capital into Point72).
+\emph{Long-only managers:} with the same timing and linking, we select
+advisers that draw more than 75\% of their assets from registered investment
+companies (mutual funds), have essentially no hedge funds (under 5\% of
+regulatory assets), and manage at least \$1 billion. They must also be active
+rather than index-like: active share~\cite{cremers2009active} of at least 0.6
+against the value-weighted stock universe in June 2013. This excludes, for
+example, Vanguard and Fidelity's firm-wide filing, whose combined holdings are
+close to the market. Three sponsors of sector and leveraged ETFs also pass.
+No ETF flag exists before 2018 (Form N-CEN), so we keep the rule and also
+report results without them. Like hedge fund filings, these are firm-level
+reports, so the comparison holds the level of aggregation fixed.
+\emph{Individual mutual funds:} Cohen et al.~\cite{cohen2026mimicking} study
+individual funds, so to compare with them we use the SEC's Form N-PORT data
+sets, which report each registered fund's holdings from late 2019. As of
+December 2019 we keep active U.S.\ equity funds (at least 20 universe stocks
+making up at least 60\% of net assets, active share of at least 0.6, not ETFs)
+and take the 300 largest by net assets. To isolate the effect of aggregation,
+we also add these funds up to their registrant (the fund trust), for
+registrants with at least two selected funds; a family-quarter exists only if
+all its funds reported.
 
 \paragraph{Stock universe.} Each quarter we take the 500 largest stocks by
 total institutional holdings across all 13F filers. We measure holdings as

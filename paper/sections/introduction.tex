@@ -28,9 +28,9 @@ hedge fund's own most common action by \gainM{} points [\gainloM, \gainhiM],
 but the median fund gains \medgainM{}; hedge funds are no harder to predict
 than other managers. What the model misses is stock selection: even told a
 fund's actual net direction for the quarter, it gains only \lgboraclegainM{}
-points. \textbf{Answer to RQ2:} no. In point estimates, no
-foundation-model or news variant raises per-fund accuracy by more than half
-a point. \textbf{Answer to RQ3:} not robustly; the one significant spread
+points. \textbf{Answer to RQ2:} no; every
+foundation-model and news variant changes accuracy by less than half a
+point in point estimates, and none by more than \rqtwomaxhiabs{} point at the upper 95\% bound. \textbf{Answer to RQ3:} not robustly; the one significant spread
 does not survive size--momentum matching or replicate in other samples.
 
 Most of our answers are negative, so the design is built to make them
@@ -58,10 +58,12 @@ differ in data and unit.
   long-only managers are not significant, and gaps to individual mutual funds
   beyond \eqmarginMN{} points are ruled out; new positions are mostly
   re-entries into past holdings.
-  \item \emph{Why not 71\%?} We change one factor at a time toward the setting
-  of~\cite{cohen2026mimicking}. None brings our hedge funds or mutual funds
-  near 71\%. The gap remains open; the main candidates are what public data
-  cannot vary, such as long proprietary fund histories.
+  \item \emph{Why not 71\%?} Changing one factor at a time toward the
+  setting of~\cite{cohen2026mimicking} (model class, per-fund protocol,
+  history, period, fund-level data, labels net of flows) never brings our
+  accuracy near theirs, for hedge funds or mutual funds; why they reach
+  71\% remains open, and what we cannot vary with public data (proprietary
+  fund-level histories, pre-2013 years) remains the main candidate.
   \item \emph{Checks that make nulls informative.} Foundation models are
   tested zero-shot, fine-tuned and as feature extractors; planted rules map
   what the pipeline can detect; a scramble test audits leakage; and we

@@ -17,6 +17,7 @@
     \midrule
     Funds (active in test) & 49 (49) & 99 (69) & 57 (39) & 300 (276) & 59 (53) \\
     \quad SELL/BUY/HOLD (\%) & 49/48/2 & 49/48/3 & 40/37/23 & 49/31/20 & 49/34/17 \\
+    Test cases & 100,935 & 99,002 & 57,486 & 286,154 & 139,892 \\
     Training window & 2013Q3--20Q4 & 2013Q3--20Q4 & 2013Q3--20Q4 & 2020Q1--21Q2 & 2020Q1--21Q2 \\
     \midrule
     Majority baseline & 56.6\% & 59.3\% & 49.7\% & 53.7\% & 54.0\% \\
@@ -32,6 +33,7 @@
     Same training window: gain & +2.1 [\ensuremath{-}0.2, 4.5] & +3.4 [1.6, 5.4] & +6.2 [2.4, 10.0] & +2.8 [1.8, 3.9] & +2.3 [0.6, 4.2] \\
     \midrule
     New positions: AUC (re-entry rule) & 0.71 (0.70) & 0.72 (0.70) & 0.70 (0.68) & -- & -- \\
+    \quad top-$k$ hit rate (random) & 26\% (16\%) & 21\% (12\%) & 10\% (3\%) & -- & -- \\
     \midrule
     Oracle (fund's direction at $t$), gain & +3.0 & +4.5 & +2.9 & +5.2 & +0.7 \\
     LightGBM + oracle, gain & +6.9 & +7.3 & +10.5 & +8.6 & +4.7 \\
