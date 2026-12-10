@@ -13,9 +13,9 @@ quarters together, which allows for common shocks). The gain appears
 in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
 \dmtminall$ in the other samples). The model class matters little: logistic
 regression reaches \logitM\% and an LSTM over each position's last eight
-quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\%. We keep
+quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\%. The LSTM is slightly ahead on this metric; we keep
 LightGBM, which gives the class probabilities used below and is best on the
-three other metrics; the RQ1 conclusions are the same with the LSTM. Simple rules do not beat the baseline, and the
+three other metrics, the RQ1 conclusions are the same with the LSTM. Simple rules do not beat the baseline, and the
 model relies mostly on fund identity, the position's weight and rank, and
 recent fund activity rather than on returns or peers' trades: what is
 predictable is habit.
@@ -40,11 +40,14 @@ the model fixes \errredM\% of the baseline's errors, lowers log-loss by
 random BUY above a random SELL with probability \aucbsM{}. Macro-F1 rises more (\majfoneM{} to \lgbfoneM), as the majority
 baseline always predicts one direction.
 
-The gain stays positive under every alternative in Table~\ref{tab:samples}
-(training weights, HOLD band, large trades only, yearly retraining, other
-validation years: \valloM--\valhiM, firm types, dollar weights). Labels are
-not mostly small moves: \bigchangeM\% of changes to continuing positions are
-25\% or larger. Labels net of fund-wide scaling (\relabM\% relabelled) leave
+For the hedge funds the gain stays positive under the alternatives in
+Table~\ref{tab:samples} (training weights, HOLD band, large trades, yearly
+retraining, other validation years: \valloM--\valhiM, firm types, dollar
+weights), with three exceptions. The per-fund protocol
+of~\cite{cohen2026mimicking} (one model per fund) falls below the baseline,
+as one fund's history is too short; pooling funds over the same blocks
+restores the gain. On N-PORT's six-quarter training window the hand-picked
+gain is not significant, and long-only large trades show none. Labels net of fund-wide scaling (\relabM\% relabelled) leave
 \activegainM{} points, and dropping positions under \$1 million leaves
 \bigposgainM.
 
@@ -147,9 +150,8 @@ U.S.\ stock returns up to 2020 \fintextM\%. Diebold--Mariano tests find
 Chronos-2 and TimesFM significantly worse than the baseline ($t =
 \dmtchronos$ and $\dmttimesfm$). Their scores carry some ranking information
 (BUY-vs-SELL AUC \aucchronosM--\auctimesfmM) but less than LightGBM
-(\auclgbM). Position histories are short (median \medhistM{} quarters),
-jumpy and decision-driven, unlike the series these models learn
-from~\cite{rahimikia2025tsfm}. Chronos-2 and TimesFM may have seen
+(\auclgbM). Position histories are short (median \medhistM{} quarters) and
+decision-driven~\cite{rahimikia2025tsfm}. Chronos-2 and TimesFM may have seen
 post-2021 financial series in pre-training; the finance-trained Chronos, cut
 off in 2020, cannot have, and gives the same null.
 
@@ -174,6 +176,7 @@ gain in the same 2022--2023 window (\newswindowgain{} [\newswindowlo,
 and \rqtwollmnow{} points), whose outlook does not predict returns even with
 the company name shown (rank correlation \llmmemnamed{}, against
 \llmmemanon{} hidden; gap $t = \llmmemt$). Memorization could only flatter the LLM.
+We test these models as share-history forecasters, not with a classification head.
 
 \subsection{RQ3: Do unpredicted trades earn more?}
 
@@ -182,7 +185,7 @@ the company name shown (rank correlation \llmmemnamed{}, against
 Apart from one sample-specific result, they do not. The primary test uses
 the window in which only the fund knew its trades: from the end of quarter
 $t$ to the day its 13F for $t$ became public (median \filinglagmedian{} days),
-over \rqthreequartersM{} quarters. Because the model barely beats each fund's
+over \rqthreequartersM{} quarters. Spreads are per window, not per month. Because the model barely beats each fund's
 majority action, a ``surprise'' is mostly a trade against the fund's usual
 direction. In the hand-picked sample, stocks sold unexpectedly did worse than
 stocks sold as predicted, by \pdsellsM\% (Table~\ref{tab:rq3main}; $t =
@@ -196,11 +199,7 @@ in the Form ADV sample (\pdsellsA\%, $t = \pdsellstA$) or among long-only
 managers (\pdsellsL\%, $t = \pdsellstL$). Surprise buys, the stock-level
 spread and sorts on the model's probability show no edge in any sample, and
 a fund's predictability is unrelated to the payoff of its trades (rank
-correlation \mgrrhoM{} [\mgrloM, \mgrhiM]). Over the quarter in which the
-trades were made, surprise sells again look better (\tqsellsM\%, $t =
-\tqsellstM$; \tqsellsA{} and \tqsellsL{} elsewhere) but surprise buys do not
-(\tqbuysM, \tqbuysA, \tqbuysL); returns within the trade quarter cannot
-separate information from trading on that quarter's price moves. A circular block bootstrap confirms the hand-picked sell spread ($p =
+correlation \mgrrhoM{} [\mgrloM, \mgrhiM]). A circular block bootstrap confirms the hand-picked sell spread ($p =
 \pdsellsbootM$) and no other primary test ($p \geq \bootminother$).
 Calendar-time portfolios over the three months after quarter-end agree:
 \rqthreesig{} of 24 dependent specifications reach $|t| \geq 1.96$, about
@@ -208,10 +207,11 @@ what chance alone gives, and we treat them, and the sample-specific sell
 spread, as exploratory. Spreads are measured against the equal-weighted
 average universe stock.
 
-These tests have limited power: the smallest monthly alpha detectable with
+These tests have limited power: the smallest per-month alpha detectable with
 80\% power is \trademdelo--\trademdehi\% for trade-level spreads and
 \stockmdeM\% for the stock-level spread, whose 95\% intervals ([\stockciloM,
-\stockcihiM] and [\stockciloA, \stockcihiA] per month) include the 0.32\%
-of~\cite{cohen2026mimicking}. Any extra return to unpredicted 13F trades is
+\stockcihiM] and [\stockciloA, \stockcihiA] per month) include the 0.32\% per month
+of~\cite{cohen2026mimicking}; over a median window of about 1.5 months that is
+about 0.5\% per window. Any extra return to unpredicted 13F trades is
 statistically indistinguishable from zero over this window, but a
 mutual-fund-sized effect cannot be ruled out.
