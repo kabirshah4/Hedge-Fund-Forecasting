@@ -65,7 +65,15 @@ def base_probs(folder: str, train_end: str, P: pd.DataFrame) -> np.ndarray:
 
 def main() -> None:
     rows = []
+    out = ROOT / "experiments" / "dm_tests.csv"
     for s, (folder, train_end) in SAMPLES.items():
+        if not (ROOT / "data" / folder / "rq1_test_preds.parquet").exists():
+            # predictions not rebuilt here: carry the earlier rows for this sample forward
+            if out.exists():
+                old = pd.read_csv(out)
+                rows += old[old["sample"] == s].to_dict("records")
+            print(f"{s}: no predictions, kept earlier rows")
+            continue
         P = pd.read_parquet(ROOT / "data" / folder / "rq1_test_preds.parquet")
         y = P["y"].to_numpy()
         P["d_acc"] = (P["pred_lightgbm"].to_numpy() == y).astype(float) - (P["pred_majority"].to_numpy() == y)

@@ -48,6 +48,18 @@ def nw_mean(x, lags=1):
     return float(fit.params[0]), float(fit.tvalues[0]), float(fit.pvalues[0]), len(x)
 
 
+def block_boot_p(x, block=2, B=9999):
+    """Two-sided p-value of the mean from a circular block bootstrap of the
+    demeaned series (small-T check on the Newey-West t)."""
+    x = pd.Series(x).dropna().to_numpy()
+    n = len(x)
+    d = x - x.mean()
+    starts = rng.integers(0, n, size=(B, int(np.ceil(n / block))))
+    idx = (starts[:, :, None] + np.arange(block)[None, None, :]).reshape(B, -1)[:, :n] % n
+    means = d[idx].mean(1)
+    return float((np.abs(means) >= abs(x.mean())).mean())
+
+
 def holm(p):
     p = np.asarray(p, float)
     order = np.argsort(p)
@@ -106,8 +118,30 @@ def characteristics():
     return C[["cusip", "q", "size3", "mom3"]]
 
 
+SPLITLIKE = np.array([2, 3, 4, 1.5, 5, 10, 1 / 2, 1 / 3, 1 / 4, 2 / 3, 1 / 5, 1 / 10])
+
+
+def implied_fill():
+    """Quarter-end to next-quarter-end returns from 13F implied prices (value /
+    shares across all filers), for stocks Yahoo lacks. Ratios within 4% of a
+    common split ratio are ambiguous and dropped. Returns {(cusip, period): r}
+    and the set of (cusip, period) with no 13F holder next quarter (gone)."""
+    IP = pd.read_parquet(ROOT / "data/processed/implied_prices.parquet", columns=["cusip", "period", "implied_price", "n_holders"])
+    IP = IP[IP["period"].dt.is_quarter_end & (IP["n_holders"] >= 3)]
+    IP = IP.sort_values(["cusip", "period"])
+    nxt = IP.groupby("cusip").shift(-1)
+    gap = (nxt["period"] - IP["period"]).dt.days
+    ratio = nxt["implied_price"] / IP["implied_price"]
+    ok = gap.between(80, 100) & ratio.notna()
+    splitlike = np.min(np.abs(ratio.to_numpy()[:, None] / SPLITLIKE[None, :] - 1), axis=1) < 0.04
+    good = ok & ~splitlike
+    R = pd.Series((ratio - 1)[good].to_numpy(), index=pd.MultiIndex.from_frame(IP.loc[good, ["cusip", "period"]]))
+    return R
+
+
 def main():
     global LAST
+    FILL = implied_fill()
     W, cmap = price_panel()
     LAST = W.apply(lambda c: c.last_valid_index())
     U = pd.read_parquet(ROOT / "data/processed/universe.parquet", columns=["period", "cusip"])
@@ -127,7 +161,7 @@ def main():
                               P["period"] + pd.Timedelta(days=45))
         P["ticker"] = P["cusip"].map(cmap)
         last_price = W.index.max()
-        per_q, stopped_n, fund_pay = [], [], []
+        per_q, stopped_n, fund_pay, fill_stats = [], [], [], []
         for q, g in P.groupby("q"):
             qend = g["period"].iloc[0]
             if qend + pd.Timedelta(days=45) > last_price:
@@ -160,11 +194,24 @@ def main():
                     continue
                 rp = window_returns(W, end, end + pd.Timedelta(days=91))
                 g.loc[gg.index, "ret_post"] = gg["ticker"].map(rp) - rp.reindex(univ).mean()
+            # filled: trades without a Yahoo price get the 13F implied quarter return,
+            # scaled to the window length and net of the universe's average return
+            g["ret_fill"] = g["ret"]
+            need = g["ret"].isna()
+            if need.any():
+                rqf = pd.Series([FILL.get((c, qend), np.nan) for c in g.loc[need, "cusip"]], index=g.index[need])
+                days = (g.loc[need, "end"] - qend).dt.days.clip(lower=1)
+                ann = (1 + rqf) ** (days / 91.0) - 1
+                bench = {e: window_returns(W, qend, e).reindex(univ).mean() for e in g.loc[need, "end"].unique()}
+                g.loc[need, "ret_fill"] = ann - g.loc[need, "end"].map(bench)
+            fill_stats.append((int(need.sum()), int(g.loc[need, "ret_fill"].notna().sum())))
             missing = g[g["label"].isin(["BUY", "SELL"]) & g["ret"].isna()]
             g["ret_bound"] = g["ret"]
             # bound: every trade without a price is a delisting losing 30% in the window
             g.loc[missing.index, "ret_bound"] = -0.30
             gb = g[g["label"].isin(["BUY", "SELL"])]
+            gf = gb.dropna(subset=["ret_fill"])
+            sf, bf = gf[gf["label"] == "SELL"], gf[gf["label"] == "BUY"]
             g = g.dropna(subset=["ret"])
             T = g[g["label"].isin(["BUY", "SELL"])]
             b, s = T[T["label"] == "BUY"], T[T["label"] == "SELL"]
@@ -183,6 +230,8 @@ def main():
             out["sells (size-momentum adjusted)"] = s[s["correct"]]["ret_ch"].mean() - s[~s["correct"]]["ret_ch"].mean()
             out["buys (size-momentum adjusted)"] = b[~b["correct"]]["ret_ch"].mean() - b[b["correct"]]["ret_ch"].mean()
             sb, bb = gb[gb["label"] == "SELL"], gb[gb["label"] == "BUY"]
+            out["sells (missing filled from 13F prices)"] = sf[sf["correct"]]["ret_fill"].mean() - sf[~sf["correct"]]["ret_fill"].mean()
+            out["buys (missing filled from 13F prices)"] = bf[~bf["correct"]]["ret_fill"].mean() - bf[bf["correct"]]["ret_fill"].mean()
             out["sells (missing = delisted, -30%)"] = sb[sb["correct"]]["ret_bound"].mean() - sb[~sb["correct"]]["ret_bound"].mean()
             out["buys (missing = delisted, -30%)"] = bb[~bb["correct"]]["ret_bound"].mean() - bb[bb["correct"]]["ret_bound"].mean()
             # within fund and quarter: a fund's predicted sells vs its own surprise sells
@@ -201,15 +250,20 @@ def main():
             pay = T.assign(pay=np.where(T["label"] == "BUY", 1, -1) * T["ret"])
             fund_pay.append(pay.groupby("fund")["pay"].agg(["sum", "size"]))
         D = pd.DataFrame(per_q)
+        fn, ff = np.sum([a for a, _ in fill_stats]), np.sum([b for _, b in fill_stats])
+        print(f"{sname}: trades without a Yahoo price {fn:,}, filled from 13F prices {ff:,} ({ff / max(fn, 1):.0%})", flush=True)
+        rows.append({"sample": sname, "test": "fill coverage", "mean_pct": ff / max(fn, 1) * 100, "quarters": fn, "family": "info"})
         prim = []
         for col in ["unconditional", "sells", "buys", "stocks", "intensity sells", "intensity buys",
                     "sells (size-momentum adjusted)", "buys (size-momentum adjusted)",
+                    "sells (missing filled from 13F prices)", "buys (missing filled from 13F prices)",
                     "sells (missing = delisted, -30%)", "buys (missing = delisted, -30%)",
                     "sells (trade quarter)", "buys (trade quarter)",
                     "sells (within fund-quarter)", "buys (within fund-quarter)",
                     "sells (after filing, copier)", "buys (after filing, copier)"]:
             mu, t, p, n = nw_mean(D[col])
             r = {"sample": sname, "test": col, "mean_pct": mu * 100, "t": t, "p": p, "quarters": n,
+                 "p_block_boot": block_boot_p(D[col]),
                  "family": "primary" if col in ("sells", "buys", "stocks") else "secondary"}
             rows.append(r)
             if r["family"] == "primary":

@@ -14,7 +14,8 @@ y_{i,s,t} =
 \]
 so a full exit ($sh_{i,s,t}=0$) is a SELL. We adjust for splits with Yahoo's
 split history for stocks with a U.S.\ ticker and with a holdings-based
-detector for the rest. The adjustment passes nine hand-checked cases (e.g.\
+detector for the rest (a share ratio near a split ratio, confirmed by an
+inverse move in the stock's 13F-implied price). The adjustment passes nine hand-checked cases (e.g.\
 Apple 4:1 in 2020, NVIDIA 10:1 in 2024, AMD with no split). We form no labels
 across a missed filing. At most \splitlikepct\% of prediction cases have a
 share ratio within 0.2\% of a split ratio with no split applied. This is an
@@ -26,12 +27,13 @@ of the same issuer, the sign of a CUSIP change.
 \paragraph{Prediction task and timing.} As in~\cite{cohen2026mimicking}, we
 predict $y_{i,s,t}$ for positions held at the end of $t-1$. Features use only
 13F reports for quarter $t-1$ and earlier, which are public by 45 days into
-quarter $t$, plus prices and indices up to the end of $t-1$. The prediction is
+quarter $t$, plus prices and indices up to the end of $t-1$; no feature uses any data
+from quarter $t$, so this is a forecast, not a nowcast. The prediction is
 therefore available prior to the due date of the fund's report for quarter $t$. Like
 \cite{cohen2026mimicking}, we exclude new positions (zero shares at $t-1$,
 \newM\% of labels in the main sample). Predicting \emph{which} of 500 stocks a
-fund will start buying is a different and far more imbalanced task, which we
-leave to future work. We split the data by time: training 2013Q3--2020Q4,
+fund will start buying is a different, far more imbalanced task, which we
+analyze separately (Section~\ref{sec:results}). We split the data by time: training 2013Q3--2020Q4,
 validation 2021 (early stopping and cut-offs only), and test 2022Q1--2026Q2.
 
 \paragraph{Features.} The fund's last three actions on the stock; holding age;
@@ -39,7 +41,7 @@ portfolio weight and rank; the fund's number of holdings, last-quarter
 turnover, buy share and long-run average action; the stock's last-quarter
 return, four-quarter momentum and size rank; the share of the other funds
 \emph{in the same sample} that bought or sold the stock last quarter; and
-average policy uncertainty. As a check we add \firmn{} firm characteristics:
+average economic policy uncertainty (EPU~\cite{baker2016epu}). As a check we add \firmn{} firm characteristics:
 book-to-market, earnings yield, ROA, gross profitability, operating margin,
 leverage, cash, and asset and sales growth from SEC XBRL statements (used only
 if the period ended at least 120 days before the cutoff), and one-month
@@ -70,6 +72,12 @@ validation or test years, forecasts the position's quarterly log changes.
 Each model returns nine quantiles (deciles 0.1--0.9), from which we compute
 $P(\text{up}>1\%) - P(\text{down}>1\%)$. Two cut-offs chosen on 2021 turn this
 score into a label, and we also evaluate how well the score ranks (AUC).
+\emph{Foundation models, trained:} Chronos-2 is also fine-tuned (all
+weights, 2,000 steps, learning rate $10^{-5}$) on every position's share
+history ending in the training period, with returns as a covariate and 2021
+for validation, then scored as above; and its encoder embedding of each
+history (mean over patches, 16 principal components fitted on training rows)
+is added to LightGBM's features, zero-shot and fine-tuned.
 \emph{Diagnostics:} LightGBM trained with equal total weight per fund, and an oracle that is told each fund's
 actual net direction in quarter $t$ (BUY if it bought more of its positions
 than it sold), used alone or as an extra LightGBM feature.
@@ -113,8 +121,8 @@ over this window minus the average universe stock's return, and average across
 trades each quarter. We form three spreads (sells: predicted minus surprise;
 buys: surprise minus predicted; stocks: least minus most predictable quintile,
 by the share of their holders' trades the model predicted), so a positive
-value always means the surprising trades did better. We test the 18
-quarterly spreads (2022Q1--2026Q2) with Newey--West standard errors (one lag)
+value always means the surprising trades did better. We test the \rqthreequartersM{}
+quarterly spreads (2022Q1--2026Q1; our prices end at 2026Q2's quarter-end) with Newey--West standard errors (one lag)
 and $t$-distribution $p$-values, and correct for multiple testing with Holm's
 method within each sample and across samples. Secondary versions use a size-
 and momentum-matched benchmark (same size and momentum tercile, in the spirit
@@ -128,7 +136,9 @@ with Newey--West errors~\cite{newey1987hac} whose lags equal the holding
 period. Quarters whose return window ends after our last price are dropped,
 not truncated. Yahoo returns cover the stocks behind 95\% of test positions. The rest
 are mostly stocks without a current U.S.\ ticker, many of them delisted, and
-they are spread evenly across buys, sells, surprises and predicted trades. As
-a bound, we treat every trade without a price as a delisting that loses 30\%
+they are spread evenly across buys, sells, surprises and predicted trades. The main tests drop
+trades without a price. As a check we price them from all 13F filers' value
+over shares, scaling the next quarter's return to the window (ratios near
+split factors left out). As a bound, we treat every trade without a price as a delisting that loses 30\%
 in the window. Each stock in the universe at quarter-end keeps its later
 returns even if it leaves the universe.

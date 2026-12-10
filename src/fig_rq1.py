@@ -7,7 +7,7 @@ funds, long-only managers, N-PORT mutual funds). In each panel:
 one coloured dot per fund (size: number of test positions), all other samples'
 funds in light grey behind for context, a zero line (no gain), and a black
 diamond-with-ring at the sample's median fund. The mutual-fund average of
-Cohen, Lu & Nguyen (52% -> 71%, a gain of 19 points) is a star.
+Cohen, Lu & Nguyen is not plotted: it comes from other data and a different period.
 
 Plotting the gain instead of model-vs-baseline turns the diagonal into a flat
 line, so small differences are visible and no panel area is wasted.
@@ -68,7 +68,6 @@ def main() -> None:
         ax.scatter([mx], [mg], s=34, marker="o", facecolors="white", edgecolors=INK,
                    linewidths=1.0, zorder=5)
         ax.scatter([mx], [mg], s=6, marker="o", c=INK, zorder=6)
-        ax.scatter([52], [19], s=38, marker="*", c=INK, linewidths=0, zorder=5)
         ax.text(0.97, 0.97, f"{title}\n$n$ = {len(d)}", transform=ax.transAxes, ha="right",
                 va="top", fontsize=6.5, color=INK, linespacing=1.15)
         ax.grid(color=GRID, lw=0.4)

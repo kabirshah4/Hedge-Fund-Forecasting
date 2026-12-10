@@ -22,7 +22,13 @@ SAMPLES = {"M": "processed", "A": "processed_adv", "L": "processed_longonly", "N
 
 def main():
     rows = []
+    out = ROOT / "experiments" / "inference_extra.csv"
     for k, folder in SAMPLES.items():
+        if not (ROOT / "data" / folder / "rq1_test_preds.parquet").exists():  # keep earlier rows
+            if out.exists():
+                old = pd.read_csv(out)
+                rows += old[old["sample"] == k].to_dict("records")
+            continue
         P = pd.read_parquet(ROOT / "data" / folder / "rq1_test_preds.parquet")
         P["d"] = (P["pred_lightgbm"] == P["y"]).astype(float) - (P["pred_majority"] == P["y"]).astype(float)
         cell = P.groupby(["fund", "q"])["d"].agg(["sum", "size"]).reset_index()

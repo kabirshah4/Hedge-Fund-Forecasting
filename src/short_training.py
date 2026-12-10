@@ -32,7 +32,11 @@ def main():
     rows = []
     for name, folder in SAMPLES.items():
         f = ROOT / "data" / folder / "features.parquet"
-        if not f.exists():
+        if not f.exists():  # not rebuilt here: keep the earlier row
+            out = ROOT / "experiments" / "short_training.csv"
+            if out.exists():
+                old = pd.read_csv(out)
+                rows += old[old["sample"] == name].to_dict("records")
             continue
         T = pd.read_parquet(f)
         tr = T[(T["period"] >= TR0) & (T["period"] <= TR1)]

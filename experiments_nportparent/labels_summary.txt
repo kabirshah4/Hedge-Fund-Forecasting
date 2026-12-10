@@ -15,7 +15,7 @@ change          0.883
 full exit       0.060
 new position    0.056
 
-rows treated as stock splits: 1,586
+rows treated as stock splits: 1,582
 most common split factors:
 split_factor
 2.000     216
@@ -25,7 +25,7 @@ split_factor
 20.000    125
 5.000     111
 1.048      38
-1.500      34
+1.054      32
 
 labels per year:
 label     BUY  HOLD   SELL
@@ -35,5 +35,5 @@ period
 2022    12039  7092  15415
 2023    10605  6203  15009
 2024    10301  5445  16420
-2025    11512  5178  17008
+2025    11516  5176  17006
 2026     5178  2261   8506

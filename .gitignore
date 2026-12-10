@@ -42,3 +42,4 @@ paper/*.pdf
 !paper/main.pdf
 paper/*.synctex.gz
 docs/plan.md
+tools/rebuild/local.env

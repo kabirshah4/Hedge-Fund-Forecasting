@@ -19,12 +19,19 @@ Usage:
 
 from pathlib import Path
 
+import os
+
 import pandas as pd
 import yfinance as yf
 
 ROOT = Path(__file__).resolve().parent.parent
-PROC = ROOT / "data" / "processed"
-START, END = "2012-10-01", "2026-07-01"
+PROC = ROOT / "data" / os.environ.get("PRICE_DIR", "processed")
+
+# PRICE_START / PRICE_END / PRICE_SUFFIX: fetch another date range into
+# prices_daily<suffix>.parquet without touching the main files.
+START = os.environ.get("PRICE_START", "2012-10-01")
+END = os.environ.get("PRICE_END", "2026-07-01")
+SUFFIX = os.environ.get("PRICE_SUFFIX", "")
 CHUNK = 100
 
 
@@ -59,8 +66,8 @@ def main() -> None:
 
     P = pd.concat(prices, ignore_index=True)
     S = pd.concat(splits, ignore_index=True) if splits else pd.DataFrame(columns=["ticker", "date", "ratio"])
-    P.to_parquet(PROC / "prices_daily.parquet", index=False)
-    S.to_parquet(PROC / "splits.parquet", index=False)
+    P.to_parquet(PROC / f"prices_daily{SUFFIX}.parquet", index=False)
+    S.to_parquet(PROC / f"splits{SUFFIX}.parquet", index=False)
     got = P["ticker"].nunique()
     print(f"\nprices: {len(P):,} rows for {got}/{len(tickers)} tickers; splits: {len(S)}")
     missing = sorted(set(tickers) - set(P["ticker"]))

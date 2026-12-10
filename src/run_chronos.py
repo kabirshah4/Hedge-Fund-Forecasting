@@ -177,6 +177,7 @@ def main() -> None:
             "test_rows": len(test), "coverage": len(keep) / len(rows),
             "accuracy": accuracy_score(y, pred), "macro_f1": f1_score(y, pred, average="macro"),
             "mean_fund_accuracy": per_fund.mean(), "cutoffs": f"{lo:.2f}/{hi:.2f}",
+            "share_predicted_hold": float((pred == 1).mean()),
             "minutes": (time.time() - t0) / 60,
         }
         results.append(res)

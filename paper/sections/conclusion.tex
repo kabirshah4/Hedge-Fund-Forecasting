@@ -1,17 +1,20 @@
 \section{Conclusion}
 
-Hedge funds' quarterly 13F trades are hard to predict beyond each fund's
-habits. However, they are no harder to predict than the trades of long-only
-managers or individual mutual funds in the same pipeline, and the pipeline
-does find predictability when we plant it. Foundation models and an LLM's
-reading of news add little, and unpredicted trades earn no consistent extra
-return. Future work could pre-train foundation models on holdings, have LLMs
-read full articles, and predict new positions.
+From public data, hedge funds' 13F trades are predictable mainly from habit,
+within a few points of individual mutual funds and not significantly less
+predictable than long-only managers, and their new positions are mostly
+re-entries, in a pipeline that recovers planted interaction and
+noisy signals. Foundation models, zero-shot or fine-tuned, and news add
+little, and unpredicted trades earn no consistent extra return. No factor we
+can vary with public data approaches the 71\% reported for mutual funds;
+testing the same design on long proprietary fund-level histories and on
+small stocks are the natural next steps.
 
-\paragraph{Reproducibility.} All data are free and public (SEC 13F and Form
-ADV, OpenFIGI, Yahoo Finance, FNSPID, policyuncertainty.com, Kenneth French's
-data library). The code, fund lists and every result table are in an anonymized
-repository: \url{https://anonymous.4open.science/r/hedge-fund-13f}.
+\paragraph{Reproducibility.} All data are free and public. Code, fund lists
+and result tables:
+\url{https://anonymous.4open.science/r/hedge-fund-13f}.
 
-% REQUIRED BEFORE SUBMISSION (ACM policy): add the "Use of Generative AI"
-% section back here once the paper is completely done. See docs/decisions.md.
+\paragraph{Use of generative AI} The \authorword{} used Claude (Anthropic) to
+write the code, generate the figures and tables, and draft the text. The
+\authorword{} designed the study, checked all results and references, and \takeword{} full
+responsibility for the content.

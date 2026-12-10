@@ -60,6 +60,24 @@ def main() -> None:
             rows.append({"resampling": name, "metric": metric, "gain_points": point[j] * 100,
                          "ci95_low": lo * 100, "ci95_high": hi * 100,
                          "share_of_draws_above_0": (d[:, j] > 0).mean()})
+    # two-way: re-draw funds AND quarters independently and keep their crossings
+    # (pigeonhole bootstrap), so common shocks across funds in a quarter count too
+    M = {c: g.pivot(index="fund", columns="q", values=c).reindex(index=funds, columns=quarters).fillna(0).to_numpy()
+         for c in ["n", "lgb", "maj"]}
+    draws = []
+    for _ in range(B):
+        wf = np.bincount(rng.integers(0, len(funds), len(funds)), minlength=len(funds))
+        wq = np.bincount(rng.integers(0, len(quarters), len(quarters)), minlength=len(quarters))
+        n, l, m = (M[c] @ wq for c in ["n", "lgb", "maj"])
+        ok = n > 0
+        per_fund = np.sum(wf[ok] * (l[ok] - m[ok]) / n[ok]) / np.sum(wf[ok])
+        pooled = np.sum(wf * (l - m)) / np.sum(wf * n)
+        draws.append((per_fund, pooled))
+    d = np.array(draws)
+    for j, metric in enumerate(["mean per-fund accuracy", "pooled accuracy"]):
+        lo, hi = np.percentile(d[:, j], [2.5, 97.5])
+        rows.append({"resampling": "by fund and quarter", "metric": metric, "gain_points": point[j] * 100,
+                     "ci95_low": lo * 100, "ci95_high": hi * 100, "share_of_draws_above_0": (d[:, j] > 0).mean()})
     R = pd.DataFrame(rows)
     SMP.EXP.mkdir(exist_ok=True)
     R.to_csv(SMP.EXP / "rq1_bootstrap.csv", index=False)

@@ -51,6 +51,9 @@ def proc(k, f):
 def sample_stats():
     rows = {}
     for k in S:
+        if not (ROOT / S[k][1] / "labels.parquet").exists():
+            print(f"sample_stats: no processed data for {k}; keeping its earlier macros")
+            continue
         L = proc(k, "labels.parquet")
         T = proc(k, "features.parquet")
         te = T[T["period"] > "2021-12-31"]
@@ -164,7 +167,7 @@ def rq1():
              r"  \caption{RQ1 and RQ2, hand-picked sample: predicting hedge funds' quarterly trades, test period",
              r"  2022Q1--2026Q2 (\testrowsM{} positions). Fund acc.\ is accuracy averaged over funds; AUC ranks",
              r"  BUY against SELL from each model's continuous score. Foundation models are zero-shot on each",
-             r"  position's share history. Best value in each column in bold.}",
+             r"  position's share history. Best value in each column in bold; fund accuracy is the primary metric.}",
              r"  \label{tab:rq1}", r"  \small", r"  \setlength{\tabcolsep}{3pt}",
              r"  \begin{tabular}{@{}lcccc@{}}", r"    \toprule", r"    Model & Accuracy & Macro-F1 & Fund acc. & AUC \\", r"    \midrule"]
     for i, (name, acc, f1, fa, au) in enumerate(rows):
@@ -243,9 +246,16 @@ def samples_table():
         m(f"shortgainhi{k}", num(r["gain_hi"])); m(f"shorterr{k}", num(r["error_reduction_pct"], 0))
     m("shorterrmin", num(st["error_reduction_pct"].min(), 0)); m("shorterrmax", num(st["error_reduction_pct"].max(), 0))
     cols = []
+    import json
     for k in ALL:
-        L = proc(k, "labels.parquet")
-        T = proc(k, "features.parquet")
+        cached = None
+        if not (ROOT / S[k][1] / "labels.parquet").exists():  # not rebuilt here: use the saved summary
+            cached = json.loads((ROOT / S[k][0] / "sample_stats.json").read_text())
+            L = pd.DataFrame({"fund": pd.Series(dtype=str), "label": pd.Series(dtype=str)})
+            T = pd.DataFrame({"fund": pd.Series(dtype=str), "period": pd.Series(dtype="datetime64[ns]")})
+        else:
+            L = proc(k, "labels.parquet")
+            T = proc(k, "features.parquet")
         sh = L["label"].value_counts(normalize=True) * 100
         b = exp(k, "rq1_baselines.csv").set_index("model")
         bs = exp(k, "rq1_bootstrap.csv")
@@ -261,12 +271,31 @@ def samples_table():
              "lgb": f"{b.loc['lightgbm', 'mean_fund_accuracy'] * 100:.1f}\\%",
              "gain": f"{num(f['gain_points'], sign=True)} [{num(f['ci95_low'])}, {num(f['ci95_high'])}]",
              "err": f"{x['error_reduction_of_means'] * 100:.0f}\\%",
-             "short": ("same as above" if k in "NP" else
+             # N-PORT already trains on the short window: repeat its main-window numbers
+             "short": (f"{num(f['gain_points'], sign=True)} [{num(f['ci95_low'])}, {num(f['ci95_high'])}]" if k in "NP" else
                        f"{num(st.loc[stk[k], 'gain'], sign=True)} [{num(st.loc[stk[k], 'gain_lo'])}, {num(st.loc[stk[k], 'gain_hi'])}]"),
-             "shorterr": ("same as above" if k in "NP" else f"{st.loc[stk[k], 'error_reduction_pct']:.0f}\\%"),
+             "shorterr": (f"{x['error_reduction_of_means'] * 100:.0f}\\%" if k in "NP" else f"{st.loc[stk[k], 'error_reduction_pct']:.0f}\\%"),
              "fw": num(xe.loc["LightGBM, fund-weighted training", "mean_fund_gain"], sign=True),
              "oracle": num(xe.loc["oracle: fund's actual net direction at t", "mean_fund_gain"], sign=True),
              "lgbor": num(xe.loc["LightGBM + oracle fund buy share at t", "mean_fund_gain"], sign=True)}
+        if cached:
+            c.update({key: cached[key] for key in ["funds", "mix", "test"]})
+        c["act"] = c["big"] = c["eauc"] = c["ehit"] = c["large"] = "--"
+        if (ROOT / S[k][0] / "big_trades.csv").exists():
+            bt = exp(k, "big_trades.csv")
+            bt = bt[bt["task"] == "+-25% band"].iloc[0]
+            c["large"] = f"{num(bt['gain'], sign=True)} [{num(bt['gain_lo'])}, {num(bt['gain_hi'])}]"
+        if not cached:
+            ch = L.loc[L["kind"] == "change", "change_pct"].abs()
+            m(f"bigchange{k}", num((ch >= 0.25).mean() * 100, 0)); m(f"smallchange{k}", num((ch < 0.05).mean() * 100, 0))
+        if (ROOT / S[k][0] / "entry_model.csv").exists():
+            en = exp(k, "entry_model.csv").set_index("model")
+            c["eauc"] = f"{en.loc['LightGBM', 'auc']:.2f} ({en.loc['re-enter past holdings', 'auc']:.2f})"
+            c["ehit"] = f"{en.loc['LightGBM', 'hit_at_k'] * 100:.0f}\\% ({en.loc['base rate (random)', 'hit_at_k'] * 100:.0f}\\%)"
+        if (ROOT / S[k][0] / "label_robustness.csv").exists():
+            lr = exp(k, "label_robustness.csv").set_index("variant")["gain_points"]
+            c["act"] = num(lr["active labels (net of fund-wide scaling)"], sign=True)
+            c["big"] = num(lr["positions worth >= $1m at t-1"], sign=True)
         if (ROOT / S[k][0] / "rq1_robustness.csv").exists():
             r = exp(k, "rq1_robustness.csv")
             p = r[r["check"] == "Mimicking Finance protocol"].groupby("model")["mean_fund_accuracy"].mean() * 100
@@ -285,6 +314,8 @@ def samples_table():
             c["protlogit"] = num(pr["logistic regression per fund"] - pr["majority (per fund)"], sign=True)
             c["protlstm"] = num(pr["LSTM per fund"] - pr["majority (per fund)"], sign=True)
         cols.append(c)
+        if cached:
+            continue  # its label macros keep their earlier values
         m(f"labels{k}", f"{len(L):,}")
         m(f"fundsall{k}", str(L["fund"].nunique()))
         m(f"active{k}", str(te["fund"].nunique()))
@@ -308,10 +339,15 @@ def samples_table():
                        ("Baseline errors fixed", "err"),
                        ("Fund-weighted training, gain", "fw"),
                        ("BUY vs.\\ SELL only, gain", "bs"), ("HOLD band $\\pm5\\%$, gain", "hb"),
+                       ("Large trades only ($\\pm25\\%$ band), gain", "large"),
+                       ("Labels net of fund-wide scaling, gain", "act"),
+                       ("Positions worth \\$1m or more, gain", "big"),
                        ("\\midrule Per-fund protocol of~\\cite{cohen2026mimicking}: LightGBM", "prot"),
                        ("\\quad logistic regression", "protlogit"), ("\\quad LSTM", "protlstm"),
                        ("\\quad pooled LightGBM", "pool"),
                        ("\\midrule Same training window: gain", "short"), ("\\quad errors fixed", "shorterr"),
+                       ("\\midrule New positions: AUC (re-entry rule)", "eauc"),
+                       ("\\quad top-$k$ hit rate (random)", "ehit"),
                        ("\\midrule Oracle (fund's direction at $t$), gain", "oracle"),
                        ("LightGBM + oracle, gain", "lgbor")]:
         lab = label.replace("\\midrule ", "")
@@ -521,10 +557,28 @@ def rq3_main():
         return R[(R["sample"] == smp[k]) & (R["test"] == test)].iloc[0]
     for k in "MAL":
         for key, test in [("pdsells", "sells"), ("pdbuys", "buys"), ("pdstocks", "stocks"), ("pduncond", "unconditional"),
-                          ("pdsellsch", "sells (size-momentum adjusted)"), ("pdsellsdl", "sells (missing = delisted, -30%)")]:
+                          ("pdsellsch", "sells (size-momentum adjusted)"), ("pdsellsdl", "sells (missing = delisted, -30%)"),
+                          ("pdsellsfill", "sells (missing filled from 13F prices)"), ("pdbuysfill", "buys (missing filled from 13F prices)")]:
             r = g(k, test)
             m(f"{key}{k}", num(r["mean_pct"], 2, sign=True)); m(f"{key}t{k}", num(r["t"]))
         m(f"pdsellsholm{k}", f"{g(k, 'sells')['p_holm']:.3f}")
+        m(f"fillcov{k}", num(g(k, "fill coverage")["mean_pct"], 0))
+
+
+def val_sens():
+    for k, d in [("M", "experiments"), ("A", "experiments_adv"), ("L", "experiments_longonly")]:
+        V = pd.read_csv(ROOT / d / "val_sensitivity.csv")
+        es = V[V["variant"].str.startswith(("main", "validate"))]["gain_points"]
+        m(f"vallo{k}", num(es.min(), 1)); m(f"valhi{k}", num(es.max(), 1))
+        m(f"valthousand{k}", num(V[V["variant"].str.contains("1000")]["gain_points"].iloc[0], 1, sign=True))
+
+
+def survivors():
+    H = pd.read_parquet(ROOT / "data/processed_adv/holdings.parquet", columns=["fund", "period"])
+    last = H.groupby("fund")["period"].max()
+    m("advdead", str(int((last < pd.Timestamp("2026-03-31")).sum())))
+    m("advdeadpre", str(int((last < pd.Timestamp("2022-01-01")).sum())))
+    m("advn", str(int(len(last))))
 
 
 def data_quality():
@@ -541,19 +595,30 @@ def controls():
     C = pd.read_csv(ROOT / "experiments" / "positive_controls.csv")
     C = C[C["check"] != "synthetic injection"]  # superseded by the fund-level design (injection_test.py)
     I = pd.read_csv(ROOT / "experiments" / "injection_test.csv").groupby(["share_of_funds", "noise"]).mean(numeric_only=True)
+    H = pd.read_csv(ROOT / "experiments" / "hard_injection.csv")
     lines = [r"\begin{table}[t]",
-             r"  \caption{Can the pipeline find predictability where it exists? Top: a random 10\% or 25\% of",
-             r"  hand-picked funds is made to follow a visible rule (BUY if the stock's four-quarter momentum is",
-             r"  positive), exactly or for 80\% of positions; mean test accuracy of those funds over 3 draws. Bottom:",
-             r"  gain over the majority baseline (points, 95\% interval) when testing 2017--2019 (training",
-             r"  2013Q3--2015) and with the best of 20 LightGBM configurations chosen on 2021. Equal entries in a row",
-             r"  agree only after rounding (long-only: 6.18, 6.16, 6.19).}",
+             r"  \caption{Can the pipeline find predictability where it exists? Top: a random 25\% of hand-picked",
+             r"  funds follows a planted rule; attainable gain over their majority baseline, the model's gain (points,",
+             r"  mean of 3 draws) and the share recovered. \emph{Interaction}: BUY if momentum and size rank are on the",
+             r"  same side of their medians (neither alone is informative); \emph{noisy}: BUY with probability",
+             r"  $\sigma(k z)$, $z$ = standardized momentum; \emph{hidden}: uses the return two quarters back, not a",
+             r"  model input. Bottom: gain (points, 95\% interval) when testing 2017--2019 (training",
+             r"  2013Q3--2015) (\emph{Earlier period}); with the best of 20 LightGBM configurations chosen on",
+             r"  2021 validation log-loss (\emph{Tuned}); and with the fixed settings of the main model (\emph{Main}).}",
              r"  \label{tab:controls}", r"  \footnotesize", r"  \setlength{\tabcolsep}{3pt}",
              r"  \begin{tabular}{@{}lccc@{}}", r"    \toprule",
-             r"    Injected funds & Baseline & Model & Rule (ceiling) \\", r"    \midrule"]
-    for (sh, nz), r in I.iterrows():
-        lab = f"{int(sh * 100)}\\% of funds, " + ("exact rule" if nz == 0 else "rule on 80\\%")
-        lines.append(f"    {lab} & {r['acc_base']:.1f}\\% & {r['acc_model']:.1f}\\% & {r['acc_rule']:.1f}\\% \\\\")
+             r"    Planted rule & Attainable & Model & Recovered \\", r"    \midrule"]
+    e1 = I.loc[(0.25, 0.0)]
+    lines.append(f"    One feature, exact & {num(e1['acc_rule'] - e1['acc_base'])} & {num(e1['acc_model'] - e1['acc_base'])} & {num(e1['recovered_share_pct'], 0)}\\% \\\\")
+    full = H[H["strength"] == 1.0].groupby("rule")[["attainable_gain", "model_gain", "recovered_pct"]].mean()
+    for rule, lab in [("interaction", "Interaction of two features"), ("noisy k=2.0", "Noisy, $k=2$"),
+                      ("noisy k=1.0", "Noisy, $k=1$"), ("noisy k=0.5", "Noisy, $k=0.5$"),
+                      ("hidden", "Hidden feature")]:
+        r = full.loc[rule]
+        lines.append(f"    {lab} & {num(r['attainable_gain'])} & {num(r['model_gain'])} & {num(r['recovered_pct'], 0)}\\% \\\\")
+    w = H[(H["strength"] == 0.2) & (H["rule"] != "hidden")]
+    lines.append(f"    Any of these, on 20\\% of positions & {num(w['attainable_gain'].mean())} & "
+                 f"{num((w['model_gain'] - w['model_gain_other_funds']).mean(), sign=True)}$^a$ & -- \\\\")
     lines += [r"    \midrule", r"    Sample & Earlier period & Tuned & Main \\", r"    \midrule"]
     short = {"hedge funds, hand-picked": ("HF hand-picked", "M"), "hedge funds, Form ADV": ("HF Form ADV", "A"),
              "long-only managers": ("Long-only", "L")}
@@ -564,7 +629,8 @@ def controls():
         f = bsm[(bsm["resampling"] == "by fund") & (bsm["metric"] == "mean per-fund accuracy")].iloc[0]
         cell = lambda r: f"{num(r['gain'], sign=True)} [{num(r['gain_lo'])}, {num(r['gain_hi'])}]"
         lines.append(f"    {lab} & {cell(e)} & {cell(t)} & {num(f['gain_points'], sign=True)} [{num(f['ci95_low'])}, {num(f['ci95_high'])}] \\\\")
-    lines += [r"    \bottomrule", r"  \end{tabular}", r"\end{table}"]
+    lines += [r"    \bottomrule", r"  \end{tabular}",
+              r"  \\[2pt]{\scriptsize $^a$ gain on planted funds minus gain on the other funds.}", r"\end{table}"]
     (TAB / "controls.tex").write_text("\n".join(lines) + "\n")
     m("injrecovered", num(I["recovered_share_pct"].min(), 0))
     m("injbaseten", num(I.loc[(0.10, 0.0), "acc_base"])); m("injmodelten", num(I.loc[(0.10, 0.0), "acc_model"]))
@@ -706,12 +772,94 @@ def llm_numbers():
     m("llmmemsame", num(L["same_outlook_share"] * 100, 0))
     rows = [json.loads(x) for f in sorted((ROOT / "data" / "processed" / "llm").glob("*.jsonl")) for x in open(f)]
     named = [r for r in rows if r.get("outlook") is not None]
+    if not rows:
+        return  # LLM outputs not rebuilt here: keep the earlier counts
     m("llmjobs", f"{len(rows):,}")
     m("llmunread", num((1 - len(named) / len(rows)) * 100, 1))
 
 
+def new_checks():
+    """Third-review additions: equivalence, label robustness, harder planted signals,
+    fine-tuned foundation model, trade-quarter returns, gap figure."""
+    E = ROOT / "experiments"
+    q = pd.read_csv(E / "equivalence.csv")
+    code = {"hand-picked": "M", "Form ADV": "A", "long-only": "L", "N-PORT funds": "N", "N-PORT families": "P"}
+    for _, r in q.iterrows():
+        a, b = code[r["hedge_sample"]], code[r["comparison"]]
+        m(f"eqmargin{a}{b}", num(r["equivalence_margin"]))
+        m(f"eqlo{a}{b}", num(r["ci90_low"])); m(f"eqhi{a}{b}", num(r["ci90_high"]))
+    for k in "MAL":
+        L = exp(k, "label_robustness.csv").set_index("variant")
+        m(f"activegain{k}", num(L.loc["active labels (net of fund-wide scaling)", "gain_points"], sign=True))
+        m(f"relab{k}", num(L.loc["active labels (net of fund-wide scaling)", "relabelled_share"] * 100, 0))
+        big = L.loc["positions worth >= $1m at t-1"]
+        m(f"bigposgain{k}", num(big["gain_points"], sign=True))
+        m(f"smallexit{k}", num(big["small_share_of_exits"] * 100, 0))
+        m(f"smallrows{k}", num(big["small_share_of_rows"] * 100, 0))
+    H = pd.read_csv(E / "hard_injection.csv")
+    full = H[H["strength"] == 1.0].groupby("rule")["recovered_pct"].mean()
+    m("hardint", num(full["interaction"], 0))
+    noisy = full[[i for i in full.index if i.startswith("noisy")]]
+    m("hardnoisylo", num(noisy.min(), 0)); m("hardnoisyhi", num(noisy.max(), 0))
+    m("hardhidden", num(full["hidden"], 0))
+    w = H[(H["strength"] == 0.2) & (H["rule"] != "hidden")].copy()
+    w["d"] = w["model_gain"] - w["model_gain_other_funds"]
+    m("hardweakatt", num(w["attainable_gain"].mean()))
+    m("hardweakdiff", num(w["d"].mean(), sign=True))
+    m("hardweakpos", str(int((w["d"] > 0).sum()))); m("hardweakn", str(len(w)))
+    F = pd.read_csv(E / "rq2_fm_finetune.csv").set_index("model")
+    zs, ft = F.loc["Chronos-2 zero-shot (own + returns)"], F.loc["Chronos-2 fine-tuned (own + returns)"]
+    m("zspooled", num(zs["accuracy"] * 100)); m("ftpooled", num(ft["accuracy"] * 100))
+    m("zsfund", num(zs["mean_fund_accuracy"] * 100)); m("ftfund", num(ft["mean_fund_accuracy"] * 100))
+    m("zsauc", f"{zs['auc_buy_vs_sell']:.3f}"); m("ftauc", f"{ft['auc_buy_vs_sell']:.3f}")
+    m("embgainzs", num(F.loc["LightGBM + Chronos-2 embeddings (zero-shot)", "gain_vs_main_lightgbm"], 2, sign=True))
+    m("embgainft", num(F.loc["LightGBM + Chronos-2 embeddings (fine-tuned)", "gain_vs_main_lightgbm"], 2, sign=True))
+    R = pd.read_csv(E / "rq3_v2.csv")
+    sm = {"hand-picked hedge funds": "M", "Form ADV hedge funds": "A", "long-only managers": "L"}
+    for sname, k in sm.items():
+        for test, tag in [("sells (trade quarter)", "tqsells"), ("buys (trade quarter)", "tqbuys")]:
+            r = R[(R["sample"] == sname) & (R["test"] == test)].iloc[0]
+            m(f"{tag}{k}", num(r["mean_pct"], 2, sign=True)); m(f"{tag}t{k}", num(r["t"]))
+    for k in "MAL":
+        en = exp(k, "entry_model.csv").set_index("model")
+        m(f"entryauc{k}", f"{en.loc['LightGBM', 'auc']:.2f}")
+        m(f"entryreauc{k}", f"{en.loc['re-enter past holdings', 'auc']:.2f}")
+        m(f"entrypopauc{k}", f"{en.loc['peer popularity', 'auc']:.2f}")
+        m(f"entryhit{k}", num(en.loc["LightGBM", "hit_at_k"] * 100, 0))
+        m(f"entryrehit{k}", num(en.loc["re-enter past holdings", "hit_at_k"] * 100, 0))
+        m(f"entrybase{k}", num(en.loc["base rate (random)", "hit_at_k"] * 100, 0))
+        r = en.loc["returns: surprising minus expected new positions (pre-disclosure, %)"]
+        m(f"entryret{k}", num(r["spread_pct"], 2, sign=True)); m(f"entryrett{k}", num(r["t"]))
+        m(f"entrynew{k}", f"{int(en.loc['info', 'entries_test']):,}")
+    R3 = pd.read_csv(E / "rq3_v2.csv")
+    pr = R3[(R3["family"] == "primary")]
+    hp = pr[(pr["sample"] == "hand-picked hedge funds") & (pr["test"] == "sells")].iloc[0]
+    m("pdsellsbootM", f"{hp['p_block_boot']:.3f}".lstrip("0"))
+    others = pr.drop(hp.name)
+    m("bootminother", f"{others['p_block_boot'].min():.2f}".lstrip("0"))
+    G = pd.read_csv(E / "gap71.csv")
+    ours = G[~G["setting"].str.startswith("Cohen") & ~G["setting"].str.contains("oracle")]
+    m("gapbest", num(ours["model"].max())); m("gapbesterr", num(((ours["model"] - ours["baseline"]) / (100 - ours["baseline"])).max() * 100, 0))
+    orc = G[G["setting"].str.contains("oracle")]
+    if len(orc):
+        m("gaporacle", num(orc["model"].iloc[0]))
+
+
 def write():
     TAB.mkdir(exist_ok=True)
+    # Macros a section could not recompute (its inputs were not rebuilt) keep their earlier value.
+    old = {}
+    if (PAPER / "numbers.tex").exists():
+        import re
+        for line in (PAPER / "numbers.tex").read_text().splitlines():
+            mm = re.match(r"\\newcommand\{\\(\w+)\}\{(.*)\}$", line)
+            if mm:
+                old[mm.group(1)] = mm.group(2)
+    kept = sorted(set(old) - set(macros))
+    for k in kept:
+        macros[k] = old[k]
+    if kept:
+        print(f"kept {len(kept)} earlier macros: {' '.join(kept)}")
     out = ["% Generated by src/make_numbers.py from the result files. Do not edit by hand."]
     out += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(macros.items())]
     (PAPER / "numbers.tex").write_text("\n".join(out) + "\n")
@@ -720,7 +868,13 @@ def write():
 
 def main():
     TAB.mkdir(exist_ok=True)
-    sample_stats(); rq1(); samples_table(); robust_table(); style_table(); rq2_table(); rq3(); rq3_main(); mechanism(); data_quality(); controls(); extras(); dm_numbers(); weak_numbers(); firm_numbers(); big_yearly_numbers(); llm_numbers()
+    for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
+              data_quality, survivors, val_sens, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              llm_numbers, new_checks]:
+        try:
+            f()
+        except Exception as e:  # missing inputs: keep that section's earlier macros and tables
+            print(f"SECTION {f.__name__} FAILED ({type(e).__name__}: {e}); keeping earlier values")
     write()
 
 

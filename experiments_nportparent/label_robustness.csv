@@ -1,0 +1,4 @@
+variant,test_rows,funds,majority,lightgbm,gain_points,label_share,relabelled_share,small_share_of_rows,small_share_of_sells,small_share_of_exits
+main labels,139892,53,54.04058742263705,56.3187022140226,2.278114791385539,"{'SELL': 0.517, 'BUY': 0.296, 'HOLD': 0.187}",,,,
+active labels (net of fund-wide scaling),139892,53,45.08448626003265,49.46686403352299,4.382377773490352,"{'SELL': 0.419, 'BUY': 0.345, 'HOLD': 0.236}",0.19157873216335142,,,
+positions worth >= $1m at t-1,137324,53,53.85569410649611,56.059422762102926,2.2037286556068185,"{'SELL': 0.517, 'BUY': 0.296, 'HOLD': 0.187}",,0.021791958813662488,0.021182455731802344,0.10665603248259861

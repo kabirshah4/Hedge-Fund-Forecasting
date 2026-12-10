@@ -20,23 +20,29 @@
     Test cases & 100,935 & 99,002 & 57,486 & 286,154 & 139,892 \\
     Training window & 2013Q3--20Q4 & 2013Q3--20Q4 & 2013Q3--20Q4 & 2020Q1--21Q2 & 2020Q1--21Q2 \\
     \midrule
-    Majority baseline & 56.7\% & 59.4\% & 49.7\% & 53.7\% & 54.0\% \\
-    Gain [95\% CI] & +4.1 [1.8, 6.7] & +3.5 [1.6, 5.6] & +6.2 [3.0, 9.5] & +2.9 [1.9, 4.0] & +2.2 [0.5, 4.2] \\
-    Baseline errors fixed & 9\% & 9\% & 12\% & 6\% & 5\% \\
-    Fund-weighted training, gain & +2.6 & +2.7 & +6.4 & +2.6 & +2.3 \\
-    BUY vs.\ SELL only, gain & +2.7 & +0.7 & +2.1 & -- & -- \\
-    HOLD band $\pm5\%$, gain & +2.3 & +3.2 & +5.8 & -- & -- \\
+    Majority baseline & 56.6\% & 59.3\% & 49.7\% & 53.7\% & 54.0\% \\
+    Gain [95\% CI] & +4.1 [1.7, 6.7] & +3.5 [1.6, 5.6] & +6.3 [3.2, 9.6] & +2.8 [1.8, 3.9] & +2.3 [0.6, 4.2] \\
+    Baseline errors fixed & 9\% & 9\% & 13\% & 6\% & 5\% \\
+    Fund-weighted training, gain & +2.8 & +2.4 & +6.4 & +2.6 & +2.2 \\
+    BUY vs.\ SELL only, gain & +2.7 & +0.8 & +2.5 & -- & -- \\
+    HOLD band $\pm5\%$, gain & +1.9 & +3.2 & +5.6 & -- & -- \\
+    Large trades only ($\pm25\%$ band), gain & +2.9 [1.1, 4.8] & +3.2 [1.3, 5.2] & \ensuremath{-}3.1 [\ensuremath{-}9.0, 0.3] & \ensuremath{-}0.1 [\ensuremath{-}0.8, 0.7] & +0.5 [\ensuremath{-}0.4, 1.8] \\
+    Labels net of fund-wide scaling, gain & +3.4 & +2.8 & +6.0 & +3.3 & +4.4 \\
+    Positions worth \$1m or more, gain & +3.9 & +3.2 & +6.9 & +3.2 & +2.2 \\
     \midrule
-    Per-fund protocol of~\cite{cohen2026mimicking}: LightGBM & \ensuremath{-}1.1 & \ensuremath{-}1.1 & +0.5 & -- & -- \\
+    Per-fund protocol of~\cite{cohen2026mimicking}: LightGBM & \ensuremath{-}1.2 & \ensuremath{-}1.1 & +0.6 & -- & -- \\
     \quad logistic regression & \ensuremath{-}1.9 & -- & -- & -- & -- \\
-    \quad LSTM & +0.7 & -- & -- & -- & -- \\
-    \quad pooled LightGBM & +2.5 & +2.3 & +4.4 & -- & -- \\
+    \quad LSTM & +0.6 & -- & -- & -- & -- \\
+    \quad pooled LightGBM & +2.2 & +2.4 & +4.6 & -- & -- \\
     \midrule
-    Same training window: gain & +1.8 [\ensuremath{-}0.7, 4.4] & +3.3 [1.5, 5.3] & +4.7 [0.1, 9.0] & same as above & same as above \\
-    \quad errors fixed & 4\% & 8\% & 9\% & same as above & same as above \\
+    Same training window: gain & +2.1 [\ensuremath{-}0.2, 4.5] & +3.4 [1.6, 5.4] & +6.2 [2.4, 10.0] & +2.8 [1.8, 3.9] & +2.3 [0.6, 4.2] \\
+    \quad errors fixed & 5\% & 8\% & 12\% & 6\% & 5\% \\
+    \midrule
+    New positions: AUC (re-entry rule) & 0.71 (0.70) & 0.72 (0.70) & 0.70 (0.68) & -- & -- \\
+    \quad top-$k$ hit rate (random) & 26\% (16\%) & 21\% (12\%) & 10\% (3\%) & -- & -- \\
     \midrule
     Oracle (fund's direction at $t$), gain & +3.0 & +4.5 & +2.9 & +5.2 & +0.7 \\
-    LightGBM + oracle, gain & +7.0 & +7.2 & +10.9 & +8.6 & +4.6 \\
+    LightGBM + oracle, gain & +6.9 & +7.3 & +10.5 & +8.6 & +4.7 \\
     \bottomrule
   \end{tabular}
 \end{table*}

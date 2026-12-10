@@ -75,7 +75,7 @@ This becomes the Methods section of the paper almost word for word.
 | 2026-11-13 | RQ3 primary window = quarter-end to each fund's first filing date (capped at 45 days); Holm within and across samples; trade-quarter window and manager-level test added; prices spliced to 2026-10-30 (18 formation quarters) | Reviews 2-3. Hand-picked surprise sells: +0.43% (Holm p 0.009 across samples) but weaker with size-momentum matching and not replicated |
 | 2026-11-13 | Removed "pre-specified" wording; text now says "primary" | Tests were revised after review, so not pre-registered |
 | 2026-11-13 | AI disclosure reworded at the user's request: AI wrote code/figures/tables and aided drafting; the author revises the text | Must stay true at submission |
-| 2026-11-13 | Author: Kabir Shah (hidden by acmart anonymous option for review); affiliation TODO | User request |
+| 2026-11-13 | Author: the author (hidden by acmart anonymous option for review); affiliation TODO | User request |
 | 2026-11-13 | Page budget: removed fund-list table (to repo), RQ3 calendar figure, style table and robustness table (merged into five-sample table); DOIs dropped from printed references | 8 pages including references |
 | 2026-11-13 | Integrity audit (user request re: ACM authorship policy): all 30 references re-verified against Crossref/arXiv; every typed number traced to a source; 7-word overlap check vs Mimicking Finance full text and all cited arXiv abstracts = 0 shared sequences | Caught and fixed two misdescriptions of cited work (Zhang & Zhang pitfalls; Izadifar & Rahmati persistence result) |
 | 2026-11-13 | RQ3 p-values now from the t distribution (17 df) with NW(1); hand-picked sells Holm p 0.013 within / 0.038 across samples | Fourth review W5: normal p-values were too optimistic |
@@ -84,7 +84,7 @@ This becomes the Methods section of the paper almost word for word.
 | 2026-11-13 | Stopped the blind-review loop after four rounds (all 2/5, reasons deepening); remaining asks (fine-tuning TSFMs, rebuilding Cohen et al.'s feature set) deferred | User agreed; diminishing returns vs LLM experiment and author's rewrite |
 
 ## 2026-11-13: AI-use section removed until the paper is final
-Kabir asked to remove the "Use of Generative AI" section for now and add it back
+the author asked to remove the "Use of Generative AI" section for now and add it back
 when the paper is completely done. ACM requires full disclosure of generative-AI
 use (code, figures, tables and drafted text), so it MUST be restored before arXiv
 or any submission. Checklist item `ai1`; reminder comment in paper/sections/conclusion.tex.
@@ -111,10 +111,10 @@ responsibility for the content."
   instead of the LLM review); duplicate "first" claim removed from Related Work.
 - Cut for space (reviewer: too many secondary numbers): per-fund HOLD shares, by-style RQ1
   ranking, by-style RQ3 alpha, peer-feature ablation (also removed from Method).
-- Open, needs Kabir's decision: firm-characteristic features (W1), large-trade labels (W4),
+- Open, needs the author's decision: firm-characteristic features (W1), large-trade labels (W4),
   yearly retraining (W6), foundation-model framing in title (W3).
 
-## 2026-11-13 (night): reviewer W1, W4, W6 experiments (Kabir asleep, approved "a" then "continue")
+## 2026-11-13 (night): reviewer W1, W4, W6 experiments (the author asleep, approved "a" then "continue")
 - W1 firm characteristics (src/firm_chars.py, src/rq1_firmchars.py): 15 features (9 from SEC XBRL
   frames, used only if the period ended >= 120 days before the cutoff; 6 from prices). CIKs matched
   for 91% of universe stock-quarters (ticker, then exact name so delisted firms are covered).
@@ -129,7 +129,7 @@ responsibility for the content."
   (still in Table 2), Zhang & Zhang review sentence, LSTM optimizer details (in code), per-fund
   capacity details, misplaced N-PORT clause in the Figure 1 paragraph. Both PDFs 8 pages.
 - LLM runner: watcher (PID-based) restarts run_jobs.py without a stop time after the 7 AM stop,
-  at Kabir's request ("keep it running after 7am").
+  at the author's request ("keep it running after 7am").
 
 ## 2026-11-14: LLM arm results filled in
 - Llama 3.1 8B scored 30,604 stock-quarters (24,596 named, 6,008 anonymized incl. a 44-row test run from Nov 13; same model and prompt). 1.1% of answers unreadable, treated as missing.
@@ -152,3 +152,67 @@ responsibility for the content."
 - Orphan branch `review` (one commit by "Anonymous"): excludes paper/main.pdf, docs/, paper/factsheets.*; main.tex author set to "Anonymous Author". Mirrored at https://anonymous.4open.science/r/hedge-fund-13f (manual refresh; auto-update is paid). If code changes before submission, rebuild the branch and refresh there.
 - Related Work: the user's own rewrite, with grammar fixes; three RQ1 sentences tightened to stay at 8 pages.
 - Named (arXiv) build currently also shows the anonymous link; switch to the public GitHub repo once it is made public.
+
+## 2026-12-09: AI-use section restored
+- "Use of generative AI" paragraph added back at the end of the Conclusion (ACM policy), from the wording drafted on 2026-11-13.
+- To stay at 8 pages: Conclusion summary shortened (dropped the LLM-full-articles future-work item) and the Reproducibility paragraph no longer lists each data source (they are named in Data).
+- Both builds: 8 pages; author name absent from anonymous.pdf.
+
+## 2026-12-09: Comparison with ICAIF '26 accepted papers
+- Read six ICAIF '26 papers in full or in part (Zhong et al. #250, AlphaLeak #399, Khetan & Balasubramanian #834, Ma et al. #1062, Viaud #121, Shuai & Yang). None predicts stock-level trade directions of hedge funds, so the "first" claim stands.
+- Added: CCS concepts and keywords (every accepted paper has them; ACM requires them). Citations: Thomaz & Mauá 2024 (arXiv 2410.18098, next-portfolio prediction for mutual funds; heuristics beat recommender models), Zhong et al. ICAIF '26 (persistence beats learned rankers on N-PORT allocations), Sung et al. ICAIF '26 AlphaLeak (name masking does not hide identity from LLMs; relevant to our memorization check).
+- To stay at 8 pages: removed Koijen-Yogo and Alexander et al. sentences and the Frank et al. co-citation; dropped the FM-implications discussion paragraph (repeated RQ2 text); shortened pitfalls, copier, fund-weighted, robustness and discussion sentences (numbers still in the tables); SEC report reference without URL.
+
+## 2026-12-09: Rewrite in ICAIF style (user's choice, option 1)
+- the author chose to have Claude redraft the text to match ICAIF '26 accepted papers; the AI disclosure again says Claude drafted the text. the author may rewrite later; if so, update the disclosure to match.
+- Abstract: three numbered findings and a closing scope sentence. Introduction: opens on how accuracy must be read against habit; RQs inline; titled contributions. Related Work: each paragraph ends with how this paper differs. Discussion: "What the evidence supports" separates supported from unsupported claims. Results: each subsection opens with its answer.
+- No result, number or citation changed; Data and Method untouched (already in ICAIF style). Both builds 8 pages.
+
+## 2026-12-09: Fixes after the first blind review (all three reviewers gave 3/5)
+- Claims scoped: "no evidence hedge funds are less predictable" (not "not special"); intervals allow a long-only advantage up to the upper CI; planted signals described as simple; the gap with the 71% stated as open.
+- Abstract: the six-quarter non-significance applies only to the hand-picked sample (ADV stays significant).
+- Calendar-time cross-sample specifications and the sell spread are marked exploratory.
+- Defined EPU and the split detector; stated that no feature uses quarter-t data; justified LightGBM as the headline model.
+- Review header now says TBA, and "authors/take" is used in review mode; Table 2 caption and Table 3 N-PORT cells fixed; star removed from Figure 1.
+- Not done (needs rebuilt data and EDGAR identity): fine-tuned foundation model, harder planted signals, calibration to the 71% setting.
+
+## 2026-12-10: Data rebuild and third-review experiments (overnight, user approved "just rebuild it")
+- Rebuilt data/processed* for the hand-picked, Form ADV and long-only samples from the same 13F zips; OpenFIGI mapped every CUSIP held by 300+ filers (MAP_ALL=1), so the universe no longer depends on the order samples were added. Yahoo prices re-downloaded (Dec 2026). Labels differ in 15 of ~2,000 split adjustments; headline gain +4.09 vs +4.10 before.
+- Not rebuilt (need the user's SEC identity, which the privacy guard will not send, or 25 h of local LLM runs): N-PORT samples, firm characteristics (XBRL), LLM news judgements. Their result files are kept from the previous run; make_numbers keeps their macros (prints the list).
+- New experiments: equivalence (TOST) across samples; labels net of fund-wide scaling and positions >= $1m; harder planted rules (interaction, noisy, hidden feature; 20%/100% of positions); Chronos-2 fine-tuned on training histories and its embeddings as LightGBM features; two-way (fund x quarter) bootstrap in rq1_bootstrap; "why not 71%" figure (gap71.py).
+- Paper: results rewritten around the gap figure, controls table shows the harder rules, samples table gains label-robustness rows, abstract/intro/discussion/conclusion reframed. Chronos-2 forecast as a LightGBM feature is no longer significant after the rebuild (+0.32 [-0.13, 0.77]).
+
+## 2026-12-10: Entry model, block bootstrap, round-4 review fixes
+- New-position model (src/entry_model.py): LightGBM ranks non-held universe stocks; compared with re-entry and peer-popularity baselines; random hit rate computed over the same scored fund-quarters.
+- RQ3: circular block bootstrap p-values (block 2) added next to Newey-West; main tests drop trades without prices (stated in Method).
+- Table 3: large-trades-only (+-25% band) row; trade-size shares (\bigchange, \smallchange) reported to show labels are not mostly small moves.
+- Text: news effects described as point estimates; same-window main gain interval includes zero (stated); LLM name-shown gap read as possible memorization; recovered shares defined as means of per-draw ratios; fund accuracy stated as primary metric in Table 1.
+
+## 2026-12-10 (before any long-history data exists): pre-specified fund-skill test
+Written before rolling_long.py or fund_skill.py has produced any output.
+- Measure: for fund i in year y, UNPRED = mean log-loss of the expanding-window LightGBM
+  (trained on years <= y-2, early-stopped on y-1) on i's trades in year y, minus the
+  log-loss of i's own training class frequencies (so funds with a stable mix are not
+  mechanically "predictable"). Higher = harder to predict than the fund's own habits.
+- Outcome: i's holdings-based return over year y+1 (quarterly rebalanced, value weights
+  from 13F, buy-and-hold each quarter), minus the value-weighted return of the 500-stock
+  universe; quarterly stock returns from daily prices, else 13F implied prices.
+- Primary test: Fama-MacBeth slope of the outcome on cross-sectionally standardized
+  UNPRED, controlling for log portfolio value, turnover (share of positions changed), number
+  of holdings and the fund's own year-y holdings-based return; Newey-West (1 lag) over years.
+  One test per sample (hand-picked, Form ADV, long-only); Holm across the three.
+- Secondary: top-minus-bottom tercile spread; same with size-momentum adjusted returns.
+- Years: test years 2008 onward (first with >= 3 training years), outcomes through 2025.
+
+## 2026-12-10 (before results): long-history test windows and pre-2013 data checks
+- Selection timing (external reviewer note): the Form ADV and long-only cohorts are selected in
+  2012-2013, so for SAMPLE=adv_long and longonly_long, 2004-2012 is used ONLY for training and
+  validation; out-of-sample test years start in 2013 (first test year 2013, trained on <= 2011,
+  validated on 2012). The hand-picked sample (chosen in 2026) is tested from 2008 but is flagged
+  as survivor-prone; the Form ADV sample is the primary long-history evidence.
+- Pre-2013 parsing checks, reported in an appendix: per-quarter filings found vs parsed; CUSIP
+  check-digit failure rate; reporting-unit errors (filer's implied prices ~1000x or ~1/1000x the
+  cross-filer median are rescaled; filers off by other large factors dropped for that quarter);
+  recall/precision/exact-share match against structured data where both exist; quarter-to-quarter
+  continuity at the 2013Q1/Q2 switch.
+- Fund-level pre-2013 holdings get the same unit check against the all-filer median price.

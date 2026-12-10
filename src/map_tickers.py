@@ -20,6 +20,7 @@ Usage:
 """
 
 import json
+import os
 import time
 import urllib.request
 from pathlib import Path
@@ -27,9 +28,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-PROC = ROOT / "data" / "processed"
+PROC = ROOT / "data" / os.environ.get("MAP_DIR", "processed")
 OUT = PROC / "cusip_map.parquet"
-MIN_HOLDERS = 300
+MIN_HOLDERS = int(os.environ.get("MAP_MIN_HOLDERS", "300"))
 URL = "https://api.openfigi.com/v3/mapping"
 BATCH = 10  # max jobs per request without an API key
 PAUSE = 2.6  # seconds between requests: ~23 a minute, under the 25 limit
@@ -66,10 +67,12 @@ def best_match(results: list[dict]) -> dict | None:
 
 
 def main() -> None:
-    labels = pd.read_parquet(PROC / "labels.parquet", columns=["cusip"])
     prices = pd.read_parquet(PROC / "implied_prices.parquet")
     widely_held = prices.groupby("cusip")["n_holders"].max()
-    wanted = sorted(set(widely_held[widely_held >= MIN_HOLDERS].index) & set(labels["cusip"]))
+    wanted = set(widely_held[widely_held >= MIN_HOLDERS].index)
+    if os.environ.get("MAP_ALL") != "1":  # default: only stocks that appear in our labels
+        wanted &= set(pd.read_parquet(PROC / "labels.parquet", columns=["cusip"])["cusip"])
+    wanted = sorted(wanted)
 
     done = pd.read_parquet(OUT) if OUT.exists() else pd.DataFrame(columns=["cusip"])
     todo = [c for c in wanted if c not in set(done["cusip"])]

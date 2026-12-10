@@ -34,23 +34,25 @@ Usage:
 
 from pathlib import Path
 
+import os
+
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-PROC = ROOT / "data" / "processed"
-SIZE = 500
+PROC = ROOT / "data" / os.environ.get("UNIV_DIR", "processed")
+SIZE = int(os.environ.get("UNIV_SIZE", "500"))
 EXCLUDED_TYPES = {"ETP", "Closed-End Fund", "ADR", "MLP", "Mutual Fund", "Open-End Fund",
                   "Fund of Funds", "Unit", "Right", "Warrant", "Preferred"}
 # Real large companies are held by hundreds or thousands of 13F filers (95% of
 # known stocks in the top 500 have 561+). Mutual-fund shares and odd IDs that
 # slip through are typically held by ONE filer reporting a big value.
-MIN_HOLDERS = 100
+MIN_HOLDERS = int(os.environ.get("UNIV_MIN_HOLDERS", "100"))
 
 
 def main() -> None:
     P = pd.read_parquet(PROC / "implied_prices.parquet")
     m = pd.read_parquet(PROC / "cusip_map.parquet")
-    P = P[P["period"] >= "2013-03-31"]
+    P = P[P["period"] >= os.environ.get("UNIV_START", "2013-03-31")]
     P = P.merge(m[["cusip", "ticker", "name", "security_type"]], on="cusip", how="left")
 
     # Quarter-end periods only (a few filers report odd dates).
