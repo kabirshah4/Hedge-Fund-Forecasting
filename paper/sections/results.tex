@@ -51,19 +51,13 @@ gain is not significant, as it is in the earlier test period (\earlyM{} [\earlyl
 \activegainM{} points, and dropping positions under \$1 million leaves
 \bigposgainM.
 
-\paragraph{New positions.} Initiations, excluded above as in~\cite{cohen2026mimicking},
-are where private information would most likely show. For each fund and
-quarter we rank every universe stock the fund did not hold at $t-1$ by the
-probability that it opens a position (same features where they apply, plus
-whether and when the fund held the stock before and how many peers hold or
-just bought it). LightGBM reaches an AUC of \entryaucM{} within each
-fund-quarter, barely above simply re-entering the fund's past holdings
-(\entryreaucM), and among its top-$k$ stocks, with $k$ the number actually
-opened, \entryhitM\% are actually opened, against \entrybaseM\% for a random
-ranking (Table~\ref{tab:samples}; levels differ across samples, but the
-model beats re-entry by at most a few hundredths of AUC in each). New positions are
-also habit, and the surprising ones earn no more before disclosure
-(\entryretM\%, $t = \entryrettM$; \entryretA{} and \entryretL{} elsewhere).
+\paragraph{New positions.} Initiations, excluded above as
+in~\cite{cohen2026mimicking}, are where private information would most likely
+show. Ranking every unheld universe stock by its chance of being opened,
+LightGBM reaches an AUC of \entryaucM{} within each fund-quarter, barely
+above re-entering the fund's past holdings (\entryreaucM; similar in every
+sample, Table~\ref{tab:samples}), and surprising initiations earn no more
+before disclosure (\entryretM\%, $t = \entryrettM$). New positions are habit too.
 
 \paragraph{Can the pipeline find predictability where it exists?} A null
 means something only if a positive could have been found
@@ -98,8 +92,7 @@ give a sharper answer. These \activeN{} funds gain \gainN{} points [\gainloN,
 \eqmarginMN{} points for the hand-picked and \eqmarginAN{} for the Form ADV
 hedge funds. We did not fix a margin in advance, so we report these as
 bounds, not as equivalence.
-\emph{Fund families:} adding the funds up to their families changes little
-(\diffgainNP{} [\diffgainloNP, \diffgainhiNP]).
+Adding the funds up to their families changes little (\diffgainNP{}).
 
 \input{tables/samples}
 
@@ -111,10 +104,11 @@ mutual-fund data, \firmn{} firm characteristics, labels net of fund-wide
 scaling, and fine-tuned foundation-model features. Each moves accuracy by a
 few points at most. None exceeds \gapbest\% or fixes more than
 \gapbesterr\% of the baseline's errors, against their 40\%; even LightGBM
-told each N-PORT fund's actual direction reaches only \gaporacle\%. The gap
-is therefore not specific to hedge funds. What we could not vary remains:
-long fund-level Morningstar histories, the years before 2013, all-stock
-universes, and combinations of these.
+told each N-PORT fund's actual direction reaches only \gaporacle\%. Our own
+mutual funds stay as far from 71\% as our hedge funds, so the gap does not
+come from fund type, but we cannot reproduce the 71\% and its source remains
+unresolved: long fund-level Morningstar histories, the years before 2013,
+all-stock universes, or their combination.
 
 \begin{figure}[t]
   \centering
@@ -193,7 +187,7 @@ trade against the fund's usual direction.
 \emph{The one positive result.} In the hand-picked sample, stocks sold
 unexpectedly did worse than stocks sold as predicted, by \pdsellsM\% ($t =
 \pdsellstM$; Holm $p = \pdsellsholmM$ within the sample, \pdsellsholmallM{}
-across samples; block bootstrap $p = \pdsellsbootM$). It survives pricing
+across samples; block bootstrap over quarters $p = \pdsellsbootM$). It survives pricing
 missing trades from 13F filings (\pdsellsfillM\%) or as 30\% delisting losses
 (\pdsellsdlM\%). But it shrinks after size and momentum matching
 (\pdsellschM\%, $t = \pdsellschtM$) and does not replicate for the Form ADV
@@ -207,9 +201,11 @@ payoff (rank correlation \mgrrhoM{} [\mgrloM, \mgrhiM]); and \rqthreesig{}
 of 24 calendar-time factor regressions reach $|t| \geq 1.96$, about what
 chance gives.
 
-\emph{Power.} The smallest per-month alpha detectable with 80\% power is
+\emph{Power.} Power is computed on the calendar-time portfolios (monthly
+five-factor and momentum alphas), not on the windows of
+Table~\ref{tab:rq3main}. The smallest alpha detectable with 80\% power is
 \trademdelo--\trademdehi\% for trade-level spreads and \stockmdeM\% for the
-stock-level spread, whose 95\% intervals ([\stockciloM, \stockcihiM] and
+stock-level spread, whose alpha's 95\% intervals ([\stockciloM, \stockcihiM] and
 [\stockciloA, \stockcihiA] per month) include the 0.32\% per month
 of~\cite{cohen2026mimicking} (about 0.5\% per 1.5-month window). Unpredicted
 13F trades earn nothing detectable, but a mutual-fund-sized effect cannot be

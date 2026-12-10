@@ -334,7 +334,7 @@ def samples_table():
              r"    \cmidrule(lr){2-3} \cmidrule(lr){5-6}",
              r"     & Hand-picked & Form ADV & managers (13F) & Individual funds & Fund families \\", r"    \midrule"]
     for label, key in [("Funds (active in test)", "funds"),
-                       ("\\quad SELL/BUY/HOLD (\\%)", "mix"), ("Test cases", "test"), ("Training window", "train"),
+                       ("\\quad SELL/BUY/HOLD (\\%)", "mix"), ("Training window", "train"),
                        ("\\midrule Majority baseline", "base"), ("Gain [95\\% CI]", "gain"),
                        ("Baseline errors fixed", "err"),
 ("HOLD band $\\pm5\\%$, gain", "hb"),
@@ -344,7 +344,6 @@ def samples_table():
                        ("\\quad pooled LightGBM", "pool"),
                        ("\\midrule Same training window: gain", "short"),
                        ("\\midrule New positions: AUC (re-entry rule)", "eauc"),
-                       ("\\quad top-$k$ hit rate (random)", "ehit"),
                        ("\\midrule Oracle (fund's direction at $t$), gain", "oracle"),
                        ("LightGBM + oracle, gain", "lgbor")]:
         lab = label.replace("\\midrule ", "")
