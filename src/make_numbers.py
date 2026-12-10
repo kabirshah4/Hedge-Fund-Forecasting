@@ -560,6 +560,8 @@ def lookup():
     for k, d in [("M", "experiments"), ("A", "experiments_adv"), ("L", "experiments_longonly")]:
         r = pd.read_csv(ROOT / d / "lookup_baseline.csv").set_index("model")
         m(f"lookup{k}", num(r.loc["fund x last action", "gain_points"], sign=True))
+        o = r.loc["LightGBM over lookup"]
+        m(f"overlookup{k}", num(o["gain_points"], sign=True)); m(f"overlookuplo{k}", num(o["ci_low"])); m(f"overlookuphi{k}", num(o["ci_high"]))
 
 
 def lstm_ci():

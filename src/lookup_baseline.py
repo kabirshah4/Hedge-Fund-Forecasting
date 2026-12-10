@@ -19,6 +19,19 @@ def main() -> None:
         p = te.join(tab, on=key)["p"].to_numpy()
         p = np.where(np.isnan(p.astype(float)), maj, p).astype(int)
         rows.append({"model": name, "gain_points": (RB.fund_mean_acc(te, p) - base) * 100})
+    # LightGBM over the (fund x last action) lookup, fund-resampled CI
+    tab = tr.groupby(["fund", "last"])["y"].agg(lambda s: s.value_counts().idxmax()).rename("p")
+    lk = te.join(tab, on=["fund", "last"])["p"].to_numpy()
+    te["lk"] = np.where(np.isnan(lk.astype(float)), maj, lk).astype(int)
+    P = pd.read_parquet(SMP.PROC / "rq1_test_preds.parquet")[["fund", "cusip", "q", "pred_lightgbm"]]
+    J = te.merge(P, on=["fund", "cusip", "q"], how="inner")
+    J["d"] = (J["pred_lightgbm"] == J["y"]).astype(float) - (J["lk"] == J["y"]).astype(float)
+    f = J.groupby("fund")["d"].mean()
+    rng = np.random.default_rng(0)
+    dr = [f.iloc[rng.integers(0, len(f), len(f))].mean() for _ in range(2000)]
+    lo, hi = np.percentile(dr, [2.5, 97.5])
+    rows.append({"model": "LightGBM over lookup", "gain_points": f.mean() * 100, "ci_low": lo * 100, "ci_high": hi * 100,
+                 "matched": len(J) / len(te)})
     R = pd.DataFrame(rows); print(R.round(2).to_string(index=False))
     R.to_csv(SMP.EXP / "lookup_baseline.csv", index=False)
 

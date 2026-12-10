@@ -18,9 +18,12 @@ LightGBM, which gives the class probabilities used below and is best on the
 three other metrics, the RQ1 conclusions are the same with the LSTM. Simple rules do not beat the baseline, and the
 model relies mostly on fund identity, the position's weight and rank, and
 recent fund activity rather than on returns or peers' trades: what is
-predictable is habit. A lookup table of each fund's most common action
-after its last action on the position already gains \lookupM{} points
-(\lookupA{} Form ADV, \lookupL{} long-only).
+predictable is habit. A simple lookup table already captures most of it. The table predicts,
+for each fund, the action it took most often after the same last action on
+a position; it gains \lookupM{} points (\lookupA{} Form ADV, \lookupL{}
+long-only). LightGBM beats this table by \overlookupM{} points
+[\overlookuploM, \overlookuphiM] (\overlookupA{} Form ADV, \overlookupL{}
+long-only).
 
 \begin{figure}[t]
   \centering
@@ -211,6 +214,7 @@ chance gives.
 of the 0.32\% per month in~\cite{cohen2026mimicking}. The trade-level
 spreads (buys and sells) could detect \trademdelo--\trademdehi\% per month
 with 80\% power, so an effect of that size would likely have shown. The
-stock-level spread is noisier: it needs \stockmdeM\%, and its 95\%
-interval ([\stockciloM, \stockcihiM]) includes 0.32\%. A mutual-fund-sized
+stock-level spread is noisier: it would need \stockmdeM\%, more than
+0.32\%, and its 95\% interval for the Form ADV funds ([\stockciloA,
+\stockcihiA]) contains 0.32\%. A mutual-fund-sized
 effect is therefore unlikely in trades but cannot be ruled out across stocks.
