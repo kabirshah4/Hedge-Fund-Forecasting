@@ -177,8 +177,8 @@ gain in the same 2022--2023 window (\newswindowgain{} [\newswindowlo,
 \newswindowhi]). Neither does an LLM's reading of the news (\rqtwollmprev{}
 and \rqtwollmnow{} points), whose outlook does not predict returns even with
 the company name shown (rank correlation \llmmemnamed{}, against
-\llmmemanon{} hidden; gap $t = \llmmemt$). Nor do embeddings from ChronoBERT, a model trained only on text up to 2020 (\cbprev{} [\cbprevlo, \cbprevhi] previous quarter, \cbnow{} [\cbnowlo, \cbnowhi] same quarter). Memorization could only flatter the LLM.
-We test these models as share-history forecasters, not with a classification head.
+\llmmemanon{} hidden; gap $t = \llmmemt$); memorization could only flatter the LLM. Nor do embeddings from ChronoBERT~\cite{he2025chrono}, trained only on text up to 2020 (\cbprev{} [\cbprevlo, \cbprevhi] previous quarter, \cbnow{} [\cbnowlo, \cbnowhi] same quarter).
+Apart from the classification head above, we test these models as forecasters of share histories.
 
 \subsection{RQ3: Do unpredicted trades earn more?}
 
