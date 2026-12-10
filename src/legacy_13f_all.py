@@ -76,6 +76,7 @@ def fix_units(D: pd.DataFrame):
     near 1000 or 1/1000, rescale its values; if it is off by another large
     factor, drop the filer for that quarter."""
     D = D[(D["shares"] > 0) & (D["value_k"] >= 0)].copy()
+    D["value_k"] = D["value_k"].astype(float)
     D["px"] = D["value_k"] * 1000.0 / D["shares"]
     med = D.groupby("cusip")["px"].median().rename("px_med")
     D = D.join(med, on="cusip")

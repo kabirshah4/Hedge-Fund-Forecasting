@@ -61,9 +61,10 @@ all its funds reported.
 total institutional holdings across all 13F filers. We measure holdings as
 each filer's shares times the stock's median reported price per share, and
 exclude filers whose own implied price is more than five times off (a unit
-error). We also exclude debt securities, ETFs, funds and ADRs (on average
-\univtype{} of the 500 largest holdings each quarter) and stocks held by
-fewer than 100 filers (another \univholders). Since it is built solely from SEC
+error). Before ranking we exclude debt securities, ETFs, funds and ADRs
+(on average \univtype{} of the 500 largest holdings each quarter) and stocks
+held by fewer than 100 filers (another \univholders), so each quarter has 500
+stocks. Since it is built solely from SEC
 data, the universe keeps companies that were later acquired or
 delisted; using the S\&P~500 instead would lose 10--28\% of early members to
 ticker changes that free data cannot resolve. Membership for quarter $t$ is
@@ -72,11 +73,10 @@ fixed at the end of quarter $t-1$.
 \paragraph{Market data and news.} We map CUSIPs to tickers with OpenFIGI
 (with a share-class fallback for securities listed only abroad). We download
 daily dividend- and split-adjusted prices and split histories from Yahoo
-Finance for 3,104 tickers, with prices through 30 June 2026 (30 October 2026
-for the return tests), downloaded in November 2026. Yahoo's history can
+Finance for 3,049 tickers, with prices through 30 June 2026, downloaded in November 2026. Yahoo's history can
 change, so the code repository archives the panel. Company-tagged news
 headlines come from FNSPID~\cite{dong2024fnspid} (1.4 million headlines for
-676 universe stocks, 2013--2023), scored with FinBERT~\cite{araci2019finbert}
+673 universe stocks, 2013--2023), scored with FinBERT~\cite{araci2019finbert}
 (\texttt{ProsusAI/finbert}). Policy uncertainty is the monthly index
 of~\cite{baker2016epu}, and factor returns are the Fama--French five factors
 and momentum from Kenneth French's data library.

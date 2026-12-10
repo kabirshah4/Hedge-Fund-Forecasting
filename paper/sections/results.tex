@@ -37,7 +37,8 @@ funds without a dominant action (\gainlowbaseM{} points, against
 \gainrestM{} for the rest). On measures that do not depend on the class mix,
 the model fixes \errredM\% of the baseline's errors, lowers log-loss by
 \llskillM\% relative to each fund's training class frequencies, and ranks a
-random BUY above a random SELL with probability \aucbsM{}.
+random BUY above a random SELL with probability \aucbsM{}. Macro-F1 rises more (\majfoneM{} to \lgbfoneM), as the majority
+baseline always predicts one direction.
 
 The gain stays positive under every alternative in Table~\ref{tab:samples}
 (training weights, HOLD band, large trades only, yearly retraining, other
@@ -154,8 +155,8 @@ off in 2020, cannot have, and gives the same null.
 
 Giving the model our training data does not change this. Fine-tuning
 Chronos-2 on every position's share history up to 2020 (with returns as a
-covariate) raises pooled accuracy from \zspooled\% to \ftpooled\% (zero-shot
-with the same covariate) and AUC from \zsauc{} to \ftauc, but per-fund
+covariate) raises pooled accuracy from \zspooled\% (zero-shot with the same
+covariate) to \ftpooled\% and AUC from \zsauc{} to \ftauc, but per-fund
 accuracy, at \ftfund\%, stays below the baseline's \baseM\%. Feeding Chronos-2's encoder embeddings of each history to
 LightGBM, trained on the full window, adds \embgainzs{} points zero-shot and
 \embgainft{} fine-tuned. Used as extra inputs, the forecasts themselves add
@@ -169,8 +170,7 @@ News does not help, whether from the previous quarter, the same quarter (a
 nowcast before the filing is public) or the last 15 days before quarter-end:
 no interval reaches beyond \rqtwomaxhi{} points, small next to the model's own
 gain in the same 2022--2023 window (\newswindowgain{} [\newswindowlo,
-\newswindowhi]: an interval that itself includes zero, so the comparison
-rests on point estimates). Neither does an LLM's reading of the news (\rqtwollmprev{}
+\newswindowhi]). Neither does an LLM's reading of the news (\rqtwollmprev{}
 and \rqtwollmnow{} points), whose outlook does not predict returns even with
 the company name shown (rank correlation \llmmemnamed{}, against
 \llmmemanon{} hidden; gap $t = \llmmemt$). Memorization could only flatter the LLM.

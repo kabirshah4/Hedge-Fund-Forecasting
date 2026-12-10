@@ -17,6 +17,7 @@ copy `data/`, `experiments*/`, `paper/` back from there; raw downloads
 1. `src/chrono_news.py`: ChronoBERT (2020 cut-off) news embeddings; no memorization possible.
    Cache: `data/processed/chrono_news_emb.parquet`. Result: `experiments/rq2_chrono_news.csv`.
 2. `src/legacy_13f_all.py`: all filers' 13F 2004-2013 for a point-in-time universe.
+   (09:35 restart: fixed int-dtype crash in fix_units that had looped on 2004Q1 for ~50 min.)
    Resumable per quarter: `data/raw/13f_legacy_all/agg_YYYYqQ.parquet`.
 3. Done already: our funds' pre-2013 holdings, `data/processed*/holdings_legacy.parquet`
    (parser `src/legacy_13f.py`; validated vs structured data, 96% recall, exact shares).
@@ -34,6 +35,8 @@ copy `data/`, `experiments*/`, `paper/` back from there; raw downloads
   get_market_data.py with PRICE_START/END/SUFFIX (pre-2013 prices downloading).
 
 ## Needs the user
+- Before submission: update the anonymous mirror (anonymous.4open.science/r/hedge-fund-13f) to the latest commit;
+  it still serves commit 1971db8 (safe, but missing today's scripts). Re-verify no name/path leaks.
 - `EDGAR_IDENTITY` is set in `~/.zshrc`.
 - LLM news (Llama via Ollama) not rerun; ChronoBERT replaces it as the clean test.
 - Nothing is committed.

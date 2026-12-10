@@ -565,6 +565,11 @@ def rq3_main():
         m(f"fillcov{k}", num(g(k, "fill coverage")["mean_pct"], 0))
 
 
+def f1_numbers():
+    b = pd.read_csv(ROOT / "experiments" / "rq1_baselines.csv").set_index("model")
+    m("majfoneM", f"{b.loc['majority', 'macro_f1']:.2f}"); m("lgbfoneM", f"{b.loc['lightgbm', 'macro_f1']:.2f}")
+
+
 def val_sens():
     for k, d in [("M", "experiments"), ("A", "experiments_adv"), ("L", "experiments_longonly")]:
         V = pd.read_csv(ROOT / d / "val_sensitivity.csv")
@@ -869,7 +874,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, survivors, val_sens, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, survivors, val_sens, f1_numbers, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()
