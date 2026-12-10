@@ -9,12 +9,12 @@ beats each fund's own majority action by \gainM{} points of mean per-fund
 accuracy (95\% CI \gainloM{} to \gainhiM), the median fund gains nothing, and
 differences from individual mutual funds above \eqmarginMN{} points are
 ruled out. Second,
-what stays unpredictable is which stocks a fund trades, not which way: even told
-each fund's actual net direction, the model gains only \lgboraclegainM{}
-points in total. Our mutual funds are as far from 71\% as our hedge funds,
+what stays unpredictable is which stocks a fund trades, not which way: telling
+the model each fund's actual net direction for the quarter raises its gain
+only from \gainM{} to \lgboraclegainM{} points. Our mutual funds are as far from 71\% as our hedge funds,
 and no factor we can vary closes the gap. Third, time-series foundation models used as
 forecasters of share histories, and news, add under half a point in point estimates, and
-unpredicted trades earn no robust extra return. Planted rules on observed
-features are recovered at \hardnoisylo\% or more, but a rule on an unseen
-feature only at \hardhidden\%.
+unpredicted trades earn no robust extra return. Planted rules show
+the limits: large rules are recovered, but a rule as small as the real
+effect only partly, and a rule on an unseen feature only at \hardhidden\%.
 \end{abstract}
