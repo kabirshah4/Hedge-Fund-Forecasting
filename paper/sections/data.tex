@@ -2,14 +2,14 @@
 \label{sec:data}
 
 \paragraph{Holdings.} We use the SEC's Form 13F data sets: 54 files, one per
-release (quarterly through 2023, then three-month windows). Together they
+release (quarterly to 2023, then rolling three-month windows). Together they
 contain every 13F report filed from July 2013 to August 2026, covering
 holdings for 2013Q2 to 2026Q2. Institutional managers with investment
 discretion over at least \$100 million in Section 13(f) securities (mainly
 U.S.-listed stocks and options) must report their long positions in these
 securities within 45 days of each quarter's end. A report covers the whole
-management firm, not a single fund. For brevity we call each 13F filer a
-``fund''; each N-PORT series is a single fund. We keep common shares only (no
+management firm, not a single fund. We call each 13F filer a
+``fund''; an N-PORT series is a true single fund. We keep common shares only (no
 options or bonds), take the latest restatement of each report plus amendments
 that add positions, and convert values to dollars (the SEC switched from
 thousands to dollars in January 2023). For a long-history check we parse every 13F text filing for 2004--2013 from EDGAR (same unit checks) and rerun the pipeline from 2004 with yearly retraining.
@@ -29,7 +29,7 @@ private funds each registered adviser classifies as hedge funds (excluding
 feeder funds and funds of funds). We keep advisers whose hedge funds hold at
 least \$1 billion, at least half of their private-fund assets and at least a
 quarter of their regulatory assets. We link each one to its 13F filings by the
-CIK it reports or by exact legal name, require at least 10 holdings in June
+CIK (SEC filer ID) it reports or by exact legal name, require at least 10 holdings in June
 2013, and keep the 100 largest, of which 99 hold stocks in our universe. Because
 the list is fixed in 2013, it keeps funds that later closed: \advdead{} of the
 \advn{} stop filing by 2026, \advdeadpre{} of them before the test

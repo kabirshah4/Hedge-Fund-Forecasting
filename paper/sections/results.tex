@@ -12,7 +12,7 @@
   \caption{Where accuracy comes from (mean over funds, \%): habit, public data, the fund's actual quarter-$t$ direction (oracle), and what stays wrong.}
   \label{fig:decomp}
 \end{figure}
-For the average hand-picked fund, habit gets \dhab\% of positions right, public data adds \dpub{} points and even the fund's actual direction only \ddir{}; \dsel\% stay wrong (Figure~\ref{fig:decomp}): what our models miss is which stocks a fund trades. Contrary to our pre-registered crowding hypothesis, the gain is \emph{smaller} where other funds herd on the same stock-quarter (top minus bottom herding tercile \crowdM{} [\crowdloM, \crowdhiM]; Form ADV \crowdA{}, long-only \crowdL{}; exploratory): the predictable part is fund-specific. With that direction as a feature LightGBM gains \lgboraclegainM{} points (\lgboraclegainA{} to \lgboraclegainL{} in the other 13F samples); a rule predicting every position in it gains \oraclegainM.
+For the average hand-picked fund, habit gets \dhab\% of positions right, public data adds \dpub{} points, knowing the fund's actual direction \ddir{} more, and \dsel\% stay wrong (Figure~\ref{fig:decomp}): what our models miss is which stocks a fund trades. Given the fund's actual direction, LightGBM gains \lgboraclegainM{} points (\lgboraclegainA{} to \lgboraclegainL{} in the other 13F samples); a rule predicting every position in it gains \oraclegainM. Contrary to a crowding hypothesis we fixed before testing, the gain is \emph{smaller} where other funds herd on the same stock-quarter (top minus bottom herding tercile \crowdM{} [\crowdloM, \crowdhiM]; Form ADV \crowdA{}, long-only \crowdL{}; exploratory): the predictable part is fund-specific.
 LightGBM raises mean per-fund accuracy from \baseM\% for each fund's majority
 action to \lgbM\%, a gain of \gainM{} points [\gainloM, \gainhiM] ([\twowayloM, \twowayhiM] also resampling quarters). The gain appears
 in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
@@ -38,7 +38,7 @@ the model fixes \errredM\% of the baseline's errors, lowers log-loss by
 
 For the hedge funds the gain stays positive, though often smaller, under
 the alternatives in Table~\ref{tab:samples}; other
-validation years give \valloM--\valhiM. It is not significant in four cases. The per-fund protocol
+validation years give \valloM--\valhiM. It is not significant in four cases (Table~\ref{tab:samples}). The per-fund protocol
 of~\cite{cohen2026mimicking} (one model per fund) falls below the baseline,
 as one fund's history is too short; pooling funds over the same blocks
 restores the gain. On N-PORT's six-quarter training window the hand-picked
@@ -110,7 +110,7 @@ universe does not close it (gain \uMgain{} [\uMlo, \uMhi]; \uAgain{} Form
 ADV, \uLgain{} long-only; ranks 501--2,000 \rkMsmall{} vs.\ top 500
 \rkMbig{}). The pipeline recovers planted rules (above), so a 71\%-level
 signal in these features would have shown. The likeliest candidates are long fund-level
-Morningstar histories and the years before 2013.
+Morningstar histories.
 
 \begin{figure}[t]
   \centering
@@ -125,7 +125,7 @@ Morningstar histories and the years before 2013.
 
 \subsection{RQ2: Do foundation models and news help?}
 
-\textbf{Takeaway: no variant helps.} Zero-shot, none of the three foundation models significantly beats the
+\textbf{Takeaway: none beats LightGBM.} Zero-shot, none of the three foundation models significantly beats the
 majority baseline in mean per-fund accuracy (Table~\ref{tab:rq1}): Chronos-2 reaches
 \chronosM\%, TimesFM~2.5 \timesfmM\%, and the Chronos model pre-trained only on
 U.S.\ stock returns up to 2020 \fintextM\%. Diebold--Mariano tests find
@@ -188,7 +188,7 @@ sorts on the model's probability show no edge in any sample (block bootstrap
 $p \geq \bootminother$); within fund-quarters, no spread is significant ($p \geq \wsminp$); a fund's predictability is unrelated to its trades'
 payoff (rank correlation \mgrrhoM{} [\mgrloM, \mgrhiM]); and \rqthreesig{}
 of 24 calendar-time factor regressions reach $|t| \geq 1.96$, about what
-chance gives. Pre-registered: less predictable funds do not earn more the next year ($p=\skillp$ hand-picked; all Holm-adjusted $p \geq \skillpholm$).
+chance gives. Specified before testing: less predictable funds do not earn more the next year ($p=\skillp$ hand-picked; all Holm-adjusted $p \geq \skillpholm$).
 
 \emph{Power} (3-month calendar-time alphas, the unit of the 0.32\% per month in~\cite{cohen2026mimicking}). Trade-level spreads could detect
 \trademdelo--\trademdehi\% per month with 80\% power, so an effect of that

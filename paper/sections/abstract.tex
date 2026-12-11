@@ -1,21 +1,16 @@
 \begin{abstract}
 Machine learning is reported to predict the direction of 71\% of mutual fund
 managers' trades. We ask whether hedge funds, seen only through quarterly 13F
-filings, are as predictable. One pipeline on free SEC filings and public market data from 2013 to 2026
-predicts the buy, hold, or sell action on each existing position for hedge
-funds, long-only managers, and N-PORT mutual funds. Three findings stand out.
-First, hedge fund trades are predictable mainly from habit: gradient boosting
-beats each fund's own majority action by \gainM{} points of mean per-fund
-accuracy (95\% CI \gainloM{} to \gainhiM), the median fund gains nothing, and
-differences from individual mutual funds above \eqmarginMN{} points are
-ruled out. Second,
-which stocks a fund trades is only weakly predictable: within a fund-quarter the model ranks buys above sells with AUC \wauc{}, and given each fund's actual quarter-$t$ buy share, LightGBM gains only \lgboraclegainM{}
-points. Individual mutual funds in our pipeline are as far from 71\% as hedge
-funds, and no factor we can vary, including a 2,000-stock universe, closes
-that gap. Third, Chronos-2 fine-tuned end to end as a classifier matches LightGBM
-(\eetwoe{} vs.\ \gainM{} points) but does not beat it; as forecasters or
-added features, foundation models and news add under half a point; and
-unpredicted trades earn no robust extra return. Strong planted rules on observed
-features are recovered at \hardnoisylo\% or more, but a rule on an unseen
-feature only at \hardhidden\%.
+filings, are as predictable. One pipeline on free SEC filings and public market
+data from 2013 to 2026 predicts the buy, hold, or sell action on each existing
+position for hedge funds, long-only managers, and mutual funds. Three findings
+stand out. First, hedge fund trades are predictable mainly from habit: gradient
+boosting beats each fund's own majority action by \gainM{} points of mean
+per-fund accuracy, and the median fund gains nothing. Second, which stocks a
+fund trades is barely predictable (within-fund AUC \wauc{}), and individual
+mutual funds in our pipeline are as far from 71\% as hedge funds; no factor we
+can vary closes that gap. Third, foundation models, whether zero-shot,
+fine-tuned, or used as features, and news add little beyond gradient boosting,
+and unpredicted trades earn no robust extra return. Planted-rule tests show
+the pipeline would have found strong signals in its inputs.
 \end{abstract}

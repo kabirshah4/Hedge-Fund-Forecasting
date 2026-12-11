@@ -33,7 +33,7 @@ therefore available prior to the due date of the fund's report for quarter $t$. 
 \cite{cohen2026mimicking}, we exclude new positions (zero shares at $t-1$,
 \newM\% of labels in the main sample). Predicting \emph{which} of 500 stocks a
 fund will start buying is a different, far more imbalanced task, which we
-analyze separately (Section~\ref{sec:results}). We split the data by time: training 2013Q3--2020Q4,
+analyze separately (Section~\ref{sec:results}, \emph{New positions}). We split the data by time: training 2013Q3--2020Q4,
 validation 2021 (early stopping and cut-offs only), and test 2022Q1--2026Q2.
 
 \paragraph{Features.} The fund's last three actions on the stock; holding age;
@@ -77,7 +77,7 @@ weights, 2,000 steps, learning rate $10^{-5}$) on every position's share
 history ending in the training period, with returns as a covariate and 2021
 for validation, then scored as above; and its encoder embedding of each
 history (mean over patches, 16 principal components fitted on training rows)
-is added to LightGBM's features, zero-shot and fine-tuned. As classifiers, the embedding plus fund identity feeds a logistic head (frozen) or an MLP trained end to end (5 epochs). ChronoBERT~\cite{he2025chrono} news embeddings enter LightGBM the same way.
+is added to LightGBM's features, zero-shot and fine-tuned. As classifiers, the embedding plus fund identity feeds a logistic head (frozen) or a multilayer perceptron (MLP) trained end to end (5 epochs). ChronoBERT~\cite{he2025chrono} news embeddings enter LightGBM the same way.
 \emph{Diagnostics:} two oracles that know quarter $t$: a rule predicting each fund's actual net direction (BUY if it bought more positions than it sold) for every position, and LightGBM given the fund's actual quarter-$t$ buy share.
 \emph{Hybrid and news versions} add to LightGBM either the foundation models'
 forecasts or news features (headline count, mean FinBERT sentiment, shares of

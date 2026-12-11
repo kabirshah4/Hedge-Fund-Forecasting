@@ -170,7 +170,7 @@ def rq1():
              r"  \caption{RQ1 and RQ2, hand-picked sample: predicting hedge funds' quarterly trades, test period",
              r"  2022Q1--2026Q2 (\testrowsM{} positions). Fund acc.\ is accuracy averaged over funds; AUC ranks",
              r"  BUY against SELL from each model's continuous score. Foundation models are zero-shot on each",
-             r"  position's share history. Best value in each column in bold; fund accuracy is the primary metric.}",
+             r"  position's share history. Best value in each column in bold. Fund accuracy is the primary metric; we keep LightGBM, best in the other three columns and within a point of the LSTM here.}",
              r"  \label{tab:rq1}", r"  \small", r"  \setlength{\tabcolsep}{3pt}",
              r"  \begin{tabular}{@{}lcccc@{}}", r"    \toprule", r"    Model & Accuracy & Macro-F1 & Fund acc. & AUC \\", r"    \midrule"]
     for i, (name, acc, f1, fa, au) in enumerate(rows):
