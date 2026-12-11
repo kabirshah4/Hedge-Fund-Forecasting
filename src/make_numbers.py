@@ -668,6 +668,14 @@ def aggregation():
     m("aggM", num(r["coef_multi"], sign=True)); m("agglo", num(r["lo"])); m("agghi", num(r["hi"]))
 
 
+def exante():
+    E = pd.read_csv(ROOT / "experiments" / "exante.csv").set_index("sample")
+    for k, n in [("M", "hand-picked"), ("A", "Form ADV"), ("L", "long-only")]:
+        r = E.loc[n]
+        m(f"exlow{k}", num(r["gain_low"], sign=True)); m(f"exhigh{k}", num(r["gain_high"], sign=True))
+        m(f"exdiff{k}", num(r["diff"], sign=True)); m(f"exdifflo{k}", num(r["diff_lo"])); m(f"exdiffhi{k}", num(r["diff_hi"]))
+
+
 def rank_split():
     R = pd.read_csv(ROOT / "experiments" / "rank_split.csv").set_index(["sample", "ranks"])
     m("rkMbig", num(R.loc[("hand-picked", "1-500"), "gain_points"], sign=True))
@@ -985,7 +993,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()
