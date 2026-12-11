@@ -685,6 +685,26 @@ def exante():
         m(f"exdiff{k}", num(r["diff"], sign=True)); m(f"exdifflo{k}", num(r["diff_lo"])); m(f"exdiffhi{k}", num(r["diff_hi"]))
 
 
+def new_tests():
+    K = [("M", "hand-picked"), ("A", "Form ADV"), ("L", "long-only")]
+    E = pd.read_csv(ROOT / "experiments" / "econ_value.csv")
+    for k, n in zip("MAL", ["hand-picked hedge funds", "Form ADV hedge funds", "long-only managers"]):
+        g = E[(E["sample"] == n) & (E["series"] == "model gross")].iloc[0]
+        m(f"econ{k}", num(100 * g["mean_q"], 2, sign=True)); m(f"econt{k}", num(g["t"], 1))
+    R = pd.read_csv(ROOT / "experiments" / "regimes.csv").set_index("sample")
+    for k, n in K:
+        r = R.loc[n]; m(f"regdiff{k}", num(r["diff"], sign=True)); m(f"reglo{k}", num(r["ci_low"])); m(f"reghi{k}", num(r["ci_high"]))
+    W = pd.read_csv(ROOT / "experiments" / "who_gains2.csv").set_index(["sample", "trait"])
+    for k, n in K:
+        for t, a in [("log_n_holdings", "nh"), ("turnover", "to")]:
+            r = W.loc[(n, t)]; m(f"wg{a}{k}", num(r["coef_per_sd"], sign=True)); m(f"wg{a}lo{k}", num(r["ci_low"])); m(f"wg{a}hi{k}", num(r["ci_high"]))
+    T = pd.read_csv(ROOT / "experiments" / "trade_size.csv")
+    T = T[T["rows"] == "all"].set_index("sample")
+    for k, n in K:
+        r = T.loc[n]; m(f"tsr{k}", num(100 * r["r2_pooled"], 0)); m(f"tsmed{k}", num(100 * r["median_fund_r2"], 0))
+        m(f"tslo{k}", num(100 * r["ci_low"], 0)); m(f"tshi{k}", num(100 * r["ci_high"], 0))
+
+
 def scaling_labels():
     for k in "MAL":
         lr = exp(k, "label_robustness.csv").set_index("variant")
@@ -1031,7 +1051,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()

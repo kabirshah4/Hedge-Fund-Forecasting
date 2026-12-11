@@ -31,7 +31,7 @@ def to_num(x) -> float:
 def parse_doc(html: str) -> pd.DataFrame:
     try:
         tables = pd.read_html(io.StringIO(html))
-    except ValueError:
+    except (ValueError, ImportError):
         return pd.DataFrame()
     out = []
     for t in tables:
