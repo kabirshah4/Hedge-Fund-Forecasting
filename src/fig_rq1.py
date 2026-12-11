@@ -27,10 +27,10 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = [  # (folder, panel title, colour): categorical slots 1-4 in fixed order
-    ("experiments", "Hedge funds, hand-picked", "#2a78d6"),
-    ("experiments_adv", "Hedge funds, Form ADV", "#eb6834"),
-    ("experiments_longonly", "Long-only managers", "#1baf7a"),
-    ("experiments_nport", "Mutual funds, N-PORT", "#c98a00"),
+    ("experiments", "Hand-picked", "#2a78d6"),
+    ("experiments_adv", "Form ADV", "#eb6834"),
+    ("experiments_longonly", "Long-only", "#1baf7a"),
+    ("experiments_nport", "N-PORT funds", "#c98a00"),
 ]
 INK, MUTED, GRID = "#222222", "#6b6b6b", "#e6e6e6"
 
@@ -55,21 +55,21 @@ def main() -> None:
     def size(rows):
         return 3 + 22 * np.sqrt(rows / smax)
 
-    fig, axes = plt.subplots(2, 2, figsize=(3.33, 2.95), sharex=True, sharey=True)
+    plt.rcParams.update({"xtick.labelsize": 10.5, "ytick.labelsize": 10.5})
+    fig, axes = plt.subplots(2, 2, figsize=(3.33, 2.7), sharex=True, sharey=True)
     for ax, (folder, title, color) in zip(axes.flat, SAMPLES):
         d = data[folder]
         others = pd.concat([v for k, v in data.items() if k != folder])
         ax.axhline(0, color=MUTED, lw=0.6, zorder=1)
-        ax.scatter(others["x"], others["g"], s=size(others["rows"]) * 0.6, c="#d4d4d4",
+        ax.scatter(others["x"], others["g"], s=size(others["rows"]) * 0.6, c="#e6e6e6",
                    linewidths=0, zorder=2)
         ax.scatter(d["x"], d["g"], s=size(d["rows"]), c=color, alpha=0.8,
-                   edgecolors="white", linewidths=0.3, zorder=3)
+                   edgecolors="#333333", linewidths=0.3, zorder=3)
         mx, mg = d["x"].median(), d["g"].median()
-        ax.scatter([mx], [mg], s=34, marker="o", facecolors="white", edgecolors=INK,
+        ax.scatter([mx], [mg], s=60, marker="o", facecolors="white", edgecolors=INK,
                    linewidths=1.0, zorder=5)
-        ax.scatter([mx], [mg], s=6, marker="o", c=INK, zorder=6)
-        ax.text(0.97, 0.97, f"{title}\n$n$ = {len(d)}", transform=ax.transAxes, ha="right",
-                va="top", fontsize=6.5, color=INK, linespacing=1.15)
+        ax.scatter([mx], [mg], s=12, marker="o", c=INK, zorder=6)
+        ax.set_title(f"{title} ($n$ = {len(d)})", fontsize=10.5, color=INK, pad=2)
         ax.grid(color=GRID, lw=0.4)
         ax.set_axisbelow(True)
         for sp in ["top", "right"]:
@@ -78,8 +78,8 @@ def main() -> None:
     axes[0, 0].set_ylim(-30, 47)
     axes[0, 0].set_xticks([20, 40, 60, 80, 100])
     axes[0, 0].set_yticks([-20, 0, 20, 40])
-    fig.supxlabel("Baseline accuracy: fund's most common action (%)", fontsize=7, y=0.015)
-    fig.supylabel("LightGBM gain over baseline (points)", fontsize=7, x=0.015)
+    fig.supxlabel("Baseline: fund's usual action (%)", fontsize=11, y=0.0)
+    fig.supylabel("LightGBM gain (points)", fontsize=11, x=0.0)
     fig.tight_layout(pad=0.25, h_pad=0.5, w_pad=0.5)
     fig.savefig(ROOT / "paper" / "figures" / "fig_rq1_funds.pdf", bbox_inches="tight", pad_inches=0.02)
     fig.savefig(ROOT / "experiments" / "fig_rq1_funds.png", dpi=300, bbox_inches="tight", pad_inches=0.02)

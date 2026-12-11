@@ -603,6 +603,16 @@ def fm_e2e():
     m("mlphead", num(E.loc["MLP head on frozen fine-tuned embeddings + fund", "gain_points"], sign=True))
 
 
+def hetero():
+    G = pd.read_csv(ROOT / "experiments" / "hetero_injection.csv").groupby("strength")["recovered_pct"].mean()
+    m("hetlo", num(G.loc[0.2], 0)); m("hethi", num(G.loc[1.0], 0))
+
+
+def news_cov():
+    c = pd.read_csv(ROOT / "experiments" / "news_coverage.csv").iloc[0]
+    m("newscov", num(c["cov_t"] * 100, 0))
+
+
 def decomposition():
     D = pd.read_csv(ROOT / "experiments" / "decompose.csv").set_index(["sample", "part"])
     for p, k in [("habit", "dhab"), ("public", "dpub"), ("direction", "ddir"), ("selection", "dsel")]:
@@ -636,6 +646,21 @@ def within_auc():
     r = W.loc["hand-picked"]
     m("wauc", f"{r['within_auc']:.2f}"); m("waucl", f"{r['ci_low']:.2f}"); m("wauch", f"{r['ci_high']:.2f}")
     m("waucA", f"{W.loc['Form ADV','within_auc']:.2f}"); m("waucL", f"{W.loc['long-only','within_auc']:.2f}")
+
+
+def balanced_acc():
+    B = pd.read_csv(ROOT / "experiments" / "balanced_acc.csv").set_index("sample")
+    for k, n in [("M", "hand-picked"), ("A", "Form ADV"), ("L", "long-only")]:
+        r = B.loc[n]
+        m(f"bacc{k}", num(100 * r["bacc_lgb"])); m(f"baccgain{k}", num(100 * r["gain"], sign=True))
+        m(f"baccgainlo{k}", num(100 * r["gain_lo"])); m(f"baccgainhi{k}", num(100 * r["gain_hi"]))
+
+
+def crowding():
+    C = pd.read_csv(ROOT / "experiments" / "crowding.csv").set_index("sample")
+    for k, n in [("M", "hand-picked"), ("A", "Form ADV"), ("L", "long-only")]:
+        r = C.loc[n]
+        m(f"crowd{k}", num(r["diff"], sign=True)); m(f"crowdlo{k}", num(r["lo"])); m(f"crowdhi{k}", num(r["hi"]))
 
 
 def rank_split():
@@ -955,7 +980,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, decomposition, within_spread, eq_matched, long_history, within_auc, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()

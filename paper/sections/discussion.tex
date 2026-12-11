@@ -3,14 +3,13 @@
 \paragraph{What the evidence supports.} Beyond habit, hedge funds' 13F trades are hard to predict, but no harder than other managers'. The contrast with the 71\% for mutual
 funds~\cite{cohen2026mimicking} is therefore not evidence of hedge fund
 secrecy or skill: no factor we can vary closes it
-(Figure~\ref{fig:gap}). Nor does history back to 2004 (accuracy \lhaccmin--\lhaccmax\% every year from \lhfirst), leaving proprietary fund-level holdings. The evidence does not show that
+(Figure~\ref{fig:gap}). Nor does history back to 2004, leaving proprietary fund-level holdings as the likeliest explanation. The evidence does not show that
 long-only managers are equally predictable (their advantage could reach
 \eqhiML{} points), nor that unpredicted trades earn nothing. For anyone
 modeling or copying managers from disclosures, the practical message is that
 a fund's long-run habitual direction is partly forecastable but its stock
-selection is not, so a 13F copier learns the selection only from the filing
-itself; and that trade-prediction studies should report gains against each
-fund's own majority action, where most reported accuracy already sits.
+selection is not; trade-prediction studies should report gains over each
+fund's own majority action, where most accuracy already sits.
 
 \paragraph{Foundation models.} Used as a forecaster, Chronos-2 fails on
 short, decision-driven share histories; trained on the labels it comes close to
@@ -19,15 +18,11 @@ learns the same habits as a small one. What it adds as features (\embgainft{} po
 magnitude below the gap to 71\%, and smaller signals are at the edge of what
 our pipeline can detect.
 
-\paragraph{Two pitfalls.} Keeping a stock's return only if it stays in the
-universe, which is known only afterwards, inflated an early stock-level spread
-to 0.79\% per quarter; and a fund that changes legal entity silently drops
-out of a sample keyed on one SEC identifier.
+\paragraph{Two pitfalls.} Keeping returns only for stocks that stay in the universe (known only afterwards) inflated an early spread to 0.79\% per quarter; funds that change legal entity silently drop out of a sample keyed on one SEC identifier.
 
 \paragraph{Threats to validity.}
 \textbf{What 13F shows:} long positions at quarter-end, combined
-  across a firm; no shorts, derivatives or intra-quarter trades (whose returns before
-  quarter-end RQ3 misses).
+  across a firm; no shorts, derivatives or intra-quarter trades (RQ3 misses their pre-quarter-end returns).
   \textbf{Samples:} the hand-picked list is curated; the Form ADV list
   misses funds that file under other entity names; three ETF sponsors pass
   the long-only rule.

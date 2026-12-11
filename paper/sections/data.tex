@@ -32,7 +32,7 @@ quarter of their regulatory assets. We link each one to its 13F filings by the
 CIK it reports or by exact legal name, require at least 10 holdings in June
 2013, and keep the 100 largest, of which 99 hold stocks in our universe. Because
 the list is fixed in 2013, it keeps funds that later closed: \advdead{} of the
-\advn{} stop filing before 2026, \advdeadpre{} of them before the test
+\advn{} stop filing by 2026, \advdeadpre{} of them before the test
 period. Of the \advtestfile{} still filing then, \advtestlab{} hold
 continuing universe positions; the rest are mainly credit and private-equity firms. The
 list follows each adviser's 2013 filer, so it does not follow later
@@ -45,8 +45,7 @@ rather than index-like: active share~\cite{cremers2009active} of at least 0.6
 against the value-weighted stock universe in June 2013. This excludes, for
 example, Vanguard and Fidelity's firm-wide filing, whose combined holdings are
 close to the market. Three sponsors of sector and leveraged ETFs also pass.
-No ETF flag exists before 2018 (Form N-CEN), so we keep the rule and also
-report results without them. Like hedge fund filings, these are firm-level
+No ETF flag exists before 2018 (Form N-CEN), so we keep them; dropping them gives a long-only gain of \gainLnoetf{} points (\gainL{} with them). Like hedge fund filings, these are firm-level
 reports, so the comparison holds the level of aggregation fixed.
 \emph{Individual mutual funds:} Cohen et al.~\cite{cohen2026mimicking} study
 individual funds, so to compare with them we use the SEC's Form N-PORT data

@@ -1,8 +1,8 @@
-# MORNING SUMMARY (05:00 Dec 11)
-- Download finished 02:25 after 3 overnight bug fixes; long-history chain finished 02:46.
-- RESULT: S1 null. History back to 2004 keeps accuracy 56-63% every year; pre-2013 not more predictable (-1.3 [-3.9,1.2]); pre-registered fund-skill test null (Holm p>=.71). In paper.
-- Review fixes done: wording/framing, oracle, per-fund settings, Chronos/ChronoBERT methods, stock-selection -> weakly predictable (AUC .60), matched-window bounds (2.9/2.4, tighter), within-fund-quarter spreads (all n.s.).
-- Left: per-fund planted rule, N-PORT alignment text, cal-time regression spec, scaling-rule def, FNSPID coverage, crowding test, then blind regrade. Nothing committed; PDFs 8 pages, anonymity ok.
+# MORNING SUMMARY (updated Dec 11, after commit 5995844)
+- Long history to 2004 done: null (56-63% every year); pre-registered fund-skill null (Holm p>=.71). In paper + gap figure.
+- Review fixes + decomposition figure lead + style split. Blind regrade 3.5/3.5/3.5 (accepted ICAIF avg 3.37).
+- Committed 5995844; anonymous PDF in ~/Downloads/hedge-fund-13f-anonymous.pdf.
+- Open (optional): ETF-sponsor exclusion, per-fund planted rule, FNSPID coverage, cal-time spec, class-mix-free primary metric.
 
 # Work status (updated 2026-12-10)
 
@@ -139,3 +139,13 @@ Typos: Table1 AUC dash for +covariates row (0.577); comma splice line ~450 (LSTM
 - 10:00 Fixes: pre-2013 data described (data.tex); LSTM/LightGBM clause; oracle wording unified (rule = binary direction, LightGBM = continuous buy share) in abstract/intro/method; Sec 6 'long-run habitual direction'; labeled parentheticals; p-values consistent leading zeros (make_numbers lstrip removed); dropped mentions of unreported checks (equal-weight diag, yearly/firm types/dollar list). 8pp both, 0 undefined, anon 0. LEFT: style split; ETF-sponsor exclusion; per-fund planted rule; FNSPID coverage; cal-time spec.
 - 10:20 Style split now in paper: multi-strategy +7.9, quant +4.3 (6 funds each) vs L/S +1.7 -> firm-level aggregation does not hide predictability. Trimmed macro-F1 clause + redundant related-work method sentence. 8pp, 0 undefined, anon 0. Next: final regrade.
 - 10:35 FINAL regrade: 3.5/3.5/3.5 = 3.5 (from 3.17 last night). Clarity 2.5/3/3, Novelty 3/3/3, Soundness 4/4/4. Above 5-accept avg (3.37). Remaining asks: contact/replicate CLN labels, class-mix-free primary metric, fund-identity-only lookup share (lookup baseline exists), ETF-sponsor exclusion.
+- (cont.) ETF-sponsor exclusion now in data.tex (long-only +6.8 without vs +6.3 with). News coverage 2022-23 = 61% of test positions with a headline in quarter t (experiments/news_coverage.csv) -> in RQ2 text. 8pp ok.
+- (cont.) NEW src/hetero_injection.py: fund-specific opposite-sign momentum rules (cancel when pooled), 25% funds, 3 draws: recovered 91% (20% of positions), 99.9% (all). In paper planted-rule list. Answers 'shared-rule' review point. 8pp ok.
+
+- 07:36: Calendar-time regressions now specified in method.tex (about 51 monthly returns, Newey-West lags = holding months, 3 spreads x 2 weightings x 4 holding windows = 24 tests); power sentence says it uses 3-month alphas. Both PDFs 8 pages, 0 undefined, anonymity OK. Not committed.
+- 07:37: Hourly check: backup ok; download long finished. Fund-identity share item: already covered by decomposition figure (habit term \dhab) and RQ1 feature sentence; closed. Next: class-mix-free metric.
+- 08:13: Morning-run prompt re-fired; all its steps already done (chain, hypotheses, threshold tests, restructure, regrade 3.5). Open: flow-adjusted labels (needs AUM proxy), class-mix-free metric.
+- 08:30: Class-mix-free metric: per-fund balanced accuracy (src/balanced_acc.py -> experiments/balanced_acc.csv). LightGBM 36.8% vs 33.3% majority, gain +3.5 [2.2, 4.8]; ADV +4.0, long-only +6.6. Added to method.tex Metrics; LSTM sentence compressed. 8pp both, 0 undefined, anon 0. Not committed.
+- 08:34: H3 DESIGN (written before running, exploratory, one test): for each test position, herding = |buy share - 0.5| among OTHER sample funds trading that stock that quarter (>=2 others; leave-one-fund-out; descriptive split, not a feature). Hypothesis: LightGBM gain over majority (per-fund mean, hand-picked) is larger in top-tercile herding positions than bottom tercile. Statistic: top-minus-bottom gain, fund-bootstrap 95% CI, 2000 draws. Report whatever comes out; ADV/long-only as replication.
+- 08:34: H3 RESULT (src/crowding.py -> experiments/crowding.csv): OPPOSITE of hypothesis. Gain high-herding minus low-herding: hand-picked -2.1 [-3.8, -0.5]; ADV -2.9 [-5.6, -0.8] (replicates); long-only -0.2 [-1.7, 1.2]. Model helps on fund-specific trades, not crowded ones. Exploratory (one pre-registered test, sign reversed). Not yet in paper. Not committed.
+- 08:42: Citations checked (36): 25 classic OK; 10 arXiv verified on arxiv.org; Cohen NBER w34849 + SEC PF stats Q1 2025 verified; Zhong #250 + AlphaLeak #399 ICAIF26 read in full (docs/decisions.md) but not indexed online yet -> add DOI later. Proofread subagent: fixed LSTM wrong number, abstract planted-rule claim, ETF sentence, LLM names gap, sells sign, ChronoBERT cite order, regression spec wording, discussion ending, captions. Crowding (H3, exploratory, reversed sign) added to RQ1. Fig 2 regenerated (>=7pt print, titles above, darker dots). ICAIF27 CFP not posted yet (ICAIF26: deadline Aug 2/9, 2026). 8pp both, 0 undefined, anon 0. COMMITTED at user request.
