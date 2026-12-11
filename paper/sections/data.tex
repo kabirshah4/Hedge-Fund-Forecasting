@@ -12,7 +12,7 @@ management firm, not a single fund. For brevity we call each 13F filer a
 ``fund''; each N-PORT series is a single fund. We keep common shares only (no
 options or bonds), take the latest restatement of each report plus amendments
 that add positions, and convert values to dollars (the SEC switched from
-thousands to dollars in January 2023).
+thousands to dollars in January 2023). For a long-history check we parse every 13F text filing for 2004--2013 from EDGAR (same unit checks) and rerun the pipeline from 2004 with yearly retraining.
 
 \paragraph{Samples.} No free list says which 13F filers are hedge funds, so
 we build several samples (Table~\ref{tab:samples}).
@@ -56,7 +56,7 @@ making up at least 60\% of net assets, active share of at least 0.6, not ETFs)
 and take the 300 largest by net assets. To isolate the effect of aggregation,
 we also add these funds up to their registrant (the fund trust), for
 registrants with at least two selected funds; a family-quarter exists only if
-all its funds reported.
+all its funds reported. We keep only reports dated at a calendar quarter-end, so N-PORT quarters align with 13F quarters; N-PORT is not used for returns (RQ3), whose window is tied to the 13F filing date.
 
 \paragraph{Stock universe.} Each quarter we take the 500 largest stocks by
 total institutional holdings across all 13F filers. We measure holdings as

@@ -1,0 +1,3 @@
+variant,gain_points,ci_low,ci_high
+MLP head on frozen fine-tuned embeddings + fund,2.8397287957466077,0.5798982894361631,5.444423441276423
+end-to-end fine-tuned encoder + classifier head + fund,3.839815991255438,1.531287386037866,6.474330284268024

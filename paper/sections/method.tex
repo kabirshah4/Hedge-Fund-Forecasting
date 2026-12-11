@@ -60,7 +60,7 @@ eight quarters (action, log change in shares, log portfolio weight, held flag)
 with one 32-unit layer, and joins the standardized static features and an
 8-dimensional fund embedding in a 64-unit head (dropout 0.2, Adam, early
 stopping on 2021 log-loss; full settings in the code). All hyperparameters were fixed in advance rather than
-tuned; 2021 is used only for early stopping and cut-offs.
+tuned; 2021 is used only for early stopping and cut-offs. (Per-fund check: 15 leaves, 20 per leaf, no early stopping.)
 \emph{Foundation models, zero-shot:} Chronos-2~\cite{ansari2025chronos2}
 (\texttt{amazon/chronos-2}) and TimesFM~2.5~\cite{das2024timesfm} (200M
 parameters) forecast the position's split-adjusted share history (up to 32
@@ -77,10 +77,8 @@ weights, 2,000 steps, learning rate $10^{-5}$) on every position's share
 history ending in the training period, with returns as a covariate and 2021
 for validation, then scored as above; and its encoder embedding of each
 history (mean over patches, 16 principal components fitted on training rows)
-is added to LightGBM's features, zero-shot and fine-tuned.
-\emph{Diagnostics:} LightGBM trained with equal total weight per fund, and an oracle that is told each fund's
-actual net direction in quarter $t$ (BUY if it bought more of its positions
-than it sold), used alone or as an extra LightGBM feature.
+is added to LightGBM's features, zero-shot and fine-tuned. As classifiers, the embedding plus fund identity feeds a logistic head (frozen) or an MLP trained end to end (5 epochs). News embeddings from ChronoBERT enter likewise.
+\emph{Diagnostics:} two oracles that know quarter $t$: a rule predicting each fund's actual net direction (BUY if it bought more positions than it sold) for every position, and LightGBM given the fund's actual quarter-$t$ buy share.
 \emph{Hybrid and news versions} add to LightGBM either the foundation models'
 forecasts or news features (headline count, mean FinBERT sentiment, shares of
 clearly positive and negative headlines, change in sentiment). The news comes

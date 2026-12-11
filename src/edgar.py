@@ -42,7 +42,7 @@ def get(s: requests.Session, url: str, **kwargs) -> requests.Response:
         r = s.get(url, timeout=120, **kwargs)
         if r.status_code == 200:
             return r
-        if r.status_code in (403, 429, 503):
+        if r.status_code in (403, 429, 502, 503, 504):
             time.sleep(2 ** attempt * 5)  # back off and retry
             continue
         r.raise_for_status()

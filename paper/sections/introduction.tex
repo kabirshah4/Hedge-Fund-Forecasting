@@ -25,19 +25,16 @@ perform better?
 
 \textbf{Answer to RQ1:} modestly, and mostly from habit. LightGBM beats each
 hedge fund's own most common action by \gainM{} points [\gainloM, \gainhiM],
-but the median fund gains \medgainM{}; hedge funds are no harder to predict
-than other managers. What the model misses is stock selection: even told a
-fund's actual net direction for the quarter, it gains only \lgboraclegainM{}
-points. \textbf{Answer to RQ2:} no; every
-foundation-model and news variant changes accuracy by less than half a
-point in point estimates, and none by more than \rqtwomaxhiabs{} point at the upper 95\% bound. \textbf{Answer to RQ3:} not robustly; the one significant spread
+but the median fund gains \medgainM{}; we find no evidence that hedge funds are harder to predict
+than other managers. What the model misses is stock selection: even given a
+fund's actual buy share for the quarter as a feature, LightGBM gains only \lgboraclegainM{}
+points. \textbf{Answer to RQ2:} no; trained end to end as a
+classifier, Chronos-2 matches LightGBM (\eetwoe{} vs.\ \gainM{} points) but
+does not beat it, and as forecasts or added features no foundation-model or
+news variant moves accuracy by more than half a point in point estimates. \textbf{Answer to RQ3:} not robustly; the one significant spread
 does not survive size--momentum matching or replicate in other samples.
 
-Most of our answers are negative, so the design is built to make them
-informative. Every null result is reported with the effect size it rules
-out, and we close the obvious loopholes: leakage, survivorship in fund
-selection, weak models, class imbalance, and comparisons across studies that
-differ in data and unit.
+Most answers are negative, so every null result is reported with the effect size it rules out.
 
 \paragraph{Contributions.}
 \begin{enumerate}
@@ -45,25 +42,22 @@ differ in data and unit.
   apply the trade-direction design of~\cite{cohen2026mimicking} to hedge
   funds; prior work on disclosed holdings predicts portfolio
   weights~\cite{izadifar2026holdings} or whole
-  portfolios~\cite{thomaz2024nextportfolio}. One pipeline, using only free
-  SEC data, runs on five samples: 49 well-known hedge funds, 99 hedge funds
+  portfolios~\cite{thomaz2024nextportfolio}. One pipeline, using free SEC filings and public market data,
+  runs on five samples: 49 well-known hedge funds, 99 hedge funds
   selected by rule from pre-sample Form ADV filings, 57 actively managed long-only
   managers, and 300 actively managed N-PORT mutual funds, individually and added up to
   their families.
-  \item \emph{Direction is predictable, stock selection is not.} Habit and a
-  fund's net direction explain the predictable part; which stocks a fund
-  buys or sells within a quarter stays mostly unpredictable in every sample
-  (Table~\ref{tab:samples}), which bounds what any model of public holdings can learn.
+  \item \emph{Habit, not stock selection, drives predictability.} Habit explains the predictable part; even given the fund's actual (unknowable) quarter-$t$ buy share, which stocks a fund
+  buys or sells is only weakly predictable (within-fund-quarter AUC \wauc{} [\waucl, \wauch]; Table~\ref{tab:samples}).
   \item \emph{No evidence that hedge funds are harder to predict.} Gaps to
   long-only managers are not significant, and gaps to individual mutual funds
   beyond \eqmarginMN{} points are ruled out; new positions are mostly
   re-entries into past holdings.
   \item \emph{Why not 71\%?} Changing one factor at a time toward the
   setting of~\cite{cohen2026mimicking} (model class, per-fund protocol,
-  history, period, fund-level data, labels net of flows) never brings our
+  history, period, fund-level data, labels net of fund-wide scaling) never brings our
   accuracy near theirs, for hedge funds or mutual funds; why they reach
-  71\% remains open, and what we cannot vary with public data (proprietary
-  fund-level histories, pre-2013 years) remains the main candidate.
+  71\% remains open, and history back to 2004 does not close the gap, leaving proprietary fund-level holdings as the main candidate.
   \item \emph{Checks that make nulls informative.} Foundation models are
   tested zero-shot, fine-tuned and as feature extractors; planted rules map
   what the pipeline can detect; a scramble test audits leakage; and we

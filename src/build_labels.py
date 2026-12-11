@@ -30,7 +30,8 @@ import sample as SMP
 ROOT = Path(__file__).resolve().parent.parent
 PROC = SMP.PROC
 TOL = 0.01  # changes smaller than 1% count as HOLD (rounding, tiny rebalances)
-FIRST_PERIOD = pd.Timestamp("2013-06-30")  # first quarter in the SEC data sets
+# first quarter in the SEC data sets; long-history samples start with the pre-2013 text filings
+FIRST_PERIOD = pd.Timestamp("2004-03-31" if SMP.LONG else "2013-06-30")
 SPLIT_RATIOS = [1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50]
 CANDIDATE_KS = np.array(SPLIT_RATIOS + [1 / k for k in SPLIT_RATIOS])  # splits and reverse splits
 

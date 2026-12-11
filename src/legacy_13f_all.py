@@ -34,6 +34,11 @@ Y1 = int(sys.argv[2]) if len(sys.argv) > 2 else 2013
 
 def index_rows(s, y: int, q: int) -> list[tuple[str, str]]:
     t = edgar.get(s, f"https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx").text
+    if "\n13F-HR " not in t:  # some full-index files are served empty (e.g. 2012Q2): rebuild from daily indexes
+        base = f"https://www.sec.gov/Archives/edgar/daily-index/{y}/QTR{q}/"
+        names = [i["name"] for i in edgar.get(s, base + "index.json").json()["directory"]["item"]
+                 if i["name"].startswith("form.") and i["name"].endswith(".idx")]
+        t = "\n".join(edgar.get(s, base + n).text for n in names)
     out = []
     for line in t.splitlines():
         if line.startswith("13F-HR ") and not line.startswith("13F-HR/A"):
@@ -75,12 +80,18 @@ def fix_units(D: pd.DataFrame):
     the cross-filer median for the same stock; if the filer's median ratio is
     near 1000 or 1/1000, rescale its values; if it is off by another large
     factor, drop the filer for that quarter."""
-    D = D[(D["shares"] > 0) & (D["value_k"] >= 0)].copy()
+    D = D.copy()
+    for c in ("shares", "value_k"):  # parsed text can hold absurd ints; float avoids overflow
+        D[c] = pd.to_numeric(D[c].astype(str), errors="coerce").astype(float)
+    D = D[(D["shares"] > 0) & (D["shares"] < 1e13) & (D["value_k"] >= 0) & (D["value_k"] < 1e13)].copy()
     D["value_k"] = D["value_k"].astype(float)
     D["px"] = D["value_k"] * 1000.0 / D["shares"]
     med = D.groupby("cusip")["px"].median().rename("px_med")
     D = D.join(med, on="cusip")
-    D["lr"] = np.log10(D["px"] / D["px_med"]).replace([np.inf, -np.inf], np.nan)
+    D["px"] = pd.to_numeric(D["px"], errors="coerce").astype(float)
+    D["px_med"] = pd.to_numeric(D["px_med"], errors="coerce").astype(float).where(lambda x: x > 0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        D["lr"] = np.log10(D["px"] / D["px_med"]).replace([np.inf, -np.inf], np.nan)
     f = D.groupby("filer")["lr"].median()
     up, down = f.between(2.5, 3.5), f.between(-3.5, -2.5)
     bad = f.abs().between(0.7, 2.5) | (f.abs() > 3.5)

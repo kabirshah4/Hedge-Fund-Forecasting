@@ -30,6 +30,8 @@ Usage:  .venv/bin/python src/rq3_v2.py
 
 from pathlib import Path
 
+import os
+
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -37,8 +39,15 @@ import statsmodels.api as sm
 rng = np.random.default_rng(13)
 
 ROOT = Path(__file__).resolve().parent.parent
+# RQ3_LONG=1: the 2004-2026 long-history run (shared files in processed_longhist,
+# expanding-window predictions from rolling_long.py, output rq3_long.csv)
+LONG = os.environ.get("RQ3_LONG") == "1"
+SHARED = ROOT / "data" / ("processed_longhist" if LONG else "processed")
+PREDS = "rolling_preds.parquet" if LONG else "rq1_test_preds.parquet"
 SAMPLES = {"hand-picked hedge funds": "processed", "Form ADV hedge funds": "processed_adv",
            "long-only managers": "processed_longonly"}
+if LONG:
+    SAMPLES = {k: v + "_long" for k, v in SAMPLES.items()}
 
 
 def nw_mean(x, lags=1):
@@ -72,10 +81,10 @@ def holm(p):
 
 
 def price_panel():
-    m = pd.read_parquet(ROOT / "data/processed/cusip_map.parquet")
+    m = pd.read_parquet(SHARED / "cusip_map.parquet")
     m = m[m["listed_us"].astype(bool) & m["ticker"].notna()].copy()
     m["yt"] = m["ticker"].str.replace("/", "-").str.replace(" ", "-")
-    px = pd.read_parquet(ROOT / "data/processed/prices_daily.parquet", columns=["date", "ticker", "adj_close"]).dropna()
+    px = pd.read_parquet(SHARED / "prices_daily.parquet", columns=["date", "ticker", "adj_close"]).dropna()
     px["date"] = pd.to_datetime(px["date"])
     W = px.pivot_table(index="date", columns="ticker", values="adj_close").sort_index()
     cmap = m.drop_duplicates("cusip").set_index("cusip")["yt"]
@@ -103,7 +112,7 @@ def characteristics():
     import sys
     sys.path.insert(0, str(ROOT / "src"))
     import build_features as BF
-    U = pd.read_parquet(ROOT / "data/processed/universe.parquet", columns=["period", "cusip", "rank"])
+    U = pd.read_parquet(SHARED / "universe.parquet", columns=["period", "cusip", "rank"])
     U["q"] = BF.qn(U["period"])
     R = BF.stock_returns()[["cusip", "q", "mom4"]]
     C = U.merge(R, on=["cusip", "q"], how="left")
@@ -126,7 +135,7 @@ def implied_fill():
     shares across all filers), for stocks Yahoo lacks. Ratios within 4% of a
     common split ratio are ambiguous and dropped. Returns {(cusip, period): r}
     and the set of (cusip, period) with no 13F holder next quarter (gone)."""
-    IP = pd.read_parquet(ROOT / "data/processed/implied_prices.parquet", columns=["cusip", "period", "implied_price", "n_holders"])
+    IP = pd.read_parquet(SHARED / "implied_prices.parquet", columns=["cusip", "period", "implied_price", "n_holders"])
     IP = IP[IP["period"].dt.is_quarter_end & (IP["n_holders"] >= 3)]
     IP = IP.sort_values(["cusip", "period"])
     nxt = IP.groupby("cusip").shift(-1)
@@ -144,12 +153,12 @@ def main():
     FILL = implied_fill()
     W, cmap = price_panel()
     LAST = W.apply(lambda c: c.last_valid_index())
-    U = pd.read_parquet(ROOT / "data/processed/universe.parquet", columns=["period", "cusip"])
+    U = pd.read_parquet(SHARED / "universe.parquet", columns=["period", "cusip"])
     CH = characteristics()
     rows = []
     for sname, folder in SAMPLES.items():
         proc = ROOT / "data" / folder
-        P = pd.read_parquet(proc / "rq1_test_preds.parquet")
+        P = pd.read_parquet(proc / PREDS).rename(columns={"pred": "pred_lightgbm"})
         P["correct"] = P["pred_lightgbm"] == P["y"]
         P["p_act"] = np.select([P["label"] == "BUY", P["label"] == "SELL"], [P["p_buy"], P["p_sell"]], np.nan)
         H = pd.read_parquet(proc / "holdings.parquet", columns=["fund", "period", "filed"])
@@ -293,7 +302,7 @@ def main():
     R = pd.DataFrame(rows)
     prim = R["family"] == "primary"
     R.loc[prim, "p_holm_all"] = holm(R.loc[prim, "p"].to_numpy())  # across all samples' primary tests
-    R.to_csv(ROOT / "experiments" / "rq3_v2.csv", index=False)
+    R.to_csv(ROOT / "experiments" / ("rq3_long.csv" if LONG else "rq3_v2.csv"), index=False)
     pd.set_option("display.width", 200)
     print(R.round(3).to_string(index=False))
 

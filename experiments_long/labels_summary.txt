@@ -1,0 +1,55 @@
+labels: 411,106 rows, 49 funds, 2004-06-30 to 2026-06-30
+quarter pairs skipped because a fund missed a filing: 17
+rows kept by the top-500 universe filter: 17.6%
+stocks per quarter (mean): 474
+
+label share:
+label
+BUY     0.491
+SELL    0.487
+HOLD    0.022
+
+kind share:
+kind
+change          0.695
+full exit       0.154
+new position    0.150
+
+rows treated as stock splits: 3,194
+most common split factors:
+split_factor
+2.0     1335
+0.5      530
+3.0      227
+4.0      107
+10.0      95
+5.0       89
+1.5       65
+20.0      51
+
+labels per year:
+label     BUY  HOLD   SELL
+period                    
+2004     1363   162   1171
+2005     4124   284   3325
+2006     4280   206   3845
+2007     5471   242   5286
+2008     5278   175   5824
+2009     5713   237   5774
+2010     6813   305   6530
+2011     7930   291   7069
+2012     8243   301   7072
+2013     8611   398   7822
+2014     8935   474   9065
+2015    10200   530   9225
+2016    10146   420  10151
+2017    10329   517  10558
+2018    11256   455  11561
+2019    11733   567  12303
+2020    12243   487  13395
+2021    12407   633  13125
+2022    12700   449  12646
+2023    12407   601  13104
+2024    12158   631  12667
+2025    12767   559  12311
+2026     6649   268   6329

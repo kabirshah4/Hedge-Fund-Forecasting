@@ -116,6 +116,9 @@ def rq1():
         m(f"nlowbase{k}", str(int((pf["majority"] < 0.5).sum())))
         m(f"gainlowbase{k}", num(g[pf["majority"] < 0.5].mean()))
         m(f"gainrest{k}", num(g[pf["majority"] >= 0.5].mean()))
+        _r = g[pf["majority"] >= 0.5].to_numpy(); _rng = np.random.default_rng(3)
+        _b = [_r[_rng.integers(0, len(_r), len(_r))].mean() for _ in range(5000)]
+        m(f"gainrestlo{k}", num(np.percentile(_b, 2.5))); m(f"gainresthi{k}", num(np.percentile(_b, 97.5)))
         if not (ROOT / S[k][0] / "rq1_robustness.csv").exists():
             continue  # N-PORT samples: too few quarters for the rolling protocol
         r = exp(k, "rq1_robustness.csv")
@@ -398,6 +401,8 @@ def robust_table():
 
 def style_table():
     s1 = exp("M", "rq1_by_style.csv").set_index("style")
+    m("stms", num(s1.loc["Multi-strategy", "gain_points"], sign=True)); m("stq", num(s1.loc["Quantitative", "gain_points"], sign=True))
+    m("stls", num(s1.loc["Long/short equity and growth", "gain_points"], sign=True)); m("stact", num(s1.loc["Activist / event-driven", "gain_points"], sign=True))
     s3 = exp("M", "rq3_by_style.csv").set_index("style")
     sz = exp("M", "rq3_style_portfolio_sizes.csv").set_index("style")
     order = ["Long/short equity and growth", "Activist / event-driven", "Multi-strategy", "Quantitative", "Macro / value"]
@@ -583,6 +588,62 @@ def u2000():
         m(f"u{k}gain", num(r["gain_points"], sign=True)); m(f"u{k}lo", num(r["ci95_low"])); m(f"u{k}hi", num(r["ci95_high"]))
 
 
+def who_departs():
+    D = pd.read_csv(ROOT / "experiments" / "who_gains_departs.csv").set_index("sample")
+    r = D.loc["hand-picked"]
+    m("depsameM", str(int(r["funds_majority_95"]))); m("depnM", str(int(r["funds"])))
+    m("depgainM", num(r["gain_depart"], sign=True)); m("deploM", num(r["ci_low"])); m("dephiM", num(r["ci_high"]))
+    m("depgainA", num(D.loc["Form ADV", "gain_depart"], sign=True)); m("depgainL", num(D.loc["long-only", "gain_depart"], sign=True))
+
+
+def fm_e2e():
+    E = pd.read_csv(ROOT / "experiments" / "rq2_fm_e2e.csv").set_index("variant")
+    r = E.loc["end-to-end fine-tuned encoder + classifier head + fund"]
+    m("eetwoe", num(r["gain_points"], sign=True)); m("eetwoelo", num(r["ci_low"])); m("eetwoehi", num(r["ci_high"]))
+    m("mlphead", num(E.loc["MLP head on frozen fine-tuned embeddings + fund", "gain_points"], sign=True))
+
+
+def decomposition():
+    D = pd.read_csv(ROOT / "experiments" / "decompose.csv").set_index(["sample", "part"])
+    for p, k in [("habit", "dhab"), ("public", "dpub"), ("direction", "ddir"), ("selection", "dsel")]:
+        m(k, num(D.loc[("hand-picked", p), "mean"], 0))
+
+
+def within_spread():
+    R = pd.read_csv(ROOT / "experiments" / "rq3_v2.csv")
+    W = R[R.iloc[:, 1].astype(str).str.contains("within fund-quarter")]
+    pcol = [c for c in R.columns if c.lower().startswith("p")][0]
+    m("wsminp", f"{W[pcol].min():.2f}"); m("wsn", str(len(W)))
+
+
+def eq_matched():
+    E = pd.read_csv(ROOT / "experiments" / "equivalence_matched.csv").set_index("sample")
+    m("eqmatchM", num(E.loc["hedge funds, hand-picked", "margin"])); m("eqmatchA", num(E.loc["hedge funds, Form ADV", "margin"]))
+
+
+def long_history():
+    R = pd.read_csv(ROOT / "experiments_long" / "rolling_by_year.csv")
+    m("lhaccmin", num(R["acc_model"].min(), 0)); m("lhaccmax", num(R["acc_model"].max(), 0))
+    pre = R[R["year"] <= 2012]
+    m("lhpregain", num((pre["gain_points"] * pre["rows"]).sum() / pre["rows"].sum(), sign=True))
+    m("lhfirst", str(int(R["year"].min())))
+    H = pd.read_csv(ROOT / "experiments" / "fund_skill_holm.csv").set_index("sample")
+    m("skillp", f"{H.loc['hand-picked','p']:.2f}"); m("skillpholm", f"{H['p_holm'].min():.2f}")
+
+
+def within_auc():
+    W = pd.read_csv(ROOT / "experiments" / "within_auc.csv").set_index("sample")
+    r = W.loc["hand-picked"]
+    m("wauc", f"{r['within_auc']:.2f}"); m("waucl", f"{r['ci_low']:.2f}"); m("wauch", f"{r['ci_high']:.2f}")
+    m("waucA", f"{W.loc['Form ADV','within_auc']:.2f}"); m("waucL", f"{W.loc['long-only','within_auc']:.2f}")
+
+
+def rank_split():
+    R = pd.read_csv(ROOT / "experiments" / "rank_split.csv").set_index(["sample", "ranks"])
+    m("rkMbig", num(R.loc[("hand-picked", "1-500"), "gain_points"], sign=True))
+    m("rkMsmall", num(R.loc[("hand-picked", "501-2000"), "gain_points"], sign=True))
+
+
 def fm_probe():
     P = pd.read_csv(ROOT / "experiments" / "rq2_fm_probe.csv").set_index(["encoder", "head"])
     r = P.loc[("fine-tuned", "embeddings + fund identity")]
@@ -729,11 +790,11 @@ def dm_numbers():
     m("dmtminall", num(acc["dm_t"].min())); m("dmlltmin", num(ll["dm_t"].min()))
     m("dmposmin", str(int(acc["quarters_positive"].min())))
     t = D[(D["sample"] == "M") & (D["model"] != "LightGBM")].set_index("model")
-    m("dmtchronos", num(t.loc["Chronos-2", "dm_t"])); m("dmpchronos", f"{t.loc['Chronos-2', 'p_two_sided']:.3f}".lstrip("0"))
+    m("dmtchronos", num(t.loc["Chronos-2", "dm_t"])); m("dmpchronos", f"{t.loc['Chronos-2', 'p_two_sided']:.3f}")
     m("dmposchronos", str(int(t.loc["Chronos-2", "quarters_positive"])))
     m("dmttimesfm", num(t.loc["TimesFM 2.5", "dm_t"])); m("dmpostimesfm", str(int(t.loc["TimesFM 2.5", "quarters_positive"])))
     m("dmtfintext", num(t.loc["Chronos, finance-trained", "dm_t"]))
-    m("dmpfintext", f"{t.loc['Chronos, finance-trained', 'p_two_sided']:.2f}".lstrip("0"))
+    m("dmpfintext", f"{t.loc['Chronos, finance-trained', 'p_two_sided']:.2f}")
 
 
 def weak_numbers():
@@ -754,10 +815,10 @@ def firm_numbers():
     m("firmn", str(len(FC.FEATURES)))
     mm = A.loc["main"]
     m("firmextraM", num(mm["extra"], 2, sign=True)); m("firmextraloM", num(mm["extra_lo"], 2)); m("firmextrahiM", num(mm["extra_hi"], 2))
-    m("firmdmtM", num(mm["dm_t_extra"])); m("firmdmpM", f"{mm['dm_p_extra']:.2f}".lstrip("0"))
+    m("firmdmtM", num(mm["dm_t_extra"])); m("firmdmpM", f"{mm['dm_p_extra']:.2f}")
     ps = A["dm_p_extra"].sort_values().to_numpy()
     holm = max(min(1, ps[i] * (len(ps) - i)) for i in range(1))  # smallest p, Holm across the samples
-    m("firmholmM", f"{holm:.2f}".lstrip("0"))
+    m("firmholmM", f"{holm:.2f}")
     m("firmextramax", num(A["extra"].max(), 2, sign=True)); m("firmerrmax", num(A["err_fixed_firm"].max()))
     m("firmcovM", num(mm["coverage_fundamentals"] * 100, 0))
 
@@ -776,7 +837,7 @@ def big_yearly_numbers():
     m("exitbasemin", f"{ex['auc_fund_rate'].min():.2f}"); m("exitbasemax", f"{ex['auc_fund_rate'].max():.2f}")
     Y = pd.concat([pd.read_csv(ROOT / e / "yearly_retrain.csv") for e, _ in S.values()]).set_index("sample")
     y = Y.loc["main"]
-    m("yrdiffM", num(y["yearly_minus_static"], sign=True)); m("yrpM", f"{y['dm_p_vs_static']:.3f}".lstrip("0"))
+    m("yrdiffM", num(y["yearly_minus_static"], sign=True)); m("yrpM", f"{y['dm_p_vs_static']:.3f}")
     m("yrgainM", num(y["gain"], sign=True)); m("yrgainloM", num(y["gain_lo"])); m("yrgainhiM", num(y["gain_hi"]))
     m("yrerrM", num(y["err_fixed"], 0))
     m("yrerrmin", num(Y["err_fixed"].min(), 0)); m("yrerrmax", num(Y["err_fixed"].max(), 0))
@@ -790,7 +851,7 @@ def llm_numbers():
     m("llmmemanon", f"{L['rank_corr_anon']:.2f}".replace("-", "\\ensuremath{-}"))
     m("llmmemgap", f"{L['gap_named_minus_anon']:.3f}")
     m("llmmemt", f"{L['t_gap']:.1f}")
-    m("llmmemp", f"{L['p_gap']:.3f}".lstrip("0"))
+    m("llmmemp", f"{L['p_gap']:.3f}")
     m("llmmempos", f"{int(L['quarters_gap_positive'])}")
     m("llmmemq", f"{int(L['quarters'])}")
     m("llmmemn", f"{int(L['stock_quarters']):,}")
@@ -859,9 +920,9 @@ def new_checks():
     R3 = pd.read_csv(E / "rq3_v2.csv")
     pr = R3[(R3["family"] == "primary")]
     hp = pr[(pr["sample"] == "hand-picked hedge funds") & (pr["test"] == "sells")].iloc[0]
-    m("pdsellsbootM", f"{hp['p_block_boot']:.3f}".lstrip("0"))
+    m("pdsellsbootM", f"{hp['p_block_boot']:.3f}")
     others = pr.drop(hp.name)
-    m("bootminother", f"{others['p_block_boot'].min():.2f}".lstrip("0"))
+    m("bootminother", f"{others['p_block_boot'].min():.2f}")
     G = pd.read_csv(E / "gap71.csv")
     ours = G[~G["setting"].str.startswith("Cohen") & ~G["setting"].str.contains("oracle")]
     m("gapbest", num(ours["model"].max())); m("gapbesterr", num(((ours["model"] - ours["baseline"]) / (100 - ours["baseline"])).max() * 100, 0))
@@ -894,7 +955,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, decomposition, within_spread, eq_matched, long_history, within_auc, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()

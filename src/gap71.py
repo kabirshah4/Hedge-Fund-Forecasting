@@ -42,6 +42,15 @@ def main():
     pc = pd.read_csv(E / "positive_controls.csv")
     ep = pc[pc["check"] == "earlier period"].iloc[0]
     rows.append(("+ earlier period (test 2017-19)", ep["base"], ep["model"]))
+    lh = ROOT / "experiments_long" / "rolling_fund_year.csv"
+    if lh.exists():  # history from 2004, retrained yearly; mean per fund, as elsewhere
+        Y = pd.read_csv(lh)
+        for lab, sel in [("+ history from 2004 (test 2022-26)", Y["year"] >= 2022), ("+ pre-2013 years (test 2008-12)", Y["year"] <= 2012)]:
+            y = Y[sel]
+            for c in ["acc", "acc_majority"]:
+                y = y.assign(**{c + "_n": y[c] * y["rows"]})
+            g = y.groupby("fund")[["acc_n", "acc_majority_n", "rows"]].sum()
+            rows.append((lab, (g["acc_majority_n"] / g["rows"]).mean() * 100, (g["acc_n"] / g["rows"]).mean() * 100))
     b2, m2 = extra("experiments_longonly", "LightGBM")
     rows.append(("Long-only managers, 13F", b2, m2))
     if (ROOT / "experiments_nport" / "rq1_extra.csv").exists():

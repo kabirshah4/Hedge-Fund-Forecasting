@@ -1,29 +1,21 @@
 \section{Discussion}
 
-\paragraph{What the evidence supports.} Hedge funds' 13F trades are hard to
-predict beyond habit, and in our pipeline they do not stand out: they are
-within a few points of individual mutual funds, long-only managers
-are not significantly easier, new positions are mostly re-entries, and
-aggregation, labels net of flows and reporting-threshold positions change
-little, while planted interaction and
-noisy rules are recovered. The contrast with the 71\% for mutual
+\paragraph{What the evidence supports.} Beyond habit, hedge funds' 13F trades are hard to predict, but no harder than other managers'. The contrast with the 71\% for mutual
 funds~\cite{cohen2026mimicking} is therefore not evidence of hedge fund
 secrecy or skill: no factor we can vary closes it
-(Figure~\ref{fig:gap}); the proprietary fund-level holdings, the pre-2013
-decades and their combination remain untested candidates. The evidence does not show that
+(Figure~\ref{fig:gap}). Nor does history back to 2004 (accuracy \lhaccmin--\lhaccmax\% every year from \lhfirst), leaving proprietary fund-level holdings. The evidence does not show that
 long-only managers are equally predictable (their advantage could reach
 \eqhiML{} points), nor that unpredicted trades earn nothing. For anyone
 modeling or copying managers from disclosures, the practical message is that
-a fund's direction for the quarter is partly forecastable but its stock
+a fund's long-run habitual direction is partly forecastable but its stock
 selection is not, so a 13F copier learns the selection only from the filing
 itself; and that trade-prediction studies should report gains against each
 fund's own majority action, where most reported accuracy already sits.
 
-\paragraph{Foundation models.} Fine-tuning and embedding Chronos-2 show that
-the null is not only an artifact of zero-shot use, but they remain
-forecasters of continuous series applied to short, decision-driven ones; a
-model trained on the classification loss over the same sequences (our LSTM)
-does better. What they add as features (\embgainft{} points) is an order of
+\paragraph{Foundation models.} Used as a forecaster, Chronos-2 fails on
+short, decision-driven share histories; trained on the labels it comes close to
+LightGBM and the LSTM but does not exceed them, so a large pretrained model
+learns the same habits as a small one. What it adds as features (\embgainft{} points) is an order of
 magnitude below the gap to 71\%, and smaller signals are at the edge of what
 our pipeline can detect.
 

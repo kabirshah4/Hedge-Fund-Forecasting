@@ -88,15 +88,30 @@ def main() -> None:
     mk = U.merge(R, on=["cusip", "period"])
     mkt = mk.groupby("period").apply(lambda g: np.average(g["r"], weights=g["inst_value_usd"])).rename("r_mkt")
 
+    # size-momentum adjusted return (pre-specified secondary): stock's next-quarter
+    # return minus the mean of its universe size x momentum quintile cell that quarter
+    Rs = R.sort_values(["cusip", "period"])
+    Rs["mom"] = Rs.groupby("cusip")["r"].transform(lambda s: (1 + s).shift(1).rolling(4).apply(np.prod, raw=True) - 1)
+    UA = U.merge(Rs, on=["cusip", "period"]).dropna(subset=["mom"])
+    UA["sz"] = UA.groupby("period")["inst_value_usd"].transform(lambda s: pd.qcut(s.rank(method="first"), 5, labels=False))
+    UA["mq"] = UA.groupby("period")["mom"].transform(lambda s: pd.qcut(s.rank(method="first"), 5, labels=False))
+    UA["r_adj"] = UA["r"] - UA.groupby(["period", "sz", "mq"])["r"].transform("mean")
+    R = R.merge(UA[["cusip", "period", "r_adj"]], on=["cusip", "period"], how="left")
+
     P = H.merge(R, on=["cusip", "period"])
     fq = P.groupby(["fund", "period"]).apply(lambda g: np.average(g["r"], weights=g["value_usd"])).rename("r_fund").reset_index()
+    PA = P.dropna(subset=["r_adj"])
+    fa = PA.groupby(["fund", "period"]).apply(lambda g: np.average(g["r_adj"], weights=g["value_usd"])).rename("r_adj").reset_index()
+    fq = fq.merge(fa, on=["fund", "period"], how="left")
     fq = fq.merge(mkt.reset_index(), on="period")
     fq["year"] = (fq["period"] + pd.offsets.QuarterEnd(1)).dt.year  # return earned during this calendar year
     fyr = fq.groupby(["fund", "year"]).agg(n_q=("r_fund", "size"),
                                             r=("r_fund", lambda s: np.prod(1 + s) - 1),
-                                            rm=("r_mkt", lambda s: np.prod(1 + s) - 1)).reset_index()
+                                            rm=("r_mkt", lambda s: np.prod(1 + s) - 1),
+                                            ra=("r_adj", lambda s: np.prod(1 + s) - 1 if s.notna().all() else np.nan)).reset_index()
     fyr = fyr[fyr["n_q"] == 4]
     fyr["xret"] = (fyr["r"] - fyr["rm"]) * 100
+    fyr["xret_adj"] = fyr["ra"] * 100
 
     pv = H.groupby(["fund", "period"]).agg(value=("value_usd", "sum"), n=("cusip", "size")).reset_index()
     pv["year"] = pv["period"].dt.year
@@ -107,7 +122,8 @@ def main() -> None:
 
     D = FY.merge(ctl, on=["fund", "year"]).merge(turn, on=["fund", "year"], how="left")
     D = D.merge(fyr[["fund", "year", "xret"]].rename(columns={"xret": "xret_now"}), on=["fund", "year"], how="left")
-    nxt = fyr[["fund", "year", "xret"]].assign(year=lambda d: d["year"] - 1).rename(columns={"xret": "xret_next"})
+    nxt = fyr[["fund", "year", "xret", "xret_adj"]].assign(year=lambda d: d["year"] - 1).rename(
+        columns={"xret": "xret_next", "xret_adj": "xret_adj_next"})
     D = D.merge(nxt, on=["fund", "year"], how="inner")
     D["log_value"] = np.log(D["value"])
     D["log_n"] = np.log(D["n"])
@@ -130,6 +146,14 @@ def main() -> None:
     nw = sm.OLS(s.to_numpy(), np.ones(len(s))).fit(cov_type="HAC", cov_kwds={"maxlags": 1})
     rows.append({"test": "top minus bottom tercile (pct points)", "estimate": s.mean(), "t": float(nw.tvalues[0]),
                  "p": float(nw.pvalues[0]), "years": len(s), "fund_years": len(D)})
+    sp = []
+    for yr, g in D.dropna(subset=["xret_adj_next"]).groupby("year"):
+        k = pd.qcut(g["unpred"].rank(method="first"), 3, labels=False)
+        sp.append(g[k == 2]["xret_adj_next"].mean() - g[k == 0]["xret_adj_next"].mean())
+    s = pd.Series(sp)
+    nw = sm.OLS(s.to_numpy(), np.ones(len(s))).fit(cov_type="HAC", cov_kwds={"maxlags": 1})
+    rows.append({"test": "top minus bottom tercile, size-momentum adjusted (pct points)", "estimate": s.mean(),
+                 "t": float(nw.tvalues[0]), "p": float(nw.pvalues[0]), "years": len(s), "fund_years": len(D)})
     rho = D.groupby("year").apply(lambda g: g["unpred"].corr(g["xret_next"], method="spearman"))
     rows.append({"test": "mean yearly rank correlation", "estimate": rho.mean(), "t": rho.mean() / rho.std(ddof=1) * np.sqrt(len(rho)),
                  "p": np.nan, "years": len(rho), "fund_years": len(D)})
