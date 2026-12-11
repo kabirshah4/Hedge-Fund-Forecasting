@@ -694,6 +694,26 @@ def scaling_labels():
         m(f"actbasedrop{k}", num(b["majority"] - a["majority"]))
 
 
+def dollar_weighted():
+    D = pd.read_csv(ROOT / "experiments" / "dollar_weighted.csv").set_index("sample")
+    for k, n in [("M", "hand-picked"), ("A", "Form ADV"), ("L", "long-only")]:
+        r = D.loc[n]
+        m(f"dw{k}", num(r["dollar_gain"], sign=True)); m(f"dwlo{k}", num(r["lo"])); m(f"dwhi{k}", num(r["hi"]))
+
+
+def lsv():
+    D = pd.read_csv(ROOT / "experiments" / "lsv_crowding.csv").set_index("sample")
+    for k, n in [("M", "hand-picked"), ("A", "Form ADV"), ("L", "long-only")]:
+        r = D.loc[n]
+        m(f"lsv{k}", num(r["diff"], sign=True)); m(f"lsvlo{k}", num(r["lo"])); m(f"lsvhi{k}", num(r["hi"]))
+
+
+def lstm_sweep():
+    S = pd.read_csv(ROOT / "experiments" / "lstm_sweep.csv")
+    m("lstmsw", num(100 * S.loc[S["chosen"], "fund_acc"].iloc[0]))
+    m("lstmswlo", num(100 * S["fund_acc"].min())); m("lstmswhi", num(100 * S["fund_acc"].max()))
+
+
 def rank_split():
     R = pd.read_csv(ROOT / "experiments" / "rank_split.csv").set_index(["sample", "ranks"])
     m("rkMbig", num(R.loc[("hand-picked", "1-500"), "gain_points"], sign=True))
@@ -1011,7 +1031,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, scaling_labels, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()

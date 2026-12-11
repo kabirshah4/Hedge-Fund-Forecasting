@@ -5,20 +5,20 @@
 
 \subsection{RQ1: How predictable are hedge funds' trades?}
 
-\textbf{Takeaway: hedge fund trades are predictable mostly from habit.} We lead with the Form ADV hedge funds, selected by rule before the sample period: LightGBM beats each fund's majority action by \gainA{} points [\gainloA, \gainhiA] (median \medgainA), and by \activegainA{} [\actloA, \acthiA] on labels net of fund-wide scaling, which lower the habit baseline by \actbasedropA{} points, so part of habit is flow-like scaling. The hand-picked funds (Table~\ref{tab:rq1}, detailed below) give the same picture (\gainM{}; \activegainM{} [\actloM, \acthiM] net of scaling).
+\textbf{Takeaway: hedge fund trades are predictable mostly from habit.} We lead with the Form ADV hedge funds, selected by rule before the sample period: LightGBM beats each fund's majority action by \gainA{} points [\gainloA, \gainhiA] (median \medgainA), and by \activegainA{} [\actloA, \acthiA] on labels net of fund-wide scaling, which lower the habit baseline by \actbasedropA{} points, so part of habit is flow-like scaling. Weighting positions by dollar value gives \dwA{} [\dwloA, \dwhiA]. The hand-picked funds (Table~\ref{tab:rq1}, detailed below) give the same picture (\gainM{}; \activegainM{} [\actloM, \acthiM] net of scaling).
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/fig_decompose.pdf}
   \caption{Where accuracy comes from (mean over funds, \%): habit, public data, the fund's actual quarter-$t$ direction (oracle), and what stays wrong.}
   \label{fig:decomp}
 \end{figure}
-For the average hand-picked fund, habit gets \dhab\% of positions right, public data adds \dpub{} points, knowing the fund's actual direction \ddir{} more, and \dsel\% stay wrong (Figure~\ref{fig:decomp}): what our models miss is which stocks a fund trades. Given the fund's actual direction, LightGBM gains \lgboraclegainM{} points (\lgboraclegainA{} to \lgboraclegainL{} in the other 13F samples); a rule predicting every position in it gains \oraclegainM. Contrary to a crowding hypothesis we fixed before testing, the gain is \emph{smaller} where other funds herd on the same stock-quarter (top minus bottom herding tercile \crowdM{} [\crowdloM, \crowdhiM]; Form ADV \crowdA{}; exploratory): the predictable part is fund-specific.
+For the average hand-picked fund, habit gets \dhab\% of positions right, public data adds \dpub{} points, knowing the fund's actual direction \ddir{} more, and \dsel\% stay wrong (Figure~\ref{fig:decomp}): what our models miss is which stocks a fund trades. Given the fund's actual direction, LightGBM gains \lgboraclegainM{} points (\lgboraclegainA{} to \lgboraclegainL{} in the other 13F samples); a rule predicting every position in it gains \oraclegainM. Contrary to a crowding hypothesis we fixed before testing, the gain is \emph{smaller} where other funds herd on the same stock-quarter (top minus bottom herding tercile \crowdM{} [\crowdloM, \crowdhiM]; Form ADV \crowdA{}; with the LSV herding measure~\cite{lakonishok1992impact}, \lsvM{} [\lsvloM, \lsvhiM]; exploratory): the predictable part is fund-specific.
 LightGBM raises mean per-fund accuracy from \baseM\% for each fund's majority
 action to \lgbM\%, a gain of \gainM{} points [\gainloM, \gainhiM] ([\twowayloM, \twowayhiM] also resampling quarters). The gain appears
 in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
 \dmtminall$ in the other samples). The model class matters little: logistic
 regression reaches \logitM\% and an LSTM over each position's last eight
-quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\%. We keep LightGBM, which leads on the other metrics. The model relies mostly on fund identity and the position's weight and rank, not on returns or peers' trades.
+quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\%. Tuning the LSTM (12 configurations, chosen on validation) gives \lstmsw\% (all within \lstmswlo--\lstmswhi\%). We keep LightGBM, which leads on the other metrics. The model relies mostly on fund identity and the position's weight and rank, not on returns or peers' trades.
 
 \begin{figure}[t]
   \centering

@@ -62,6 +62,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--epochs", type=int, default=5)
     ap.add_argument("--max-train", type=int, default=150000)
+    ap.add_argument("--enc-lr", type=float, default=1e-5)
+    ap.add_argument("--out", default="rq2_fm_e2e.csv")
     args = ap.parse_args()
 
     T = pd.read_parquet(PROC / "features.parquet").reset_index(drop=True)
@@ -107,7 +109,7 @@ def main():
     with torch.no_grad():
         d = model.encode(context=X[:2].to(DEVICE), group_ids=torch.arange(2, device=DEVICE))[0].last_hidden_state.shape[-1]
     net = Head(model, d, fid.max() + 1).to(DEVICE)
-    opt = torch.optim.AdamW([{"params": net.model.parameters(), "lr": 1e-5},
+    opt = torch.optim.AdamW([{"params": net.model.parameters(), "lr": args.enc_lr},
                              {"params": list(net.fund.parameters()) + list(net.out.parameters()), "lr": 1e-3}])
     lossf = nn.CrossEntropyLoss()  # unweighted: the metric is accuracy
     itr = np.where(tr)[0]
@@ -131,7 +133,7 @@ def main():
     out.append({"variant": "end-to-end fine-tuned encoder + classifier head + fund", "gain_points": g, "ci_low": lo, "ci_high": hi})
     print(out[-1], flush=True)
     R = pd.DataFrame(out)
-    R.to_csv(EXP / "rq2_fm_e2e.csv", index=False)
+    R.to_csv(EXP / args.out, index=False)
     print(R.round(2).to_string(index=False))
 
 
