@@ -37,28 +37,8 @@ does not survive size--momentum matching or replicate in other samples.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item \emph{A like-for-like design.} To our knowledge, we are the first to
-  apply the trade-direction design of~\cite{cohen2026mimicking} to hedge
-  funds; prior work on disclosed holdings predicts portfolio
-  weights~\cite{izadifar2026holdings} or whole
-  portfolios~\cite{thomaz2024nextportfolio}. One pipeline, using free SEC filings and public market data,
-  runs on five samples: 49 well-known hedge funds, 99 hedge funds
-  selected by rule from pre-sample Form ADV filings, 57 actively managed long-only
-  managers, 300 actively managed N-PORT mutual funds, and those funds added up
-  to their families.
-  \item \emph{Habit, not stock selection, drives predictability.} Habit explains the predictable part; even given the fund's actual (unknowable) quarter-$t$ buy share, which stocks a fund
-  buys or sells is only weakly predictable (within-fund-quarter AUC \wauc{} [\waucl, \wauch]).
-  \item \emph{No evidence that hedge funds are harder to predict.} Gaps to
-  long-only managers are not significant, and gaps to individual mutual funds
-  beyond \eqmarginMN{} points are ruled out; new positions are mostly
-  re-entries into past holdings.
-  \item \emph{Why not 71\%?} Changing one factor at a time toward the
-  setting of~\cite{cohen2026mimicking} (model class, per-fund protocol,
-  history, period, fund-level data, labels net of fund-wide scaling) never brings our
-  accuracy near theirs, for hedge funds or mutual funds; why they reach
-  71\% remains open, and history back to 2004 does not close the gap, leaving proprietary fund-level holdings as the main candidate.
-  \item \emph{Checks that make nulls informative.} Foundation models are
-  tested zero-shot, fine-tuned and as feature extractors; planted rules map
-  what the pipeline can detect; a scramble test audits leakage; and we
-  document a look-ahead bias that inflated our own early results.
+  \item \emph{A like-for-like design.} To our knowledge, we are the first to apply the trade-direction design of~\cite{cohen2026mimicking} to hedge funds; prior work predicts portfolio weights~\cite{izadifar2026holdings} or whole portfolios~\cite{thomaz2024nextportfolio}. One pipeline on free SEC filings and market data runs on five samples: 49 well-known hedge funds, 99 selected by rule from pre-sample Form ADV filings, 57 long-only managers, 300 N-PORT mutual funds, and their families. Planted rules and a leakage audit show what its nulls can detect.
+  \item \emph{Habit, not stock selection.} By \emph{habit} we mean each fund's most common action in its training data. It explains most of the accuracy; even given the fund's actual quarter-$t$ direction, which stocks it trades is barely predictable (within-fund-quarter AUC \wauc{} [\waucl, \wauch]). The model's gain sits in funds without such a habit, and they are visible in advance (\exdiffA{} points more in the Form ADV sample, \exdiffL{} for long-only managers).
+  \item \emph{Hedge funds are no harder to predict}, and no factor we can vary closes the gap to 71\%. Since even an oracle of each fund's direction stays far below 71\%, that gap must come from stock-level information in proprietary fund-level data or from construction differences.
+  \item \emph{Foundation models and news do not help}, whether zero-shot, fine-tuned, or as features, and unpredicted trades earn no robust extra return.
 \end{enumerate}

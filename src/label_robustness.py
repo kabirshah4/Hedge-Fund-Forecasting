@@ -31,6 +31,12 @@ import sample as SMP
 PROC, EXP = SMP.PROC, SMP.EXP
 
 
+def _ci(g: np.ndarray) -> dict:
+    rng = np.random.default_rng(0)
+    bs = [g[rng.integers(0, len(g), len(g))].mean() for _ in range(2000)]
+    return {"ci_low": np.percentile(bs, 2.5), "ci_high": np.percentile(bs, 97.5)}
+
+
 def run(T: pd.DataFrame, name: str) -> dict:
     tr, va, te = RB.train_split(T)
     m, it = RB.fit(tr, va, BS.FEATURES, RB.PARAMS)
@@ -41,6 +47,8 @@ def run(T: pd.DataFrame, name: str) -> dict:
     return {"variant": name, "test_rows": len(te), "funds": len(pf),
             "majority": pf["b"].mean() * 100, "lightgbm": pf["m"].mean() * 100,
             "gain_points": (pf["m"] - pf["b"]).mean() * 100,
+            "median_gain": (pf["m"] - pf["b"]).median() * 100,
+            **_ci((pf["m"] - pf["b"]).to_numpy() * 100),
             "label_share": te["y"].map({0: "SELL", 1: "HOLD", 2: "BUY"}).value_counts(normalize=True).round(3).to_dict()}
 
 

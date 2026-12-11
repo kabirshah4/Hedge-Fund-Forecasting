@@ -356,6 +356,8 @@ def samples_table():
         lines.append(f"    {lab} & " + " & ".join(c[key] for c in cols) + r" \\")
     lines += [r"    \bottomrule", r"  \end{tabular}", r"\end{table*}"]
     (TAB / "samples.tex").write_text("\n".join(lines) + "\n")
+    for c, k in zip(cols, "MALNP"):
+        m(f"largecell{k}", c["large"])
     xs = {k: exp(k, "rq1_extra.csv").set_index("model") for k in ALL}
     for k in ALL:
         g = lambda model: xs[k].loc[model, "mean_fund_gain"]
@@ -521,32 +523,39 @@ def mechanism():
 def rq3_main():
     R = pd.read_csv(ROOT / "experiments" / "rq3_v2.csv")
     smp = {"M": "hand-picked hedge funds", "A": "Form ADV hedge funds", "L": "long-only managers"}
-    def cell(k, test, holm=False):
-        r = R[(R["sample"] == smp[k]) & (R["test"] == test)].iloc[0]
+    def row(k, test):
+        return R[(R["sample"] == smp[k]) & (R["test"] == test)].iloc[0]
+    def holm(ps):
+        o = np.argsort(ps); n = len(ps); adj = np.empty(n); run = 0.0
+        for rank, i in enumerate(o):
+            run = max(run, min(1.0, (n - rank) * ps[i])); adj[i] = run
+        return adj
+    adjt = ["sells (size-momentum adjusted)", "buys (size-momentum adjusted)"]
+    within = {k: holm(np.array([row(k, t)["p"] for t in adjt])) for k in "MAL"}
+    allp = holm(np.array([row(k, t)["p"] for k in "MAL" for t in adjt]))
+    allmap = {(k, t): allp[i] for i, (k, t) in enumerate((k, t) for k in "MAL" for t in adjt)}
+    for k in "MAL":
+        m(f"adjsells{k}", num(row(k, adjt[0])["mean_pct"], 2, sign=True)); m(f"adjsellst{k}", num(row(k, adjt[0])["t"]))
+        m(f"adjsellsholm{k}", f"{within[k][0]:.2f}"); m(f"adjsellsholmall{k}", f"{allmap[(k, adjt[0])]:.2f}")
+    def cell(k, test, hp=None):
+        r = row(k, test)
         c = f"{num(r['mean_pct'], 2, sign=True)} ({num(r['t'])})"
-        if holm and not np.isnan(r.get("p_holm", np.nan)):
-            c += f" [{r['p_holm']:.3f}]"
-        return c
+        return c + (f" [{hp:.2f}]" if hp is not None else "")
     lines = [r"\begin{table}[t]",
              r"  \caption{RQ3: return spreads before disclosure, from the end of quarter $t$ to the day each",
-             r"  fund's 13F for $t$ became public (at most 45 days), in excess of the average universe stock;",
-             r"  \% per window, averaged over \rqthreequartersM{} quarters (Newey--West $t$). Primary tests show Holm-adjusted",
-             r"  $p$-values within each sample in brackets; values in parentheses are $t$-statistics. Positive values mean surprising trades did better.}",
+             r"  fund's 13F for $t$ became public (at most 45 days); \% per window, averaged over \rqthreequartersM{} quarters,",
+             r"  Newey--West $t$ in parentheses. Primary: each stock's return minus that of universe stocks in the same size and momentum",
+             r"  tercile; Holm-adjusted $p$ within each sample in brackets. Secondary: in excess of the average universe stock.",
+             r"  Positive values mean surprising trades did better.}",
              r"  \label{tab:rq3main}", r"  \footnotesize", r"  \setlength{\tabcolsep}{1pt}",
              r"  \begin{tabular}{@{}lccc@{}}", r"    \toprule",
              r"     & \multicolumn{2}{c}{Hedge funds} & Long-only \\ \cmidrule(lr){2-3}",
              r"     & Hand-picked & Form ADV & managers \\", r"    \midrule",
-             r"    \multicolumn{4}{@{}l}{\emph{Primary}} \\"]
-    def holm_all(k):
-        r = R[(R["sample"] == smp[k]) & (R["test"] == "sells")].iloc[0]
-        return f"[{r['p_holm_all']:.3f}]"
-    for label, test in [("Sells (pred. $-$ surpr.)", "sells"), ("Buys (surpr. $-$ pred.)", "buys"),
-                        ("Stocks (Q1 $-$ Q5)", "stocks")]:
-        lines.append(f"    {label} & " + " & ".join(cell(k, test, True) for k in "MAL") + r" \\")
-        if test == "sells":
-            lines.append(r"    \quad Holm over all nine & " + " & ".join(holm_all(k) for k in "MAL") + r" \\")
-    lines.append(r"    \multicolumn{4}{@{}l}{\emph{Secondary (others in the repository)}} \\")
-    for label, test in [("Sells, size--mom. adj.", "sells (size-momentum adjusted)")]:
+             r"    \multicolumn{4}{@{}l}{\emph{Primary (size--momentum matched)}} \\"]
+    for idx, (label, test) in enumerate([("Sells (pred. $-$ surpr.)", adjt[0]), ("Buys (surpr. $-$ pred.)", adjt[1])]):
+        lines.append(f"    {label} & " + " & ".join(cell(k, test, within[k][idx]) for k in "MAL") + r" \\")
+    lines.append(r"    \multicolumn{4}{@{}l}{\emph{Secondary (vs.\ average stock)}} \\")
+    for label, test in [("Sells", "sells"), ("Buys", "buys"), ("Stocks (Q1 $-$ Q5)", "stocks")]:
         lines.append(f"    {label} & " + " & ".join(cell(k, test) for k in "MAL") + r" \\")
     lines += [r"    \bottomrule", r"  \end{tabular}", r"\end{table}"]
     (TAB / "rq3main.tex").write_text("\n".join(lines) + "\n")
@@ -674,6 +683,15 @@ def exante():
         r = E.loc[n]
         m(f"exlow{k}", num(r["gain_low"], sign=True)); m(f"exhigh{k}", num(r["gain_high"], sign=True))
         m(f"exdiff{k}", num(r["diff"], sign=True)); m(f"exdifflo{k}", num(r["diff_lo"])); m(f"exdiffhi{k}", num(r["diff_hi"]))
+
+
+def scaling_labels():
+    for k in "MAL":
+        lr = exp(k, "label_robustness.csv").set_index("variant")
+        a, b = lr.loc["active labels (net of fund-wide scaling)"], lr.loc["main labels"]
+        m(f"actlo{k}", num(a["ci_low"])); m(f"acthi{k}", num(a["ci_high"]))
+        m(f"actbase{k}", num(a["majority"])); m(f"actlgb{k}", num(a["lightgbm"]))
+        m(f"actbasedrop{k}", num(b["majority"] - a["majority"]))
 
 
 def rank_split():
@@ -993,7 +1011,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, scaling_labels, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()
