@@ -731,6 +731,20 @@ def fundid_ablation():
         m(f"abnoid{k}", num(R.loc["no fund identity", "gain"], sign=True)); m(f"abidonly{k}", num(R.loc["identity only", "gain"], sign=True))
 
 
+def thr_calib():
+    for k, d in [("M", "experiments"), ("A", "experiments_adv")]:
+        G = pd.read_csv(ROOT / d / "threshold_grid.csv")
+        for t, a in [(0.005, "a"), (0.02, "c"), (0.05, "d"), (0.10, "e")]:
+            m(f"thr{a}{k}", num(G.loc[(G["tol"] - t).abs() < 1e-9, "gain_points"].iloc[0], sign=True))
+        m(f"thrmin{k}", num(G["gain_points"].min(), sign=True))
+    C = pd.read_csv(ROOT / "experiments" / "entry_calib.csv").set_index("metric")
+    m("ecbrier", num(C.loc["brier", "value"], 3)); m("ecbrierbase", num(C.loc["brier, base-rate forecast", "value"], 3))
+    m("ecprecone", num(100 * C.loc["precision top 1%", "value"], 0)); m("ecrecone", num(100 * C.loc["recall top 1%", "value"], 0))
+    m("ecprecfive", num(100 * C.loc["precision top 5%", "value"], 0)); m("ecrecfive", num(100 * C.loc["recall top 5%", "value"], 0))
+    d9 = C.loc["decile 9 predicted/observed"]
+    m("ectoppred", num(100 * d9["value"], 0)); m("ectopobs", num(100 * d9["observed"], 0))
+
+
 def dgtw():
     R = pd.read_csv(ROOT / "experiments" / "rq3_dgtw.csv")
     r = R[(R["sample"] == "hand-picked hedge funds") & (R["test"] == "sells (size-momentum adjusted)")].iloc[0]
@@ -1106,7 +1120,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()

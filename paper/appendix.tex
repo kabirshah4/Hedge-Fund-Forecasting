@@ -98,6 +98,10 @@ model's gain changes by \wgnhM{} [\wgnhloM, \wgnhhiM] (hand-picked),
 book-to-market and momentum benchmarks, hand-picked funds' sells return
 \dgtwsellsM\% ($t=\dgtwsellstM$); no test reaches $|t|>\dgtwmaxt$.
 
+\paragraph{Buy/sell threshold.} Relabelling continuing positions with a band of 0.5\%, 2\%, 5\% and 10\% (main: 1\%) and retraining LightGBM gives gains over habit of \thraM, \thrcM, \thrdM{} and \threM{} points (hand-picked) and \thraA, \thrcA, \thrdA{} and \threA{} (Form ADV). The gain stays positive throughout.
+
+\paragraph{New positions: calibration.} The entry model's Brier score is \ecbrier{} against \ecbrierbase{} for the base rate. Its probabilities are slightly too high (top decile: \ectoppred\% predicted, \ectopobs\% observed). Its top 1\% of candidates have precision \ecprecone\% and recall \ecrecone\%; its top 5\%, \ecprecfive\% and \ecrecfive\%.
+
 \paragraph{Fund identity.} Dropping the fund-identity inputs (fund code and the fund's historical mean action) leaves LightGBM's gain at \abnoidM{} (hand-picked) and \abnoidA{} (Form ADV); identity and last action alone give \abidonlyM{} and \abidonlyA.
 
 \paragraph{LSTM seeds.} Across \lstmseedn{} random seeds the pooled LSTM's
