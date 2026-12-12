@@ -725,6 +725,12 @@ def fm_longhist():
     m("flhlgbm", num(c["lgbm_minus_habit"], sign=True))
 
 
+def fundid_ablation():
+    for k, d in [("M", "experiments"), ("A", "experiments_adv")]:
+        R = pd.read_csv(ROOT / d / "fundid_ablation.csv").set_index("variant")
+        m(f"abnoid{k}", num(R.loc["no fund identity", "gain"], sign=True)); m(f"abidonly{k}", num(R.loc["identity only", "gain"], sign=True))
+
+
 def dgtw():
     R = pd.read_csv(ROOT / "experiments" / "rq3_dgtw.csv")
     r = R[(R["sample"] == "hand-picked hedge funds") & (R["test"] == "sells (size-momentum adjusted)")].iloc[0]
@@ -1100,7 +1106,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()

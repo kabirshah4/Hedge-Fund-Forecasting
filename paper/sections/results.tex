@@ -18,7 +18,7 @@ action to \lgbM\%, a gain of \gainM{} points [\gainloM, \gainhiM] ([\twowayloM, 
 in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
 \dmtminall$ in the other samples). The model class matters little: logistic
 regression reaches \logitM\% and an LSTM over each position's last eight
-quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\%. Tuning the LSTM (12 configurations, chosen on validation) gives \lstmsw\% (all within \lstmswlo--\lstmswhi\%). We keep LightGBM, which leads on the other metrics. The model relies mostly on fund identity and the position's weight and rank, not on returns or peers' trades.
+quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\%. Tuning the LSTM (12 configurations, chosen on validation) gives \lstmsw\% (all within \lstmswlo--\lstmswhi\%). We keep LightGBM, which leads on the other metrics. Without any fund-identity input LightGBM still gains \abnoidM{} (Form ADV \abnoidA), and identity plus last action alone gives \abidonlyM: the habit it learns comes from each position's own history, weight and rank.
 
 \begin{figure}[t]
   \centering
@@ -99,7 +99,7 @@ bounds, not as equivalence.
 
 \subsection{RQ2: Do foundation models and news help?}
 
-\textbf{Takeaway: none beats LightGBM.} Zero-shot, no foundation model beats the habit baseline (Table~\ref{tab:rq1}); Chronos-2 and TimesFM are significantly worse (Diebold--Mariano $t = \dmtchronos$, $\dmttimesfm$). Position histories are short (median \medhistM{} quarters) and decision-driven~\cite{rahimikia2025tsfm}, and the finance-trained Chronos, cut off in 2020 and so free of memorization, gives the same null.
+\textbf{Takeaway: pretraining adds nothing beyond fund-specific habit.} Zero-shot, no foundation model beats the habit baseline (Table~\ref{tab:rq1}); Chronos-2 and TimesFM are significantly worse (Diebold--Mariano $t = \dmtchronos$, $\dmttimesfm$). Position histories are short (median \medhistM{} quarters) and decision-driven~\cite{rahimikia2025tsfm}, and the finance-trained Chronos, cut off in 2020 and so free of memorization, gives the same null.
 
 Training on our data does not change this. Fine-tuned on every share history to 2020, Chronos-2 stays below the baseline in per-fund accuracy (\ftfund\% vs.\ \baseM\%). Trained as a classifier, it gains \eetwoe{} [\eetwoelo, \eetwoehi] end to end (\probeft{} with a linear head; encoder learning rate chosen on validation from three, all giving \fmswlo{} to \fmswhi): as much as LightGBM but no more, because it finds the same habits. Added to LightGBM, its embeddings (\embgainft{} points) or forecasts (Table~\ref{tab:rq2}) move accuracy by under half a point.
 
@@ -109,9 +109,7 @@ News (covering \newscov\% of test positions) does not help either, from the prev
 
 \subsection{RQ3: Do unpredicted trades earn more?}
 
-\input{tables/rq3main}
-
-\textbf{Takeaway: no.} Nor are the predictions themselves tradable: buying stocks the funds are predicted to buy and shorting predicted sells earns \econM\% a quarter before costs ($t=\econtM$; Form ADV \econA\%).
+\textbf{Takeaway: no detectable effect.} Nor are the predictions themselves tradable: buying stocks the funds are predicted to buy and shorting predicted sells earns \econM\% a quarter before costs ($t=\econtM$; Form ADV \econA\%).
 
 \emph{Design.} We use the window in which only the fund knew its trades: from
 the end of quarter $t$ to the day its 13F for $t$ became public (median
@@ -120,7 +118,7 @@ window and, in the primary test, measured against universe stocks in the same
 size and momentum terciles (changed from our original plan; the old test is secondary). A ``surprise'' is mostly a trade against the fund's
 usual direction.
 
-\emph{Primary tests.} No matched spread is significant (Table~\ref{tab:rq3main};
+\emph{Primary tests.} No matched spread is significant (online appendix;
 largest: hand-picked sells, \adjsellsM\%, $t = \adjsellstM$, Holm $p = \adjsellsholmM$).
 Against the average stock, hand-picked sells do show \pdsellsM\% ($t = \pdsellstM$),
 robust to how missing prices are filled, but this is size and momentum exposure
