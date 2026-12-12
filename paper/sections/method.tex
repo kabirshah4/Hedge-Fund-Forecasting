@@ -95,7 +95,7 @@ memorization, 2021--2023 is rescored with names hidden~\cite{gao2025lookahead}.
 of~\cite{cohen2026mimicking}). We also report pooled accuracy, macro-F1, and
 measures that depend less on the class mix: the share of the
 baseline's errors that the model fixes, the reduction in log-loss relative to
-each fund's training class frequencies, the AUC for BUY versus SELL, and per-fund balanced accuracy (\baccM\% vs.\ 33.3\% for the majority rule; \baccgainM{} [\baccgainloM, \baccgainhiM] points).
+each fund's training class frequencies, the AUC for BUY versus SELL, and per-fund balanced accuracy (\baccM\% vs.\ 33.3\% for habit; \baccgainM{} [\baccgainloM, \baccgainhiM] points).
 Confidence intervals resample whole funds (2,000 draws). To test whether a
 gain could be luck, we apply the Diebold--Mariano
 test~\cite{diebold1995comparing} to quarterly fund-averaged differences in
@@ -106,7 +106,7 @@ accuracy and log-loss (Newey--West, one lag; correction of~\cite{harvey1997testi
 actions, prices, 13F-implied prices, universe ranks, policy uncertainty) with
 random values and rebuild the features. The features for quarter $T$ stay the
 same in all three cases, while those for $T+1$ change, as they should. We further check that the inputs
-were public in time: only 0.03\% of the holdings that feed test-period
+were public in time: only 0.035\% of the holdings that feed test-period
 features were filed, as original reports or amendments, after the matching
 prediction would be made.
 

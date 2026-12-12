@@ -41,7 +41,7 @@ def main():
     R.LAST = W.apply(lambda c: c.last_valid_index())
     rows = []
     for name, d in R.SAMPLES.items():
-        P = pd.read_parquet(ROOT / "data" / d / "rq1_test_preds.parquet")
+        P = pd.read_parquet(ROOT / "data" / d / R.PREDS)
         P["s_model"] = P["p_buy"] - P["p_sell"]
         P["s_habit"] = P["pred_majority"].map({0: -1, 1: 0, 2: 1})
         A = spreads(P, "s_model", W, cmap); B = spreads(P, "s_habit", W, cmap)
@@ -54,7 +54,7 @@ def main():
     O = pd.DataFrame(rows)
     pm = O["series"] == "model minus habit (gross)"
     O.loc[pm, "p_holm"] = R.holm(O.loc[pm, "p"])
-    O.to_csv(ROOT / "experiments" / "econ_value.csv", index=False)
+    O.to_csv(ROOT / "experiments" / ("econ_value_long.csv" if R.LONG else "econ_value.csv"), index=False)
     print(O.round(4).to_string(index=False))
 
 

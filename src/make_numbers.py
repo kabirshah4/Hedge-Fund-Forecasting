@@ -609,6 +609,8 @@ def fm_e2e():
     E = pd.read_csv(ROOT / "experiments" / "rq2_fm_e2e.csv").set_index("variant")
     r = E.loc["end-to-end fine-tuned encoder + classifier head + fund"]
     m("eetwoe", num(r["gain_points"], sign=True)); m("eetwoelo", num(r["ci_low"])); m("eetwoehi", num(r["ci_high"]))
+    S = pd.read_csv(ROOT / "experiments" / "fm_lr_sweep.csv")
+    m("fmswlo", num(S["gain_points"].min(), sign=True)); m("fmswhi", num(S["gain_points"].max(), sign=True))
     m("mlphead", num(E.loc["MLP head on frozen fine-tuned embeddings + fund", "gain_points"], sign=True))
 
 
@@ -705,6 +707,53 @@ def new_tests():
         m(f"tslo{k}", num(100 * r["ci_low"], 0)); m(f"tshi{k}", num(100 * r["ci_high"], 0))
 
 
+def lstm_seeds():
+    E = ROOT / "experiments"
+    fs = [E / "rq1_sequence_models.csv"] + [E / f"rq1_sequence_models_seed{k}.csv" for k in (1, 2, 3, 4)]
+    v = []
+    for f in fs:
+        D = pd.read_csv(f)
+        v.append(100 * D[(D["check"] == "main split") & D["model"].str.startswith("LSTM (pooled")]["mean_fund_accuracy"].iloc[0])
+    v = pd.Series(v)
+    m("lstmseedn", str(len(v))); m("lstmseedlo", num(v.min())); m("lstmseedhi", num(v.max())); m("lstmseedsd", num(v.std(), 2))
+
+
+def fm_longhist():
+    R = pd.read_csv(ROOT / "experiments" / "fm_longhist.csv").set_index("model")
+    c, t = R.loc["Chronos-2 zero-shot"], R.loc["TimesFM zero-shot"]
+    m("flhfunds", str(int(c["funds"]))); m("flhchr", num(c["fm_minus_habit"], sign=True)); m("flhtfm", num(t["fm_minus_habit"], sign=True))
+    m("flhlgbm", num(c["lgbm_minus_habit"], sign=True))
+
+
+def dgtw():
+    R = pd.read_csv(ROOT / "experiments" / "rq3_dgtw.csv")
+    r = R[(R["sample"] == "hand-picked hedge funds") & (R["test"] == "sells (size-momentum adjusted)")].iloc[0]
+    m("dgtwsellsM", num(r["mean_pct"], 2, sign=True)); m("dgtwsellstM", num(r["t"], 1))
+    A = R[R["test"].str.contains("adjusted")]
+    m("dgtwmaxt", num(A["t"].abs().max(), 1))
+
+
+def replication():
+    B = pd.read_csv(ROOT / "experiments_nqv2_long" / "build_summary.csv").iloc[0]
+    m("repmatch", num(B["cusip_match_pct"], 0)); m("repvalue", num(B["value_check_pct"], 0))
+    m("repfunds", str(int(B["label_funds"]))); m("repfirst", str(int(B["first_year"])))
+    for k, d in [("", "experiments_nqv2_long"), ("clean", "experiments_nqclean_long"), ("vone", "experiments_nq_long")]:
+        S = pd.read_csv(ROOT / d / "rq1_sequence_models.csv")
+        S = S[S["check"] == "their protocol"].groupby("model")["mean_fund_accuracy"].mean() * 100
+        m(f"rep{k}lstm", num(S["LSTM per fund"])); m(f"rep{k}base", num(S["majority (per fund)"]))
+        R = pd.read_csv(ROOT / d / "rq1_robustness.csv")
+        R = R[R["check"] == "Mimicking Finance protocol"].pivot_table(index="variant", columns="model", values="mean_fund_accuracy") * 100
+        m(f"rep{k}pool", num(R["LightGBM pooled"].mean())); m(f"rep{k}max", num(R["LightGBM pooled"].max()))
+        nq, npt = R[R.index < "2019"], R[R.index >= "2019"]
+        m(f"rep{k}nqpool", num(nq["LightGBM pooled"].mean())); m(f"rep{k}nqbase", num(nq["majority (per fund)"].mean()))
+        m(f"rep{k}nppool", num(npt["LightGBM pooled"].mean())); m(f"rep{k}npbase", num(npt["majority (per fund)"].mean()))
+    b = pd.read_csv(ROOT / "experiments_nqv2_long" / "rq1_bootstrap.csv")
+    r = b.iloc[0]
+    m("repmain", num(r.iloc[2], sign=True)); m("repmainlo", num(r.iloc[3])); m("repmainhi", num(r.iloc[4]))
+    C = pd.read_csv(ROOT / "data" / "fund_list_nqclean.csv")
+    m("repnoisy", str(int((C["include"] == "no").sum())))
+
+
 def scaling_labels():
     for k in "MAL":
         lr = exp(k, "label_robustness.csv").set_index("variant")
@@ -779,7 +828,7 @@ def controls():
     I = pd.read_csv(ROOT / "experiments" / "injection_test.csv").groupby(["share_of_funds", "noise"]).mean(numeric_only=True)
     H = pd.read_csv(ROOT / "experiments" / "hard_injection.csv")
     lines = [r"\begin{table}[t]",
-             r"  \caption{Can the pipeline find predictability where it exists? Top: a random 25\% of hand-picked",
+             r"  \caption{Can the pipeline find predictability where it exists? (HF: hedge funds.) Top: a random 25\% of hand-picked",
              r"  funds follows a planted rule; attainable gain over their majority baseline, the model's gain (points,",
              r"  mean of 3 draws) and the share recovered. \emph{Interaction}: BUY if momentum and size rank are on the",
              r"  same side of their medians (neither alone is informative); \emph{noisy}: BUY with probability",
@@ -1051,7 +1100,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()

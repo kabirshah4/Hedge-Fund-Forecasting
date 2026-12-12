@@ -11,6 +11,8 @@ Resumable: skips files already on disk. One SEC downloader at a time.
 Output: data/raw/nq/filings.csv, data/raw/nq/docs/<accession>.htm
 Usage:  EDGAR_IDENTITY="Name email" python src/nq_download.py
 """
+import gzip
+import os
 import re
 import sys
 from pathlib import Path
@@ -53,7 +55,10 @@ def main():
     done = pd.read_csv(log, dtype=str) if log.exists() else pd.DataFrame(columns=["acc"])
     seen = set(done["acc"])
     s = edgar.session()
+    start = int(os.environ.get("NQ_START", "0"))  # skip trusts already fully scanned
     for i, (cik, want) in enumerate(targets.items()):
+        if i < start:
+            continue
         try:
             L = filings_for(s, cik.zfill(10))
         except Exception as e:  # noqa: BLE001
@@ -67,10 +72,10 @@ def main():
                 ser = series_of(s, r.cik, r.acc)
                 hit = sorted(want & set(ser))
                 if hit:
-                    path = DOCS / f"{r.acc}.htm"
-                    if not path.exists():
+                    path = DOCS / f"{r.acc}.htm.gz"
+                    if not path.exists() and not (DOCS / f"{r.acc}.htm").exists():
                         url = f"https://www.sec.gov/Archives/edgar/data/{int(r.cik)}/{r.acc.replace('-', '')}/{r.doc}"
-                        path.write_text(edgar.get(s, url).text)
+                        path.write_bytes(gzip.compress(edgar.get(s, url).text.encode()))
                 new.append({"cik": r.cik, "form": r.form, "date": r.date, "acc": r.acc, "doc": r.doc,
                             "n_series": len(ser), "targets": ";".join(hit)})
             except Exception as e:  # noqa: BLE001

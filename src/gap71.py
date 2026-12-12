@@ -58,6 +58,15 @@ def main():
         rows.append(("Mutual funds, fund level (N-PORT)", b3, m3))
         _, m4 = extra("experiments_nport", "LightGBM + oracle fund buy share at t")
         rows.append(("+ oracle: fund's direction at t", b3, m4))
+    rep = ROOT / "experiments_nqv2_long"
+    if (rep / "rq1_sequence_models.csv").exists():  # public replication, 2006-2026 (N-Q/N-CSR + N-PORT)
+        S = pd.read_csv(rep / "rq1_sequence_models.csv")
+        S = S[S["check"] == "their protocol"].groupby("model")["mean_fund_accuracy"].mean() * 100
+        rows.append(("Replication: mutual funds 2006-26, LSTM", S["majority (per fund)"], S["LSTM per fund"]))
+        Rb = pd.read_csv(rep / "rq1_robustness.csv")
+        Rb = Rb[Rb["check"] == "Mimicking Finance protocol"].pivot_table(index="variant", columns="model", values="mean_fund_accuracy") * 100
+        nq = Rb[Rb.index < "2019"]
+        rows.append(("  N-Q years 2011-18, pooled LightGBM", nq["majority (per fund)"].mean(), nq["LightGBM pooled"].mean()))
     rows.append(("Cohen, Lu & Nguyen (reported)", 52.0, 71.0))
     R = pd.DataFrame(rows, columns=["setting", "baseline", "model"])
     R["gain"] = R["model"] - R["baseline"]

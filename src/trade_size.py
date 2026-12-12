@@ -17,7 +17,9 @@ def r2(y, f, base):
     return 1 - ((y - f) ** 2).sum() / ((y - base) ** 2).sum()
 
 
-for name, d in [("hand-picked", "processed"), ("Form ADV", "processed_adv"), ("long-only", "processed_longonly")]:
+import os
+SAMPLES = [("mutual funds 2006+", "processed_nqv2_long")] if os.environ.get("MF") == "1" else [("hand-picked", "processed"), ("Form ADV", "processed_adv"), ("long-only", "processed_longonly")]
+for name, d in SAMPLES:
     F = pd.read_parquet(ROOT / "data" / d / "features.parquet")
     L = pd.read_parquet(ROOT / "data" / d / "labels.parquet", columns=["fund", "cusip", "period", "shares", "shares_prev_adj"])
     D = F.merge(L, on=["fund", "cusip", "period"], how="inner")
@@ -37,5 +39,5 @@ for name, d in [("hand-picked", "processed"), ("Form ADV", "processed_adv"), ("l
         rows.append({"sample": name, "rows": sub, "n": len(T), "r2_pooled": r2(T["t"], T["f"], T["b"]),
                      "spearman": T[["t", "f"]].corr("spearman").iloc[0, 1], "median_fund_r2": pf.median(),
                      "ci_low": np.percentile(bs, 2.5), "ci_high": np.percentile(bs, 97.5), "funds": len(pf)})
-O = pd.DataFrame(rows); O.to_csv(ROOT / "experiments" / "trade_size.csv", index=False)
+O = pd.DataFrame(rows); O.to_csv(ROOT / "experiments" / ("trade_size_mf.csv" if os.environ.get("MF") == "1" else "trade_size.csv"), index=False)
 print(O.round(3).to_string(index=False))

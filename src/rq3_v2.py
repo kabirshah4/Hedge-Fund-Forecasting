@@ -42,6 +42,10 @@ ROOT = Path(__file__).resolve().parent.parent
 # RQ3_LONG=1: the 2004-2026 long-history run (shared files in processed_longhist,
 # expanding-window predictions from rolling_long.py, output rq3_long.csv)
 LONG = os.environ.get("RQ3_LONG") == "1"
+# RQ3_DGTW=1: benchmark cells are size x book-to-market x momentum terciles
+# (DGTW-style, book-to-market from SEC XBRL firm_chars); output rq3_dgtw.csv
+DGTW = os.environ.get("RQ3_DGTW") == "1"
+KEYS = ["size3", "bm3", "mom3"] if DGTW else ["size3", "mom3"]
 SHARED = ROOT / "data" / ("processed_longhist" if LONG else "processed")
 PREDS = "rolling_preds.parquet" if LONG else "rq1_test_preds.parquet"
 SAMPLES = {"hand-picked hedge funds": "processed", "Form ADV hedge funds": "processed_adv",
@@ -124,7 +128,11 @@ def characteristics():
         return out
     C["size3"] = C.groupby("q")["rank"].transform(thirds)
     C["mom3"] = C.groupby("q")["mom4"].transform(thirds)
-    return C[["cusip", "q", "size3", "mom3"]]
+    if DGTW:
+        FC = pd.read_parquet(ROOT / "data" / "processed" / "firm_chars.parquet", columns=["cusip", "q", "book_to_market"])
+        C = C.merge(FC, on=["cusip", "q"], how="left")
+        C["bm3"] = C.groupby("q")["book_to_market"].transform(thirds)
+    return C[["cusip", "q"] + KEYS]
 
 
 SPLITLIKE = np.array([2, 3, 4, 1.5, 5, 10, 1 / 2, 1 / 3, 1 / 4, 2 / 3, 1 / 5, 1 / 10])
@@ -182,14 +190,14 @@ def main():
             g["raw"] = np.nan
             ch = CH[CH["q"] == q].copy()
             ch["ticker"] = ch["cusip"].map(cmap)
-            g = g.merge(ch[["cusip", "size3", "mom3"]], on="cusip", how="left")
+            g = g.merge(ch[["cusip"] + KEYS], on="cusip", how="left")
             for end, gg in g.groupby("end"):
                 r = window_returns(W, qend, end)
                 g.loc[gg.index, "raw"] = gg["ticker"].map(r)
                 g.loc[gg.index, "ret"] = gg["ticker"].map(r) - r.reindex(univ).mean()
                 ch["r"] = ch["ticker"].map(r)
-                cell = ch.groupby(["size3", "mom3"])["r"].mean()
-                bench = pd.MultiIndex.from_arrays([gg["size3"], gg["mom3"]]).map(lambda k: cell.get(k, np.nan))
+                cell = ch.groupby(KEYS)["r"].mean()
+                bench = pd.MultiIndex.from_arrays([gg[k] for k in KEYS]).map(lambda k: cell.get(k, np.nan))
                 g.loc[gg.index, "ret_ch"] = gg["ticker"].map(r).to_numpy() - np.asarray(bench, float)
                 stopped_n.append(int(((LAST.reindex(gg["ticker"]) > qend) & (LAST.reindex(gg["ticker"]) < end - pd.Timedelta(days=5))).sum()))
             # trade-quarter window: from the end of t-1 to the end of t (the trade happened inside it)
@@ -302,7 +310,7 @@ def main():
     R = pd.DataFrame(rows)
     prim = R["family"] == "primary"
     R.loc[prim, "p_holm_all"] = holm(R.loc[prim, "p"].to_numpy())  # across all samples' primary tests
-    R.to_csv(ROOT / "experiments" / ("rq3_long.csv" if LONG else "rq3_v2.csv"), index=False)
+    R.to_csv(ROOT / "experiments" / ("rq3_long.csv" if LONG else "rq3_dgtw.csv" if DGTW else "rq3_v2.csv"), index=False)
     pd.set_option("display.width", 200)
     print(R.round(3).to_string(index=False))
 

@@ -8,8 +8,7 @@ holdings for 2013Q2 to 2026Q2. Institutional managers with investment
 discretion over at least \$100 million in Section 13(f) securities (mainly
 U.S.-listed stocks and options) must report their long positions in these
 securities within 45 days of each quarter's end. A report covers the whole
-management firm, not a single fund. We call each 13F filer a
-``fund''; an N-PORT series is a true single fund. We keep common shares only (no
+management firm, not a single fund. We call each 13F filer a ``fund''. We keep common shares only (no
 options or bonds), take the latest restatement of each report plus amendments
 that add positions, and convert values to dollars (the SEC switched from
 thousands to dollars in January 2023). For a long-history check we parse every 13F text filing for 2004--2013 from EDGAR (same unit checks) and rerun the pipeline from 2004 with yearly retraining.
@@ -34,17 +33,13 @@ CIK (SEC filer ID) it reports or by exact legal name, require at least 10 holdin
 the list is fixed in 2013, it keeps funds that later closed: \advdead{} of the
 \advn{} stop filing by 2026, \advdeadpre{} of them before the test
 period. Of the \advtestfile{} still filing then, \advtestlab{} hold
-continuing universe positions; the rest are mainly credit and private-equity firms. The
-list follows each adviser's 2013 filer, so it does not follow later
-reorganizations (e.g.\ SAC Capital into Point72).
+continuing universe positions; the rest are mainly credit and private-equity firms.
 \emph{Long-only managers:} with the same timing and linking, we select
 advisers that draw more than 75\% of their assets from registered investment
 companies (mutual funds), have essentially no hedge funds (under 5\% of
 regulatory assets), and manage at least \$1 billion. They must also be active
 rather than index-like: active share~\cite{cremers2009active} of at least 0.6
-against the value-weighted stock universe in June 2013. This excludes, for
-example, Vanguard and Fidelity's firm-wide filing, whose combined holdings are
-close to the market. Three sponsors of sector and leveraged ETFs also pass.
+against the value-weighted stock universe in June 2013. Three sponsors of sector and leveraged ETFs also pass.
 No ETF flag exists before 2018 (Form N-CEN), so we keep them; dropping them gives a long-only gain of \gainLnoetf{} points (\gainL{} with them). Like hedge fund filings, these are firm-level
 reports, so the comparison holds the level of aggregation fixed.
 \emph{Individual mutual funds:} Cohen et al.~\cite{cohen2026mimicking} study
@@ -55,7 +50,7 @@ making up at least 60\% of net assets, active share of at least 0.6, not ETFs)
 and take the 300 largest by net assets. To isolate the effect of aggregation,
 we also add these funds up to their registrant (the fund trust), for
 registrants with at least two selected funds; a family-quarter exists only if
-all its funds reported. We keep only reports dated at a calendar quarter-end, so N-PORT quarters align with 13F quarters; N-PORT is not used for returns (RQ3), whose window is tied to the 13F filing date.
+all its funds reported. We keep only reports dated at a calendar quarter-end, so N-PORT quarters align with 13F quarters; N-PORT is not used for returns (RQ3), whose window is tied to the 13F filing date. For the replication we extend them back to 2004 from N-Q/N-CSR schedules, matching names to CUSIPs via that quarter's 13F holdings (\repmatch\% of equity rows), keeping rows valued within a factor of two of the 13F price (\repvalue\%), and require 28 quarters.
 
 \paragraph{Stock universe.} Each quarter we take the 500 largest stocks by
 total institutional holdings across all 13F filers. We measure holdings as
@@ -70,7 +65,7 @@ delisted; using the S\&P~500 instead would lose 10--28\% of early members to
 ticker changes that free data cannot resolve. Membership for quarter $t$ is
 fixed at the end of quarter $t-1$.
 
-\paragraph{Market data and news.} We map CUSIPs to tickers with OpenFIGI
+\paragraph{Market data and news.} We map CUSIPs (security identifiers) to tickers with OpenFIGI
 (with a share-class fallback for securities listed only abroad). We download
 daily dividend- and split-adjusted prices and split histories from Yahoo
 Finance for 3,049 tickers, with prices through 30 June 2026, downloaded in November 2026. Yahoo's history can

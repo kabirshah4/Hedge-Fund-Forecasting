@@ -7,7 +7,9 @@ import numpy as np, pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 TRAITS = ["majority_share", "log_value", "age_years", "turnover", "top10", "log_n_holdings"]
 rng = np.random.default_rng(3); rows = []
-for name, d in [("hand-picked", "processed"), ("Form ADV", "processed_adv"), ("long-only", "processed_longonly")]:
+import os
+SAMPLES = [("mutual funds 2006+", "processed_nqv2_long")] if os.environ.get("MF") == "1" else [("hand-picked", "processed"), ("Form ADV", "processed_adv"), ("long-only", "processed_longonly")]
+for name, d in SAMPLES:
     H = pd.read_parquet(ROOT / "data" / d / "holdings.parquet", columns=["fund", "period", "value_usd"])
     first = H.groupby("fund")["period"].min()
     H = H[H["period"] <= "2020-12-31"]
@@ -35,5 +37,5 @@ for name, d in [("hand-picked", "processed"), ("Form ADV", "processed_adv"), ("l
     for k, t in enumerate(TRAITS, 1):
         rows.append({"sample": name, "funds": len(F), "trait": t, "coef_per_sd": b[k],
                      "ci_low": np.percentile(B[:, k], 2.5), "ci_high": np.percentile(B[:, k], 97.5)})
-O = pd.DataFrame(rows); O.to_csv(ROOT / "experiments" / "who_gains2.csv", index=False)
+O = pd.DataFrame(rows); O.to_csv(ROOT / "experiments" / ("who_gains2_mf.csv" if os.environ.get("MF") == "1" else "who_gains2.csv"), index=False)
 print(O.round(2).to_string(index=False))

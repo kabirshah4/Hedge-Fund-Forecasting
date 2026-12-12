@@ -17,6 +17,7 @@ Output: <experiments>/rq1_sequence_models.csv     (SAMPLE=... for other samples)
 Usage:  .venv/bin/python src/rq1_sequence_models.py
 """
 
+import os
 import numpy as np
 import pandas as pd
 import torch
@@ -30,8 +31,8 @@ import robustness as RB
 import sample as SMP
 
 SEQ = 8
-torch.manual_seed(7)
-np.random.seed(7)
+SEED = int(os.environ.get("SEED", 7)); torch.manual_seed(SEED)
+np.random.seed(SEED)
 NUM = [f for f in BS.FEATURES if f != "fund_id"]
 
 
@@ -199,7 +200,7 @@ def main() -> None:
         add("their protocol", "LSTM per fund", p_ls, sub, block)
         print(f"  block {block} done", flush=True)
     R = pd.DataFrame(rows)
-    R.to_csv(SMP.EXP / "rq1_sequence_models.csv", index=False)
+    R.to_csv(SMP.EXP / ("rq1_sequence_models.csv" if SEED == 7 else f"rq1_sequence_models_seed{SEED}.csv"), index=False)
     pd.set_option("display.width", 200)
     print(R.round(3).to_string(index=False))
     print("\nprotocol, averaged over blocks:",

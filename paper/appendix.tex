@@ -1,0 +1,116 @@
+% Online appendix. Build: tectonic appendix.tex. All numbers come from numbers.tex
+% (src/make_numbers.py); never type a result by hand.
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{booktabs}
+\input{numbers}
+\begin{document}
+\title{Online Appendix: How Predictable Are Hedge Fund Trades?}
+\maketitle
+
+\section{Public rebuild of the mutual-fund setting}
+We rebuild the setting of Cohen et al.\ from public filings. For every
+N-PORT fund trust in our sample we download all N-Q and N-CSR filings from
+EDGAR (2004--2019Q3) and parse each schedule of investments into name,
+shares and value. Filings that cover several series are split by
+section: a table belongs to the most recent target fund named before it,
+and a section ends at its ``Total investments'' or ``Net assets'' line. The
+report date is the quarter end before the filing date less 75 days.
+
+Security names are normalized (footnotes, share-class and voting tags
+removed) and matched to CUSIPs with a quarter-specific map: for each
+normalized issuer name we take the CUSIP that 13F filers held most widely
+that quarter, requiring that it account for at least 60\% of holders.
+\repmatch\% of equity rows match. We then keep only rows whose reported
+value is within a factor of two of shares times the 13F implied price,
+in dollars or thousands (\repvalue\% of matched rows). From 2019Q4 we use
+N-PORT holdings directly. Funds need at least 28 quarters, leaving
+\repfunds{} funds with holdings from \repfirst. Labels and the per-fund
+rolling protocol (20 training, 8 test quarters) follow the main text.
+
+\begin{table}[h]
+\caption{Rebuild results, mean per-fund accuracy (\%). v1 is the first
+name-matching pass; ``clean'' drops \repnoisy{} funds with noisy parses.}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Primary & v1 & Clean \\
+\midrule
+Habit (majority action) & \repbase & \repvonebase & \repcleanbase \\
+Per-fund LSTM & \replstm & \repvonelstm & \repcleanlstm \\
+Pooled LightGBM & \reppool & \repvonepool & \repcleanpool \\
+\quad best 8-quarter block & \repmax & \repvonemax & \repcleanmax \\
+N-Q years: habit & \repnqbase & \repvonenqbase & \repcleannqbase \\
+N-Q years: LightGBM & \repnqpool & \repvonenqpool & \repcleannqpool \\
+N-PORT years: habit & \repnpbase & \repvonenpbase & \repcleannpbase \\
+N-PORT years: LightGBM & \repnppool & \repvonenppool & \repcleannppool \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On our own split (main protocol) these funds gain \repmain{} points
+[\repmainlo, \repmainhi] over habit. Before running the rebuild we set a
+rule: an LSTM accuracy near 71\% would point to the period or fund type;
+56--62\% would point to sample construction or non-public data. The result
+falls in the second range.
+
+\section{Inference by fund and quarter}
+Headline LightGBM gains over habit (points) with 95\% intervals from
+resampling funds (main text) and from resampling funds and test quarters
+jointly, which allows for common shocks across funds within a quarter.
+\begin{table}[h]
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Sample & Gain & Funds & Funds and quarters \\
+\midrule
+Hand-picked HF & \gainM & [\gainloM, \gainhiM] & [\twowayloM, \twowayhiM] \\
+Form ADV HF & \gainA & [\gainloA, \gainhiA] & [\twowayloA, \twowayhiA] \\
+Long-only & \gainL & [\gainloL, \gainhiL] & [\twowayloL, \twowayhiL] \\
+N-PORT funds & \gainN & [\gainloN, \gainhiN] & [\twowayloN, \twowayhiN] \\
+Fund families & \gainP & [\gainloP, \gainhiP] & [\twowayloP, \twowayhiP] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Additional tests}
+\paragraph{Economic value.} A long--short portfolio of the stocks the model
+predicts will be bought minus sold earns, gross per quarter,
+\econM\% (hand-picked, $t=\econtM$), \econA\% (Form ADV, $t=\econtA$) and
+\econL\% (long-only, $t=\econtL$). The predictions are not a tradable
+signal. Rerunning on the long-history predictions gives the same conclusion
+(all model-minus-habit differences insignificant after Holm adjustment).
+
+\paragraph{Stress periods.} Gain in stress minus calm quarters:
+\regdiffM{} [\regloM, \reghiM] (hand-picked), \regdiffA{} [\regloA, \reghiA]
+(Form ADV), \regdiffL{} [\regloL, \reghiL] (long-only).
+
+\paragraph{Fund traits.} Per standard deviation of log holdings, the
+model's gain changes by \wgnhM{} [\wgnhloM, \wgnhhiM] (hand-picked),
+\wgnhA{} [\wgnhloA, \wgnhhiA] (Form ADV) and \wgnhL{} [\wgnhloL, \wgnhhiL]
+(long-only); per standard deviation of turnover by \wgtoM{} [\wgtoloM,
+\wgtohiM], \wgtoA{} [\wgtoloA, \wgtohiA] and \wgtoL{} [\wgtoloL, \wgtohiL].
+
+\paragraph{Trade size.} Public features explain \tsrM\% (hand-picked),
+\tsrA\% (Form ADV) and \tsrL\% (long-only) of the variance in trade size
+(pooled $R^2$; median fund \tsmedM\%, \tsmedA\%, \tsmedL\%).
+
+\paragraph{Characteristic-adjusted returns.} With DGTW-style size,
+book-to-market and momentum benchmarks, hand-picked funds' sells return
+\dgtwsellsM\% ($t=\dgtwsellstM$); no test reaches $|t|>\dgtwmaxt$.
+
+\paragraph{LSTM seeds.} Across \lstmseedn{} random seeds the pooled LSTM's
+mean per-fund accuracy (hand-picked, main split) ranges from \lstmseedlo\%
+to \lstmseedhi\% (SD \lstmseedsd{} points).
+
+\paragraph{Long histories.} On test positions held for at least 20
+quarters (\flhfunds{} hand-picked funds; cut-offs tuned on all 2021 rows),
+zero-shot Chronos-2 gains \flhchr{} and TimesFM \flhtfm{} points over habit,
+against \flhlgbm{} for LightGBM on the same rows. Short histories do not
+explain the foundation-model null.
+
+\paragraph{Foundation-model learning rate.} Across the learning rates we
+tried for end-to-end fine-tuning, the gain ranges from \fmswlo{} to
+\fmswhi{} points; the rate is chosen on validation data.
+
+\input{tables/robust}
+\end{document}
