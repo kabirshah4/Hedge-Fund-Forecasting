@@ -5,7 +5,7 @@
 
 \subsection{RQ1: How predictable are hedge funds' trades?}
 
-\textbf{Takeaway: hedge fund trades are predictable mostly from habit.} We lead with the Form ADV hedge funds, selected by rule before the sample period: LightGBM beats habit by \gainA{} points [\gainloA, \gainhiA] (median \medgainA), and by \activegainA{} [\actloA, \acthiA] on labels net of fund-wide scaling, which lower the habit baseline by \actbasedropA{} points, so part of habit is flow-like scaling. Weighting positions by dollar value gives \dwA{} [\dwloA, \dwhiA]. The hand-picked funds (Table~\ref{tab:rq1}, detailed below) give the same picture (\gainM{}; \activegainM{} [\actloM, \acthiM] net of scaling).
+\textbf{Takeaway: hedge fund trades are predictable mostly from habit.} We lead with the Form ADV hedge funds, selected by rule before the sample period: LightGBM beats habit by \gainA{} points [\gainloA, \gainhiA] (median \medgainA), and by \activegainA{} [\actloA, \acthiA] on labels net of fund-wide scaling (each share change divided by the fund's median change that quarter), which lower the habit baseline by \actbasedropA{} points, so part of habit is flow-like scaling. Weighting positions by dollar value gives \dwA{} [\dwloA, \dwhiA]. The hand-picked funds (Table~\ref{tab:rq1}, detailed below) give the same picture (\gainM{}; \activegainM{} [\actloM, \acthiM] net of scaling).
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/fig_decompose.pdf}

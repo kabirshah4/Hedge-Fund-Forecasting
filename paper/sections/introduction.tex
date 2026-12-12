@@ -24,8 +24,8 @@ models or news improve the predictions? \textbf{RQ3:} Do unpredicted trades
 perform better?
 
 \textbf{Answer to RQ1:} modestly, and mostly from habit. LightGBM beats each
-hedge fund's own most common action by \gainM{} points [\gainloM, \gainhiM],
-but the median fund gains \medgainM{}; we find no evidence that hedge funds are harder to predict
+hedge fund's own most common action by \gainA{} points [\gainloA, \gainhiA] (Form ADV funds; \gainM{} hand-picked),
+but the median fund gains \medgainA{}; we find no evidence that hedge funds are harder to predict
 than other managers. What the model misses is stock selection: even given a
 fund's actual buy share for the quarter as a feature, LightGBM gains only \lgboraclegainM{}
 points. \textbf{Answer to RQ2:} no; trained end to end as a
