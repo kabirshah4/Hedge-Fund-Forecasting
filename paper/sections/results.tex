@@ -5,20 +5,18 @@
 
 \subsection{RQ1: How predictable are hedge funds' trades?}
 
-\textbf{Takeaway: hedge fund trades are predictable mostly from habit.} We lead with the Form ADV hedge funds, selected by rule before the sample period: LightGBM beats habit by \gainA{} points [\gainloA, \gainhiA] (median \medgainA), and by \activegainA{} [\actloA, \acthiA] on labels net of fund-wide scaling (each share change divided by the fund's median change that quarter), which lower the habit baseline by \actbasedropA{} points, so part of habit is flow-like scaling. Weighting positions by dollar value gives \dwA{} [\dwloA, \dwhiA]. The hand-picked funds (Table~\ref{tab:rq1}, detailed below) give the same picture (\gainM{}; \activegainM{} [\actloM, \acthiM] net of scaling).
+\textbf{Takeaway: hedge fund trades are predictable mostly from habit.} Our main sample is the Form ADV hedge funds, selected by rule before the sample period. LightGBM beats habit by \gainA{} points [\gainloA, \gainhiA]; the median fund gains \medgainA. Part of habit is flow-like scaling of the whole book: if each share change is measured against the fund's median change that quarter, the gain is \activegainA{} [\actloA, \acthiA]. Weighting by dollar value gives \dwA. The hand-picked funds (Table~\ref{tab:rq1}) give the same picture (\gainM).
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/fig_decompose.pdf}
   \caption{Where accuracy comes from (mean over funds, \%): habit, public data, the fund's actual quarter-$t$ direction (oracle), and what stays wrong.}
   \label{fig:decomp}
 \end{figure}
-For the average hand-picked fund, habit gets \dhab\% of positions right, public data adds \dpub{} points, knowing the fund's actual direction \ddir{} more, and \dsel\% stay wrong (Figure~\ref{fig:decomp}): what our models miss is which stocks a fund trades. Given the fund's actual direction, LightGBM gains \lgboraclegainM{} points (\lgboraclegainA{} to \lgboraclegainL{} in the other 13F samples); a rule predicting every position in it gains \oraclegainM. Contrary to a crowding hypothesis we fixed before testing, the gain is \emph{smaller} where other funds herd on the same stock-quarter (top minus bottom herding tercile \crowdM{} [\crowdloM, \crowdhiM]; similar with LSV herding~\cite{lakonishok1992impact}; exploratory): the predictable part is fund-specific.
+For the average hand-picked fund, habit gets \dhab\% of positions right, public data adds \dpub{} points, knowing the fund's actual direction \ddir{} more, and \dsel\% stay wrong (Figure~\ref{fig:decomp}). What the models miss is \emph{which stocks} a fund trades: even given the fund's actual direction, LightGBM gains only \lgboraclegainM{} points. The predictable part is fund-specific: contrary to a crowding hypothesis fixed before testing, the gain is smaller where other funds herd on the same stock (\crowdM{} [\crowdloM, \crowdhiM]; exploratory).
 LightGBM raises mean per-fund accuracy from \baseM\% for each fund's majority
 action to \lgbM\%, a gain of \gainM{} points [\gainloM, \gainhiM] ([\twowayloM, \twowayhiM] also resampling quarters). The gain appears
 in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
-\dmtminall$ in the other samples). The model class matters little: logistic
-regression reaches \logitM\% and an LSTM over each position's last eight
-quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\%. Tuning the LSTM (12 configurations, chosen on validation) gives \lstmsw\% (all within \lstmswlo--\lstmswhi\%). We keep LightGBM, which leads on the other metrics. Without any fund-identity input LightGBM still gains \abnoidM{} (Form ADV \abnoidA), and identity plus last action alone gives \abidonlyM: the habit it learns comes from each position's own history, weight and rank.
+\dmtminall$ in the other samples). The model class matters little: logistic regression reaches \logitM\%, and an LSTM over each position's last eight quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\% (\lstmsw\% tuned). Without any fund-identity input LightGBM still gains \abnoidM: it learns habit from each position's own history, weight and rank.
 
 \begin{figure}[t]
   \centering
@@ -27,10 +25,15 @@ quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\%. Tuning the LS
   \label{fig:rq1}
 \end{figure}
 
-The average hides how the gain is spread (Figure~\ref{fig:rq1}). The median
-hedge fund gains \medgainM{} points; the gain comes from the \nlowbaseM{}
-funds without a dominant action (\gainlowbaseM{} points, against
-\gainrestM{} [\gainrestloM, \gainresthiM] for the rest). The gain is not just small adjustments: on large trades only ($\pm25\%$) hedge funds keep \largecellM{} (Form ADV \largecellA), whereas long-only managers (\largecellL) and mutual funds (\largecellN) lose it, so their predictability lies in small trims and adds. This is visible in advance: funds with no action above half of their \emph{training} labels gain \exlowM{} in the test period against \exhighM{} for the rest (difference \exdiffM{} [\exdiffloM, \exdiffhiM]; specified before testing). Multi-strategy and quant firms, whose 13F mixes many books, gain \stms{} and \stq{} (six funds each); holding position count and baseline fixed, they gain \aggM{} [\agglo, \agghi] more than single-book firms, so firm-level aggregation does not visibly hide predictability. Funds with more positions gain more and high-turnover funds less; size, age and concentration do not matter, and the gain holds in market stress (exploratory; online appendix). Trade \emph{size} is also partly predictable: beyond each fund's typical trade, LightGBM explains \tsrM\% of the variance of log share changes (long-only \tsrL\%). The model also fixes \errredM\% of the baseline's errors and lowers log-loss by \llskillM\%.
+\emph{Where the gain sits} (Figure~\ref{fig:rq1}):
+\begin{itemize}
+  \item \emph{In funds without a habit.} The median hedge fund gains \medgainM{} points; the \nlowbaseM{} funds without a dominant action gain \gainlowbaseM, the rest \gainrestM{} [\gainrestloM, \gainresthiM].
+  \item \emph{Visible in advance.} Funds with no action above half of their training labels gain \exdiffM{} [\exdiffloM, \exdiffhiM] more in the test period (specified before testing).
+  \item \emph{Also in large trades.} On trades above $\pm25\%$ hedge funds keep \largecellM; long-only managers (\largecellL) and mutual funds (\largecellN) lose it, so theirs lies in small trims and adds.
+  \item \emph{Not hidden by aggregation.} Multi-strategy and quant firms, whose 13F mixes many books, gain \aggM{} [\agglo, \agghi] more than single-book firms, other things equal.
+  \item \emph{In trade size too.} Beyond each fund's typical trade, LightGBM explains \tsrM\% of the variance of log share changes.
+\end{itemize}
+Fund traits and market stress change little (online appendix).
 
 The gain stays positive for buy/sell thresholds from 0.5\% to 10\% (at least \thrminM{} points; online appendix). For the hedge funds the gain stays positive under the alternatives in Table~\ref{tab:samples}, though not significantly in four, including the earlier test period and N-PORT's six-quarter window; positions over \$1 million leave \bigposgainM. The per-fund protocol of~\cite{cohen2026mimicking} falls below the baseline because one fund's history is too short; pooling funds restores the gain.
 
@@ -84,7 +87,13 @@ bounds, not as equivalence.
 
 \input{tables/samples}
 
-\paragraph{Why not 71\%?} No sample approaches the 71\% of~\cite{cohen2026mimicking}. Moving our setting toward theirs one factor at a time (Figure~\ref{fig:gap}) rules out, as sources of more than a few points: model class, protocol, history, period, fund-level data, firm characteristics, label noise, foundation models and universe size (2,000 stocks: \uMgain). The oracle bounds what is left: even told each N-PORT fund's actual direction, LightGBM reaches only \gaporacle\%, so 71\% requires knowing \emph{which stocks} a fund trades. We also rebuild their setting from public filings: \repfunds{} N-PORT mutual funds with holdings from \repfirst{} (Section~\ref{sec:data}), their labels and protocol. The per-fund LSTM reaches \replstm\% against \repbase\% for habit; pooled LightGBM \reppool\% (best eight-quarter block \repmax\%), with the gain in the N-Q years (\repnqpool\% vs.\ \repnqbase\%) and almost none since 2019 (\repnppool\% vs.\ \repnpbase\%). Without \repnoisy{} noisy funds: \repcleanlstm\% vs.\ \repcleanbase\%. On our split these funds gain \repmain{} [\repmainlo, \repmainhi] (Form ADV hedge funds \gainA). By our pre-set rule (56--62\%: construction), this points to how their sample is built rather than the period or fund type.
+\paragraph{Why not 71\%?} No sample approaches the 71\% of~\cite{cohen2026mimicking}. Three pieces of evidence:
+\begin{itemize}
+  \item \emph{No single factor.} Moving our setting toward theirs one factor at a time (Figure~\ref{fig:gap}) changes accuracy by at most a few points: model class, protocol, history, period, fund-level data, firm characteristics, label noise, foundation models, universe size.
+  \item \emph{A ceiling.} Even told each N-PORT fund's actual direction, LightGBM reaches only \gaporacle\%; 71\% requires knowing which stocks a fund trades.
+  \item \emph{A public rebuild.} With \repfunds{} mutual funds from \repfirst{} (Section~\ref{sec:data}) and their labels and protocol, the per-fund LSTM reaches \replstm\% against \repbase\% for habit (pooled LightGBM \reppool\%; without \repnoisy{} noisy funds \repcleanlstm\%).
+\end{itemize}
+By a rule set before the rebuild (56--62\%: construction), the gap points to how their sample is built, not to the period or fund type; we could not reproduce it with public data.
 
 \begin{figure}[t]
   \centering
