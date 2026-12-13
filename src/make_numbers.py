@@ -165,20 +165,28 @@ def rq1():
             ("TimesFM 2.5, zero-shot", tf.iloc[0]["accuracy"], tf.iloc[0]["macro_f1"], tf.iloc[0]["mean_fund_accuracy"], auc["TimesFM 2.5 (raw score)"]),
             ("Chronos, finance-trained", tf.iloc[1]["accuracy"], tf.iloc[1]["macro_f1"], tf.iloc[1]["mean_fund_accuracy"],
              auc["Chronos finance-trained (raw score)"])]
-    best = [max(r[k] for r in rows if not np.isnan(r[k])) for k in (1, 2, 3, 4)]
+    ba = exp("A", "rq1_baselines.csv").set_index("model")
+    sa = exp("A", "rq1_sequence_models.csv"); sa = sa[sa["check"] == "main split"].set_index("model")
+    xa = exp("A", "rq1_extra.csv").set_index("model")
+    adv = [ba.loc["majority", "mean_fund_accuracy"], xa.loc["recent majority (last 8 quarters)", "mean_fund_accuracy"],
+           ba.loc["repeat", "mean_fund_accuracy"], sa.loc[rule, "mean_fund_accuracy"],
+           sa.loc["logistic regression (pooled)", "mean_fund_accuracy"], sa.loc["LSTM (pooled, 8-quarter sequences)", "mean_fund_accuracy"],
+           ba.loc["lightgbm", "mean_fund_accuracy"]] + [np.nan] * 4
+    rows = [r[:4] + (adv[i],) + r[4:] for i, r in enumerate(rows)]
+    best = [max(r[k] for r in rows if not np.isnan(r[k])) for k in (1, 2, 3, 4, 5)]
     lines = [r"\begin{table}[t]",
-             r"  \caption{RQ1 and RQ2, hand-picked sample: predicting hedge funds' quarterly trades, test period",
-             r"  2022Q1--2026Q2 (\testrowsM{} positions). Fund acc.\ is accuracy averaged over funds; AUC ranks",
+             r"  \caption{RQ1 and RQ2: predicting hedge funds' quarterly trades, test period 2022Q1--2026Q2. Columns 2--4: hand-picked sample (\testrowsM{} positions); ADV: fund accuracy for the main Form ADV sample (foundation models run on the hand-picked sample only).",
+             r"  Fund acc.\ is accuracy averaged over funds; AUC ranks",
              r"  BUY against SELL from each model's continuous score. Foundation models are zero-shot on each",
              r"  position's share history. Best value in each column in bold. Fund accuracy is the primary metric; we keep LightGBM, best in the other three columns and within a point of the LSTM here.}",
              r"  \label{tab:rq1}", r"  \small", r"  \setlength{\tabcolsep}{3pt}",
-             r"  \begin{tabular}{@{}lcccc@{}}", r"    \toprule", r"    Model & Accuracy & Macro-F1 & Fund acc. & AUC \\", r"    \midrule"]
-    for i, (name, acc, f1, fa, au) in enumerate(rows):
+             r"  \begin{tabular}{@{}lccccc@{}}", r"    \toprule", r"    Model & Accuracy & Macro-F1 & Fund acc. & ADV & AUC \\", r"    \midrule"]
+    for i, (name, acc, f1, fa, fadv, au) in enumerate(rows):
         if i == 7:
             lines.append(r"    \midrule")
-        vals = [acc, f1, fa, au]
+        vals = [acc, f1, fa, fadv, au]
         cells = []
-        for k, (v, fmt) in enumerate(zip(vals, ["{:.1f}\\%", "{:.2f}", "{:.1f}\\%", "{:.2f}"])):
+        for k, (v, fmt) in enumerate(zip(vals, ["{:.1f}\\%", "{:.2f}", "{:.1f}\\%", "{:.1f}\\%", "{:.2f}"])):
             if np.isnan(v):
                 cells.append("--")
                 continue
