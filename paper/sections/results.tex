@@ -28,9 +28,9 @@ in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
 \emph{Where the gain sits} (Figure~\ref{fig:rq1}):
 \begin{itemize}
   \item \emph{In funds without a habit.} The median hedge fund gains \medgainM{} points; the \nlowbaseM{} funds without a dominant action gain \gainlowbaseM, the rest \gainrestM{} [\gainrestloM, \gainresthiM].
-  \item \emph{Visible in advance.} Funds with no action above half of their training labels gain \exdiffM{} [\exdiffloM, \exdiffhiM] more in the test period (specified before testing).
+  \item \emph{Visible in advance.} Funds with no action above half of their training labels gain \exdiffA{} [\exdiffloA, \exdiffhiA] more in the test period (Form ADV; long-only \exdiffL; hand-picked \exdiffM, not significant; specified before testing).
   \item \emph{Also in large trades.} On trades above $\pm25\%$ hedge funds keep \largecellM; long-only managers (\largecellL) and mutual funds (\largecellN) lose it, so theirs lies in small trims and adds.
-  \item \emph{Not hidden by aggregation.} Multi-strategy and quant firms, whose 13F mixes many books, gain \aggM{} [\agglo, \agghi] more than single-book firms, other things equal.
+  \item \emph{Not hidden by aggregation.} Multi-strategy and quant firms, whose 13F mixes many books, gain no less than single-book firms, other things equal (\aggM{} [\agglo, \agghi]).
   \item \emph{In trade size too.} Beyond each fund's typical trade, LightGBM explains \tsrM\% of the variance of log share changes.
 \end{itemize}
 Fund traits and market stress change little (online appendix).

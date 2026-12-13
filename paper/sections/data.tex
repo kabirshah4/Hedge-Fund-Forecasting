@@ -39,7 +39,7 @@ advisers that draw more than 75\% of their assets from registered investment
 companies (mutual funds), have essentially no hedge funds (under 5\% of
 regulatory assets), and manage at least \$1 billion. They must also be active
 rather than index-like: active share~\cite{cremers2009active} of at least 0.6
-against the value-weighted stock universe in June 2013. Three sponsors of sector and leveraged ETFs also pass.
+against the value-weighted stock universe in June 2013 (58 pass; 57 hold universe stocks). Three sponsors of sector and leveraged ETFs also pass.
 No ETF flag exists before 2018 (Form N-CEN), so we keep them; dropping them gives a long-only gain of \gainLnoetf{} points (\gainL{} with them). Like hedge fund filings, these are firm-level
 reports, so the comparison holds the level of aggregation fixed.
 \emph{Individual mutual funds:} Cohen et al.~\cite{cohen2026mimicking} study
@@ -71,7 +71,7 @@ daily dividend- and split-adjusted prices and split histories from Yahoo
 Finance for 3,049 tickers, with prices through 30 June 2026, downloaded in November 2026. Yahoo's history can
 change, so the code repository archives the panel. Company-tagged news
 headlines come from FNSPID~\cite{dong2024fnspid} (1.4 million headlines for
-673 universe stocks, 2013--2023), scored with FinBERT~\cite{araci2019finbert}
+673 universe stocks, 2013 to early 2024), scored with FinBERT~\cite{araci2019finbert}
 (\texttt{ProsusAI/finbert}). Policy uncertainty is the monthly index
 of~\cite{baker2016epu}, and factor returns are the Fama--French five factors
 and momentum from Kenneth French's data library.
