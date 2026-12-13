@@ -40,12 +40,12 @@ import build_features as BF
 import build_labels as BL
 
 ROOT = Path(__file__).resolve().parent.parent
-PROC = ROOT / "data" / "processed"
-EXP = ROOT / "experiments"
+import sample as _SMP
+PROC, EXP = _SMP.PROC, _SMP.EXP  # main sample unless SAMPLE is set
 MODEL = "amazon/chronos-2"
 CONTEXT = 32  # quarters of history at most
-TRAIN_END = pd.Timestamp("2020-12-31")
-VAL_END = pd.Timestamp("2021-12-31")
+TRAIN_END = pd.Timestamp(_SMP.TRAIN_END)
+VAL_END = pd.Timestamp(_SMP.VAL_END)
 QLEVELS = np.arange(0.1, 1.0, 0.1)
 
 

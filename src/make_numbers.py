@@ -753,6 +753,18 @@ def thr_calib():
     m("ectoppred", num(100 * d9["value"], 0)); m("ectopobs", num(100 * d9["observed"], 0))
 
 
+def book_context():
+    for k, d in [("M", "experiments"), ("A", "experiments_adv")]:
+        R = pd.read_csv(ROOT / d / "book_context.csv").set_index("model").loc["main + book context"]
+        m(f"bookgain{k}", num(R["gain"], sign=True)); m(f"bookdiff{k}", num(R["diff_vs_main"], sign=True))
+        m(f"bookdifflo{k}", num(R["diff_lo"])); m(f"bookdiffhi{k}", num(R["diff_hi"]))
+
+
+def e2e_adv():
+    R = pd.read_csv(ROOT / "experiments_adv" / "rq2_fm_e2e.csv").iloc[-1]
+    m("eetwoeA", num(R["gain_points"], sign=True)); m("eetwoeloA", num(R["ci_low"])); m("eetwoehiA", num(R["ci_high"]))
+
+
 def dgtw():
     R = pd.read_csv(ROOT / "experiments" / "rq3_dgtw.csv")
     r = R[(R["sample"] == "hand-picked hedge funds") & (R["test"] == "sells (size-momentum adjusted)")].iloc[0]
@@ -1128,7 +1140,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()

@@ -64,6 +64,7 @@ def main():
     ap.add_argument("--max-train", type=int, default=150000)
     ap.add_argument("--enc-lr", type=float, default=1e-5)
     ap.add_argument("--out", default="rq2_fm_e2e.csv")
+    ap.add_argument("--skip-mlp", action="store_true")
     args = ap.parse_args()
 
     T = pd.read_parquet(PROC / "features.parquet").reset_index(drop=True)
@@ -83,7 +84,9 @@ def main():
 
     # (b) nonlinear head on frozen fine-tuned embeddings (as in fm_probe)
     prev = EXP / "rq2_fm_e2e.csv"
-    if prev.exists() and "MLP" in prev.read_text():
+    if args.skip_mlp:
+        pass
+    elif prev.exists() and "MLP" in prev.read_text():
         out.append(pd.read_csv(prev).iloc[0].to_dict())
     else:
         pipe = Chronos2Pipeline.from_pretrained(str(PROC / "chronos2_ft" / "finetuned-ckpt"), device_map=DEVICE)
