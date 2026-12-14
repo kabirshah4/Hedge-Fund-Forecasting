@@ -1,6 +1,6 @@
 # Hedge fund trade predictability with foundation models
 
-Code for the paper *How Predictable Are Hedge Fund Trades? Evidence from 13F Filings and Foundation Models*.
+Code for the paper *How Predictable Are Hedge Fund Trades? Habit versus Selection in 13F Filings*.
 
 It asks three questions:
 - **RQ1:** How predictable are hedge funds' quarterly buy/hold/sell decisions from public information?
@@ -8,6 +8,18 @@ It asks three questions:
 - **RQ3:** Do the trades no model predicts earn more?
 
 All inputs are free and public: SEC Form 13F and Form ADV data, OpenFIGI, Yahoo Finance, FNSPID news, the EPU index and Fama–French factors.
+
+## Folder layout
+
+| Path | Contents |
+|---|---|
+| `paper/` | LaTeX source; `main.pdf` (named), `anonymous.pdf` (review copy), `appendix.pdf` (online appendix). All numbers come from `paper/numbers.tex`, written by `src/make_numbers.py`. |
+| `src/` | Pipeline and experiment scripts (run from `src/`). |
+| `experiments/` | Result tables for the main hand-picked sample. |
+| `experiments_<sample>/` | The same for other samples: `adv`, `longonly`, `nport`, `nportparent`, `*_long` (2004+ history), `*_u2000` (2,000-stock universe), `nq*_long` (public rebuild of the mutual-fund setting). |
+| `data/` | Fund lists (tracked); raw and processed data (not tracked, re-downloadable). |
+| `docs/` | Decisions log, backlog, SSRN package (`docs/ssrn/`). |
+| `STATUS.md` | Dated work log. |
 
 ## Setup
 
