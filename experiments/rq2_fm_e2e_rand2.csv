@@ -1,0 +1,2 @@
+variant,gain_points,ci_low,ci_high
+end-to-end fine-tuned encoder + classifier head + fund,1.431595264271056,-0.560704783293167,3.4881962224070717

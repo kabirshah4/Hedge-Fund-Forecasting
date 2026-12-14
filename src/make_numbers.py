@@ -839,6 +839,64 @@ def conc_match():
     m("mrdiff", num(S["diff"], sign=True)); m("mrdifflo", num(S["diff_lo"])); m("mrdiffhi", num(S["diff_hi"]))
 
 
+def fm_paired():
+    R = pd.read_csv(ROOT / "experiments" / "fm_pretrain_paired.csv").iloc[0]
+    m("fmpre", num(R["pre_gain_v"], sign=True)); m("fmrand", num(R["rand_gain_v"], sign=True))
+    m("fmpdiff", num(R["diff"], sign=True)); m("fmpdlo", num(R["lo"])); m("fmpdhi", num(R["hi"]))
+    m("fmpdlotw", num(R["lo2"])); m("fmpdhitw", num(R["hi2"]))
+
+
+def roadmap():
+    E = ROOT / "experiments"
+    for k, b in [("A", "adv"), ("M", "main")]:
+        H = pd.read_csv(E / f"holdout_2026q3_{b}.csv").iloc[0]
+        m(f"hogain{k}", num(H["gain"], sign=True)); m(f"holo{k}", num(H["lo"])); m(f"hohi{k}", num(H["hi"]))
+        m(f"hofunds{k}", str(int(H["funds"]))); m(f"hopos{k}", f"{int(H['positions']):,}"); m(f"hoauc{k}", num(H["within_auc"], 2))
+        m(f"hohab{k}", num(H["habit_acc"])); m(f"homod{k}", num(H["model_acc"]))
+    for k, d in [("A", "experiments_adv"), ("M", "experiments")]:
+        O = pd.read_csv(ROOT / d / "heldout_funds.csv").set_index("comparison")
+        r = O.loc["unseen-fund model vs own-fund majority (reference)"]; m(f"unseen{k}", num(r["mean"], sign=True)); m(f"unseenlo{k}", num(r["lo"])); m(f"unseenhi{k}", num(r["hi"]))
+        r = O.loc["unseen minus known"]; m(f"unkn{k}", num(r["mean"], sign=True)); m(f"unknlo{k}", num(r["lo"])); m(f"unknhi{k}", num(r["hi"]))
+        N = pd.read_csv(ROOT / d / "framework_nested.csv").set_index("step")
+        for st, a in [("L1 + fund-level", "one"), ("L2 + position history", "two"), ("L3 + stock characteristics (main)", "three"), ("L4 + realized direction (diagnostic)", "four")]:
+            m(f"dll{a}{k}", num(N.loc[st, "delta_pct_of_L0"]))
+        Bf = pd.read_csv(ROOT / d / "framework_baselines.csv").set_index("model")
+        m(f"bestbase{k}", num(Bf.loc[["Markov (fund x last action)", "logistic (fund + last action)", "smoothed fund-stock (alpha=5)"], "gain"].max(), sign=True))
+    S = pd.read_csv(E / "synthetic_framework.csv", keep_default_na=False).groupby("mechanism").mean(numeric_only=True)
+    m("synnullmax", num(S.loc["null", ["fund_level", "position_history", "stock_chars", "realized_direction"]].abs().max()))
+    m("synpos", num(S.loc["position habit", "position_history"], 0)); m("syndir", num(S.loc["direction shock", "realized_direction"], 0))
+    m("synstock", num(S.loc["stock selection", "stock_chars"], 0))
+    for c in (1, 2, 5):
+        T = pd.read_csv(E / f"trade_size_clip{c}.csv"); r = T[(T["sample"] == "Form ADV") & (T["rows"] == "all")].iloc[0]
+        m(f"tsclip{['', 'one', 'two', '', '', 'five'][c]}", num(100 * r["r2_pooled"], 0))
+
+
+def framework_table():
+    rows = [("fund majority (paper baseline)", "Habit: fund majority", False), ("Markov (fund x last action)", "Habit: Markov", False),
+            ("logistic (fund + last action)", "Habit: logistic", False),
+            ("smoothed fund-stock (alpha=5)", "Habit: fund-stock frequencies", False),
+            ("L1 + fund-level", "$L_1$: + fund-level", True), ("L2 + position history", "$L_2$: + position history", True),
+            ("L3 + stock characteristics (main)", "$L_3$: + stock chars (main)", True), ("L4 + realized direction (diagnostic)", "$L_4$: + realized direction$^\\dagger$", True)]
+    D = {k: pd.read_csv(ROOT / d / "framework_baselines.csv").set_index("model") for k, d in [("A", "experiments_adv"), ("M", "experiments")]}
+    N = pd.read_csv(ROOT / "experiments_adv" / "framework_nested.csv").set_index("step")
+    neg = lambda x: x.replace("-", "$-$")
+    L = [r"\begin{table}[t]",
+         r"  \caption{Where the gain over habit comes from (Form ADV; HP: hand-picked gain). Gain: points of mean per-fund accuracy over the fund-majority baseline (95\% CI resampling funds); vs.\ main: paired difference from the main model (CI resampling funds and quarters); $\Delta$LL: share of the baseline's log-loss removed by adding that information set to the previous row; AUC: within fund-quarter, buys vs.\ sells. $^\dagger$Diagnostic: realized shares from the other random half of the fund-quarter.}",
+         r"  \label{tab:decomp}", r"  \footnotesize", r"  \setlength{\tabcolsep}{1.5pt}",
+         r"  \begin{tabular}{@{}lccccc@{}}", r"    \toprule", r"    Model & Gain & vs.\ main & $\Delta$LL & AUC & HP \\", r"    \midrule"]
+    for key, name, nested in rows:
+        r = D["A"].loc[key]
+        gain = "0" if key.startswith("fund majority") else (r"\gainA{} [\gainloA, \gainhiA]" if key.startswith("L3") else neg(f"{r.gain:+.1f} [{r.gain_lo:.1f}, {r.gain_hi:.1f}]"))
+        vs = "--" if key.startswith("L3") else neg(f"{r.diff_vs_main:+.1f} [{r.diff_lo2:.1f}, {r.diff_hi2:.1f}]")
+        dll = neg(f"{N.loc[key, 'delta_pct_of_L0']:.1f}") if nested else "--"
+        hp = "0" if key.startswith("fund majority") else neg(f"{D['M'].loc[key].gain:+.1f}")
+        L.append(f"    {name} & {gain} & {vs} & {dll} & {r.within_auc:.2f} & {hp} \\\\")
+        if key.startswith("smoothed") or key.startswith("L3"):
+            L.append(r"    \midrule")
+    L += [r"    \bottomrule", r"  \end{tabular}", r"\end{table}"]
+    (TAB / "decomp.tex").write_text("\n".join(L) + "\n")
+
+
 def dgtw():
     R = pd.read_csv(ROOT / "experiments" / "rq3_dgtw.csv")
     r = R[(R["sample"] == "hand-picked hedge funds") & (R["test"] == "sells (size-momentum adjusted)")].iloc[0]
@@ -1214,7 +1272,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()

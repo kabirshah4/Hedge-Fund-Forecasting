@@ -1,21 +1,22 @@
 \begin{table}[t]
-  \caption{Decomposing the gain over habit (Form ADV; HP: hand-picked). Gain: points over the majority action; vs.\ combined: paired difference (95\% CIs resampling funds, and funds and quarters for differences); LL: log-loss improvement (\%); AUC: within fund-quarter, buys vs.\ sells. Oracle: shares from the other random half of the fund-quarter (no own label).}
+  \caption{Where the gain over habit comes from (Form ADV; HP: hand-picked gain). Gain: points of mean per-fund accuracy over the fund-majority baseline (95\% CI resampling funds); vs.\ main: paired difference from the main model (CI resampling funds and quarters); $\Delta$LL: share of the baseline's log-loss removed by adding that information set to the previous row; AUC: within fund-quarter, buys vs.\ sells. $^\dagger$Diagnostic: realized shares from the other random half of the fund-quarter.}
   \label{tab:decomp}
   \footnotesize
   \setlength{\tabcolsep}{1.5pt}
   \begin{tabular}{@{}lccccc@{}}
     \toprule
-    Information & Gain & vs.\ combined & LL & AUC & HP \\
+    Model & Gain & vs.\ main & $\Delta$LL & AUC & HP \\
     \midrule
-    Rule: past buys of the stock & -- & -- & -- & 0.52 & -- \\
-    Fund-level only & +1.6 [0.2, 3.4] & $-$1.8 [$-$3.7, $-$0.5] & 0.1 & 0.50 & +0.3 \\
-    Position history only & +2.9 [1.0, 4.9] & $-$0.6 [$-$2.1, 1.3] & 4.0 & 0.56 & +3.0 \\
-    Stock characteristics only & +0.4 [$-$1.0, 2.0] & $-$3.1 [$-$6.4, $-$0.9] & $-$4.5 & 0.50 & +0.0 \\
-    All position-level & +3.0 [1.1, 5.1] & $-$0.5 [$-$1.8, 1.4] & 4.2 & 0.56 & +3.2 \\
-    Combined (main model) & \gainA{} [\gainloA, \gainhiA] & -- & 5.8 & 0.59 & +4.1 \\
-    Two-stage (predicted direction) & +3.3 [1.4, 5.3] & $-$0.2 [$-$0.9, 0.3] & 5.8 & 0.60 & +4.2 \\
+    Habit: fund majority & 0 & $-$3.5 [$-$7.1, $-$1.8] & -- & 0.50 & 0 \\
+    Habit: Markov & +1.9 [0.3, 3.7] & $-$1.6 [$-$4.2, $-$0.6] & -- & 0.51 & +2.4 \\
+    Habit: logistic & +2.1 [0.5, 4.0] & $-$1.4 [$-$3.6, $-$0.1] & -- & 0.48 & +1.8 \\
+    Habit: fund-stock frequencies & $-$4.7 [$-$6.7, $-$2.6] & $-$8.2 [$-$10.6, $-$5.5] & -- & 0.48 & $-$3.3 \\
     \midrule
-    Oracle: + buy, sell shares & +4.6 [2.5, 6.8] & +1.1 [$-$0.4, 2.6] & 7.7 & 0.53 & +4.7 \\
+    $L_1$: + fund-level & +1.6 [0.2, 3.4] & $-$1.8 [$-$4.2, $-$0.7] & 0.1 & 0.50 & +0.3 \\
+    $L_2$: + position history & +3.4 [1.6, 5.5] & $-$0.1 [$-$0.8, 0.6] & 5.4 & 0.60 & +4.2 \\
+    $L_3$: + stock chars (main) & \gainA{} [\gainloA, \gainhiA] & -- & 0.4 & 0.59 & +4.1 \\
+    \midrule
+    $L_4$: + realized direction$^\dagger$ & +4.6 [2.5, 6.8] & +1.1 [$-$0.6, 2.3] & 1.8 & 0.53 & +4.7 \\
     \bottomrule
   \end{tabular}
 \end{table}

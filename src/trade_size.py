@@ -24,7 +24,8 @@ for name, d in SAMPLES:
     L = pd.read_parquet(ROOT / "data" / d / "labels.parquet", columns=["fund", "cusip", "period", "shares", "shares_prev_adj"])
     D = F.merge(L, on=["fund", "cusip", "period"], how="inner")
     D = D[D["shares_prev_adj"] > 0]
-    D["t"] = np.log((D["shares"] + 1) / (D["shares_prev_adj"] + 1)).clip(-3, 3)
+    CLIP = float(os.environ.get("CLIP", "3"))
+    D["t"] = np.log((D["shares"] + 1) / (D["shares_prev_adj"] + 1)).clip(-CLIP, CLIP)
     tr, va, te = D[D.period <= "2020-12-31"], D[(D.period > "2020-12-31") & (D.period <= "2021-12-31")], D[D.period > "2021-12-31"].copy()
     params = dict(objective="regression", learning_rate=0.05, num_leaves=63, min_data_in_leaf=200, feature_fraction=0.8,
                   bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, verbose=-1, seed=7)
@@ -39,5 +40,5 @@ for name, d in SAMPLES:
         rows.append({"sample": name, "rows": sub, "n": len(T), "r2_pooled": r2(T["t"], T["f"], T["b"]),
                      "spearman": T[["t", "f"]].corr("spearman").iloc[0, 1], "median_fund_r2": pf.median(),
                      "ci_low": np.percentile(bs, 2.5), "ci_high": np.percentile(bs, 97.5), "funds": len(pf)})
-O = pd.DataFrame(rows); O.to_csv(ROOT / "experiments" / ("trade_size_mf.csv" if os.environ.get("MF") == "1" else "trade_size.csv"), index=False)
+O = pd.DataFrame(rows); O.to_csv(ROOT / "experiments" / ("trade_size_mf.csv" if os.environ.get("MF") == "1" else ("trade_size.csv" if os.environ.get("CLIP", "3") == "3" else f"trade_size_clip{os.environ['CLIP']}.csv")), index=False)
 print(O.round(3).to_string(index=False))
