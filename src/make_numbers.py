@@ -847,6 +847,20 @@ def fm_paired():
     m("fmpdlotw", num(R["lo2"])); m("fmpdhitw", num(R["hi2"]))
 
 
+def _dll(d):
+    """Share of the global-frequency log-loss removed by each step (main order and alternatives)."""
+    b = pd.read_csv(ROOT / d / "framework_baselines.csv").set_index("model")["logloss"]
+    g = b["global majority"]
+    chain = ["global majority", "fund majority (paper baseline)", "L1 + fund-level", "L2a + lagged actions",
+             "L2 + position history", "L3 + stock characteristics (main)", "L4 + realized direction (diagnostic)"]
+    out = {c: 100 * (b[a] - b[c]) / g for a, c in zip(chain[:-1], chain[1:])}
+    out["rev_stock"] = 100 * (b["L1 + fund-level"] - b["R2 + stock characteristics (reversed order)"]) / g
+    out["rev_pos"] = 100 * (b["R2 + stock characteristics (reversed order)"] - b["L3 + stock characteristics (main)"]) / g
+    out["wra_first"] = 100 * (b["L1 + fund-level"] - b["P2 + weight, rank, age (position reversed)"]) / g
+    out["lags_after"] = 100 * (b["P2 + weight, rank, age (position reversed)"] - b["L2 + position history"]) / g
+    return out
+
+
 def roadmap():
     E = ROOT / "experiments"
     for k, b in [("A", "adv"), ("M", "main")]:
@@ -858,14 +872,13 @@ def roadmap():
         O = pd.read_csv(ROOT / d / "heldout_funds.csv").set_index("comparison")
         r = O.loc["unseen-fund model vs own-fund majority (reference)"]; m(f"unseen{k}", num(r["mean"], sign=True)); m(f"unseenlo{k}", num(r["lo"])); m(f"unseenhi{k}", num(r["hi"]))
         r = O.loc["unseen minus known"]; m(f"unkn{k}", num(r["mean"], sign=True)); m(f"unknlo{k}", num(r["lo"])); m(f"unknhi{k}", num(r["hi"]))
-        N0 = pd.read_csv(ROOT / d / "framework_nested.csv"); N = N0[N0["order"] == "main"].set_index("step"); NR = N0[N0["order"] == "reversed"].set_index("step")
-        m(f"dllrevstock{k}", num(NR.loc["R2 + stock characteristics (reversed order)", "delta_pct_of_L0"])); m(f"dllrevpos{k}", num(NR.loc["L3 + stock characteristics (main)", "delta_pct_of_L0"]))
-        m(f"dlllags{k}", num(N.loc["L2a + lagged actions", "delta_pct_of_L0"]))
-        NP = N0[N0["order"] == "position reversed"].set_index("step")
-        m(f"dllwrafirst{k}", num(NP.loc["P2 + weight, rank, age (position reversed)", "delta_pct_of_L0"])); m(f"dlllagsafter{k}", num(NP.loc["L2 + position history", "delta_pct_of_L0"]))
+        Dl = _dll(d)
+        m(f"dllfund{k}", num(Dl["fund majority (paper baseline)"])); m(f"dllone{k}", num(Dl["L1 + fund-level"]))
+        m(f"dlllags{k}", num(Dl["L2a + lagged actions"])); m(f"dlltwo{k}", num(Dl["L2 + position history"]))
+        m(f"dllthree{k}", num(Dl["L3 + stock characteristics (main)"])); m(f"dllfour{k}", num(Dl["L4 + realized direction (diagnostic)"]))
+        m(f"dllrevstock{k}", num(Dl["rev_stock"])); m(f"dllrevpos{k}", num(Dl["rev_pos"]))
+        m(f"dllwrafirst{k}", num(Dl["wra_first"])); m(f"dlllagsafter{k}", num(Dl["lags_after"]))
         ER = pd.read_csv(ROOT / d / "framework_errors.csv").iloc[0]; m(f"errswap{k}", num(100 * ER["buy_sell_swaps"], 0))
-        for st, a in [("L1 + fund-level", "one"), ("L2 + position history", "two"), ("L3 + stock characteristics (main)", "three"), ("L4 + realized direction (diagnostic)", "four")]:
-            m(f"dll{a}{k}", num(N.loc[st, "delta_pct_of_L0"]))
         Bf = pd.read_csv(ROOT / d / "framework_baselines.csv").set_index("model")
         m(f"bestbase{k}", num(Bf.loc[["Markov (fund x last action)", "logistic (fund + last action)", "smoothed fund-stock (alpha=5)"], "gain"].max(), sign=True))
     S = pd.read_csv(E / "synthetic_framework.csv", keep_default_na=False).groupby("mechanism").mean(numeric_only=True)
@@ -878,25 +891,25 @@ def roadmap():
 
 
 def framework_table():
-    rows = [("fund majority (paper baseline)", "Habit: fund majority", False), ("Markov (fund x last action)", "Habit: Markov", False),
+    rows = [("global majority", "Global class frequencies", False), ("fund majority (paper baseline)", "Habit: fund majority", True), ("Markov (fund x last action)", "Habit: Markov", False),
             ("logistic (fund + last action)", "Habit: logistic", False),
             ("smoothed fund-stock (alpha=5)", "Habit: fund-stock frequencies", False),
             ("L1 + fund-level", "$L_1$: + fund-level", True), ("L2a + lagged actions", "$L_2$: + past actions", True),
             ("L2 + position history", "$L_3$: + weight, rank, age", True),
             ("L3 + stock characteristics (main)", "$L_4$: + stock chars (main)", True), ("L4 + realized direction (diagnostic)", "$L_5$: + realized direction$^\\dagger$", True)]
     D = {k: pd.read_csv(ROOT / d / "framework_baselines.csv").set_index("model") for k, d in [("A", "experiments_adv"), ("M", "experiments")]}
-    N = pd.read_csv(ROOT / "experiments_adv" / "framework_nested.csv"); N = N[N["order"] == "main"].set_index("step")
+    Dl = _dll("experiments_adv")
     neg = lambda x: x.replace("-0.0]", "0.0]").replace("-", "$-$")
     L = [r"\begin{table}[t]",
-         r"  \caption{Where the gain over habit comes from (Form ADV; HP: hand-picked gain). Gain: points of mean per-fund accuracy over the fund-majority baseline (95\% CI resampling funds); vs.\ main: paired difference from the main model (CI resampling funds and quarters); $\Delta$LL: share of the baseline's log-loss removed by adding that information set to the previous row; AUC: within fund-quarter, buys vs.\ sells. $^\dagger$Diagnostic: realized shares from the other random half of the fund-quarter.}",
+         r"  \caption{Where the gain over habit comes from (Form ADV; HP: hand-picked gain). Gain: points of mean per-fund accuracy over the fund-majority baseline (95\% CI resampling funds); vs.\ main: paired difference from the main model (CI resampling funds and quarters); $\Delta$LL: share of global-frequency log-loss removed by each step; AUC: within fund-quarter, buys vs.\ sells. $^\dagger$Diagnostic: realized shares from the other random half of the fund-quarter; its AUC is within halves, not comparable.}",
          r"  \label{tab:decomp}", r"  \footnotesize", r"  \setlength{\tabcolsep}{1.5pt}",
          r"  \begin{tabular}{@{}lccccc@{}}", r"    \toprule", r"    Model & Gain & vs.\ main & $\Delta$LL & AUC & HP \\", r"    \midrule"]
     for key, name, nested in rows:
         r = D["A"].loc[key]
-        gain = "0" if key.startswith("fund majority") else (r"\gainA{} [\gainloA, \gainhiA]" if key.startswith("L3") else neg(f"{r.gain:+.1f} [{r.gain_lo:.1f}, {r.gain_hi:.1f}]"))
+        gain = neg(f"{r.gain:+.1f}") if key == "global majority" else "0" if key.startswith("fund majority") else (r"\gainA{} [\gainloA, \gainhiA]" if key.startswith("L3") else neg(f"{r.gain:+.1f} [{r.gain_lo:.1f}, {r.gain_hi:.1f}]"))
         vs = "--" if key.startswith("L3") else neg(f"{r.diff_vs_main:+.1f} [{r.diff_lo2:.1f}, {r.diff_hi2:.1f}]")
-        dll = neg(f"{N.loc[key, 'delta_pct_of_L0']:.1f}") if nested else "--"
-        hp = "0" if key.startswith("fund majority") else neg(f"{D['M'].loc[key].gain:+.1f}")
+        dll = neg(f"{Dl[key]:.1f}") if nested else "--"
+        hp = neg(f"{D['M'].loc[key].gain:+.1f}") if key == "global majority" else "0" if key.startswith("fund majority") else neg(f"{D['M'].loc[key].gain:+.1f}")
         L.append(f"    {name} & {gain} & {vs} & {dll} & {r.within_auc:.2f} & {hp} \\\\")
         if key.startswith("smoothed") or key.startswith("L3"):
             L.append(r"    \midrule")

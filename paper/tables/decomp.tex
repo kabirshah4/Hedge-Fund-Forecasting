@@ -1,5 +1,5 @@
 \begin{table}[t]
-  \caption{Where the gain over habit comes from (Form ADV; HP: hand-picked gain). Gain: points of mean per-fund accuracy over the fund-majority baseline (95\% CI resampling funds); vs.\ main: paired difference from the main model (CI resampling funds and quarters); $\Delta$LL: share of the baseline's log-loss removed by adding that information set to the previous row; AUC: within fund-quarter, buys vs.\ sells. $^\dagger$Diagnostic: realized shares from the other random half of the fund-quarter.}
+  \caption{Where the gain over habit comes from (Form ADV; HP: hand-picked gain). Gain: points of mean per-fund accuracy over the fund-majority baseline (95\% CI resampling funds); vs.\ main: paired difference from the main model (CI resampling funds and quarters); $\Delta$LL: share of global-frequency log-loss removed by each step; AUC: within fund-quarter, buys vs.\ sells. $^\dagger$Diagnostic: realized shares from the other random half of the fund-quarter; its AUC is within halves, not comparable.}
   \label{tab:decomp}
   \footnotesize
   \setlength{\tabcolsep}{1.5pt}
@@ -7,15 +7,16 @@
     \toprule
     Model & Gain & vs.\ main & $\Delta$LL & AUC & HP \\
     \midrule
-    Habit: fund majority & 0 & $-$3.5 [$-$6.1, $-$1.4] & -- & 0.50 & 0 \\
+    Global class frequencies & +0.4 & $-$3.1 [$-$5.7, $-$0.9] & -- & 0.50 & +0.0 \\
+    Habit: fund majority & 0 & $-$3.5 [$-$6.1, $-$1.4] & 4.5 & 0.50 & 0 \\
     Habit: Markov & +1.9 [0.3, 3.7] & $-$1.6 [$-$3.0, $-$0.4] & -- & 0.51 & +2.4 \\
     Habit: logistic & +2.1 [0.5, 4.0] & $-$1.4 [$-$2.9, 0.0] & -- & 0.48 & +1.8 \\
     Habit: fund-stock frequencies & $-$4.7 [$-$6.7, $-$2.6] & $-$8.2 [$-$10.6, $-$5.8] & -- & 0.48 & $-$3.3 \\
     \midrule
     $L_1$: + fund-level & +1.6 [0.2, 3.4] & $-$1.8 [$-$3.4, $-$0.5] & 0.1 & 0.50 & +0.3 \\
-    $L_2$: + past actions & +2.4 [0.8, 4.3] & $-$1.1 [$-$2.0, $-$0.1] & 2.5 & 0.55 & +2.9 \\
-    $L_3$: + weight, rank, age & +3.4 [1.6, 5.5] & $-$0.1 [$-$0.7, 0.7] & 2.8 & 0.60 & +4.2 \\
-    $L_4$: + stock chars (main) & \gainA{} [\gainloA, \gainhiA] & -- & 0.4 & 0.59 & +4.1 \\
+    $L_2$: + past actions & +2.4 [0.8, 4.3] & $-$1.1 [$-$2.0, $-$0.1] & 2.4 & 0.55 & +2.9 \\
+    $L_3$: + weight, rank, age & +3.4 [1.6, 5.5] & $-$0.1 [$-$0.7, 0.7] & 2.7 & 0.60 & +4.2 \\
+    $L_4$: + stock chars (main) & \gainA{} [\gainloA, \gainhiA] & -- & 0.3 & 0.59 & +4.1 \\
     \midrule
     $L_5$: + realized direction$^\dagger$ & +4.6 [2.5, 6.8] & +1.1 [$-$0.3, 2.8] & 1.8 & 0.61 & +4.7 \\
     \bottomrule

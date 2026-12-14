@@ -334,3 +334,8 @@ Caveat to report: partial replication, coverage = funds surviving split + matchi
 - 2026-12-14 11:34 Codex literature research (read-only, web): 6 suggestions + AlphaLeak DOI; all 7 DOIs verified on Crossref. Added 4 (Du et al. 2024 RoF; Williamson et al. 2023 JASA; Akepanidtaworn et al. 2023 JF; Etula et al. 2020 RFS) + AlphaLeak DOI 10.1145/3858063.3858725. Zhong et al. DOI not yet available. Related work compressed to fit 8pp. 0 undefined, 0 overfull, anon 0.
 - 2026-12-14 11:43 Codex terminal review read from ~/.codex session log (6/10). PRE-SPEC: reversed position order (weight/rank/age before past actions) added to framework; all reported.
 - 2026-12-14 11:49 Codex-terminal review fixes: position-reversed order (ADV: weight/rank/age first 4.0%, then past actions 1.3%; HP 4.0/0.5) -> 'the two overlap'; oracle variants labelled (Table 4 buy share; Table 2 buy+sell); advance groups' gains reported; RQ3 tradability limited to tested portfolios; decomposition = prediction not decision process. Dropped Akepanidtaworn cite for space. 8pp, 0 undefined, 0 overfull, anon 0, tests 6/6.
+
+## 2026-12-14 Codex 6/10 quick fixes
+- Table 2 now starts at global class frequencies; ΔLL = share of global-frequency log-loss removed per step (fund habit 4.5%, past actions 2.4%, weight/rank/age 2.7%, stock chars 0.3%). Descriptive rebasing, no new tests.
+- Long-only bound labelled as 90% equivalence bound; oracle AUC flagged as within-half (not comparable); RQ3 "is size and momentum exposure" -> "consistent with".
+- Trimmed LSTM-tuned aside and one repeated discussion sentence to keep 8 pages.
