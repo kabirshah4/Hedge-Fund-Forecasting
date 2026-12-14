@@ -141,7 +141,10 @@ def main():
         if acc > best_acc:
             best_acc, best_state = acc, {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
     net.load_state_dict(best_state)
-    g, lo, hi = gain_ci(T[te], predict(net, X[ite], F[ite]), maj)
+    pte = predict(net, X[ite], F[ite])
+    pd.DataFrame({"fund": T.loc[te, "fund"].to_numpy(), "q": T.loc[te, "q"].to_numpy(), "y": y[te], "pred": pte, "maj": maj}).to_parquet(
+        EXP / args.out.replace(".csv", "_preds.parquet"), index=False)
+    g, lo, hi = gain_ci(T[te], pte, maj)
     out.append({"variant": "end-to-end fine-tuned encoder + classifier head + fund", "gain_points": g, "ci_low": lo, "ci_high": hi})
     print(out[-1], flush=True)
     R = pd.DataFrame(out)

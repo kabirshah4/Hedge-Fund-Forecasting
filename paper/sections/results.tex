@@ -16,7 +16,7 @@ For the average hand-picked fund, habit gets \dhab\% of positions right, public 
 LightGBM raises mean per-fund accuracy from \baseM\% for each fund's majority
 action to \lgbM\%, a gain of \gainM{} points [\gainloM, \gainhiM] ([\twowayloM, \twowayhiM] also resampling quarters). The gain appears
 in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
-\dmtminall$ in the other samples). The model class matters little: logistic regression reaches \logitM\%, and an LSTM over each position's last eight quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\% (\lstmsw\% tuned). Table~\ref{tab:decomp} decomposes the gain. Fund-level information adds little beyond the majority action; the fund's own history with each stock carries almost all of it; stock characteristics add nothing. Giving the model the fund's realized buy and sell shares raises accuracy sharply but leaves the within-fund-quarter AUC unchanged: knowing the direction fixes \emph{which way}, not \emph{which stocks}. The predictable part is habit at the position level.
+\dmtminall$ in the other samples). The model class matters little: logistic regression reaches \logitM\%, and an LSTM over each position's last eight quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\% (\lstmsw\% tuned). Table~\ref{tab:decomp} decomposes the gain. Fund-level information adds little beyond the majority action; the fund's own history with each stock carries almost all of it; stock characteristics add nothing. Predicting the fund's direction from its history first (two-stage) adds nothing; giving the model its realized buy share, or buy and sell shares, raises accuracy sharply but leaves the within-fund-quarter AUC unchanged: knowing the direction fixes \emph{which way}, not \emph{which stocks}. The predictable part is habit at the position level.
 
 \input{tables/decomp}
 
@@ -30,7 +30,7 @@ in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
 \emph{Where the gain sits} (Figure~\ref{fig:rq1}):
 \begin{itemize}
   \item \emph{In funds without a habit.} The median fund gains \medgainA{} points; the \nlowbaseA{} Form ADV funds without a dominant action gain \gainlowbaseA, the rest \gainrestA{} [\gainrestloA, \gainresthiA].
-  \item \emph{Visible in advance.} Funds with no action above half of their training labels gain \exdiffA{} [\exdiffloA, \exdiffhiA] more in the test period (Form ADV; hand-picked not significant; specified before testing).
+  \item \emph{Visible in advance.} Funds with no action above half of their training labels gain \exdiffA{} [\exdiffloA, \exdiffhiA] more in the test period (Form ADV; hand-picked not significant; specified before testing). It holds for error reduction, which has no room-to-improve effect (appendix).
   \item \emph{Also in large trades.} On trades above $\pm25\%$ hedge funds keep \largecellA{} (Form ADV; hand-picked \largecellM); long-only managers (\largecellL) and mutual funds (\largecellN) lose it, so theirs lies in small trims and adds.
   \item \emph{In trade size too.} LightGBM explains \tsrA\% of the out-of-sample variance of log share changes (clipped at $\pm3$, exits included) beyond each fund's median change (Form ADV).
 \end{itemize}
@@ -88,7 +88,7 @@ bounds, not as equivalence.
 \begin{itemize}
   \item \emph{No single factor.} Moving our setting toward theirs one factor at a time (Figure~\ref{fig:gap}) changes accuracy by at most a few points: model class, protocol, history, period, fund-level data, firm characteristics, label noise, foundation models, universe size.
   \item \emph{An oracle diagnostic (not a bound).} Even told each N-PORT fund's actual direction, LightGBM reaches only \gaporacle\%; 71\% requires knowing which stocks a fund trades.
-  \item \emph{A public rebuild.} With \repfunds{} mutual funds from \repfirst{} (Section~\ref{sec:data}) and their labels and protocol, the per-fund LSTM reaches \replstm\% against \repbase\% for habit (pooled LightGBM \reppool\%; without \repnoisy{} noisy funds \repcleanlstm\%).
+  \item \emph{A public rebuild.} With \repfunds{} mutual funds from \repfirst{} (Section~\ref{sec:data}) and their labels and protocol, the per-fund LSTM reaches \replstm\% against \repbase\% for habit (pooled LightGBM \reppool\%; without \repnoisy{} noisy funds \repcleanlstm\%); match rates do not explain it (appendix).
 \end{itemize}
 We could not reproduce 71\% with public data. By a rule set before the rebuild (56--62\%), the result is consistent with a difference in construction rather than period or fund type, but factors were varied one at a time, and three differences remain untested: their Morningstar holdings and fund coverage, their feature set, which we did not rebuild, and interactions between factors.
 
@@ -129,15 +129,6 @@ and does not replicate in the other samples. DGTW-style matching (adding book-to
 
 \emph{Longer history} (from 2008, \lqnM{} quarters): hand-picked funds' unpredicted trades earn \lqsM\% to \lqbM\% after matching ($t \approx \lqtsM$), but not Form ADV or long-only funds; the list is chosen with hindsight, and treating missing prices as delistings reverses the sign. No robust effect.
 
-\emph{Other tests.} The stock-level spread and
-sorts on the model's probability show no edge in any sample (block bootstrap
-$p \geq \bootminother$); within fund-quarters, no spread is significant ($p \geq \wsminp$); and \rqthreesig{}
-of 24 calendar-time factor regressions reach $|t| \geq 1.96$, about what
-chance gives. Specified before testing: less predictable funds do not earn more the next year ($p=\skillp$ hand-picked; all Holm-adjusted $p \geq \skillpholm$).
+\emph{Other tests.} Sorts on the model's probability, within-fund-quarter spreads and 24 calendar-time factor regressions show no edge beyond chance (online appendix). Specified before testing: less predictable funds do not earn more the next year ($p=\skillp$ hand-picked; all Holm-adjusted $p \geq \skillpholm$).
 
-\emph{Power} (3-month calendar-time alphas, the unit of the 0.32\% per month in~\cite{cohen2026mimicking}). Trade-level spreads could detect
-\trademdelo--\trademdehi\% per month with 80\% power, so an effect of that
-size in trades would likely have shown. The stock-level spread would need
-\stockmdeM\%, and its interval for the Form ADV funds ([\stockciloA,
-\stockcihiA]) contains 0.32\%, so across stocks a mutual-fund-sized effect
-cannot be ruled out.
+\emph{Power.} Trade-level spreads could detect \trademdelo--\trademdehi\% per month (80\% power); the stock-level interval for Form ADV funds ([\stockciloA, \stockcihiA]) contains the 0.32\% per month of~\cite{cohen2026mimicking}, so a mutual-fund-sized effect across stocks cannot be ruled out.

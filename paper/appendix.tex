@@ -82,7 +82,13 @@ signal. Rerunning on the long-history predictions gives the same conclusion
 
 \paragraph{Aggregation and book context.} Multi-strategy and quant firms, whose 13F mixes many books, gain no less than single-book firms, other things equal (\aggM{} [\agglo, \agghi]). Giving LightGBM each position's rank within the fund's whole book and the book's return and concentration changes the gain by \bookdiffA{} [\bookdiffloA, \bookdiffhiA] (Form ADV) and \bookdiffM{} [\bookdiffloM, \bookdiffhiM] (hand-picked).
 
+\paragraph{Concentration and normalized gains.} Regressing each fund's error reduction, $(\text{acc}_{\text{model}}-\text{acc}_{\text{habit}})/(1-\text{acc}_{\text{habit}})$, on its training majority-class share gives \concerA{} points per 10 points of share [\concerloA, \concerhiA] (Form ADV; $p=\concerpA$), \concercA{} [\concercloA, \concerchiA] with controls for class entropy, log positions and training history; for log-loss improvement \concllA{} [\concllloA, \concllhiA] without and \concllcA{} with controls. Hand-picked: \concerM{} ($p=\concerpM$).
+
+\paragraph{Replication: unmatched rows.} The median fund's N-Q rows match CUSIPs at \mrmedian\%. Match rate is unrelated to the gain on our split (Spearman \mrrho, $p=\mrp$); the \mrnhi{} funds matched at 90\% or more gain \mrgainhi{} against \mrgainlo{} for the rest (difference \mrdiff{} [\mrdifflo, \mrdiffhi]).
+
 \paragraph{Long-history returns.} On rolling predictions (hand-picked funds from 2008, \lqnM{} quarters; Form ADV and long-only from 2013, \lqnA{} quarters), size--momentum-matched spreads for unpredicted sells and buys are \lqsM\% ($t=\lqtsM$) and \lqbM\% ($t=\lqtbM$) for hand-picked funds, \lqsA\% ($t=\lqtsA$) and \lqbA\% ($t=\lqtbA$) for Form ADV funds, and \lqsL\% and \lqbL\% for long-only managers. Treating missing prices as delistings at $-30\%$ gives \lqdlsM\% and \lqdlbM\% (hand-picked), \lqdlsA\% and \lqdlbA\% (Form ADV).
+
+\paragraph{Other return tests.} The stock-level spread and sorts on the model's probability show no edge in any sample (block bootstrap $p \geq \bootminother$); within fund-quarters, no spread is significant ($p \geq \wsminp$); \rqthreesig{} of 24 calendar-time factor regressions reach $|t| \geq 1.96$.
 
 \paragraph{Stress periods.} Gain in stress minus calm quarters:
 \regdiffM{} [\regloM, \reghiM] (hand-picked), \regdiffA{} [\regloA, \reghiA]

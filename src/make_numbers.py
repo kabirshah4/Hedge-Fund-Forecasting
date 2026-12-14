@@ -798,24 +798,41 @@ def e2e_rand():
 def decomp_table():
     rows = [("habit-only", "Fund-level only"), ("position history", "Position history only"),
             ("stock characteristics", "Stock characteristics only"), ("selection-only", "All position-level"),
-            ("combined", "Combined (main model)"), ("oracle", "Oracle (+ realized shares)")]
+            ("combined", "Combined (main model)"), ("two-stage", "Two-stage: + predicted direction"),
+            ("oracle buy share", "Oracle: + realized buy share"), ("oracle", "Oracle: + buy and sell shares")]
     D = {k: pd.read_csv(ROOT / d / "decomposition.csv").set_index("config") for k, d in [("A", "experiments_adv"), ("M", "experiments")]}
     def cell(k, c, col, fmt):
         R = D[k]
         return fmt(R.loc[c]) if c in R.index else "--"
     g = lambda r: f"{r['gain']:+.1f} [{r['gain_lo']:.1f}, {r['gain_hi']:.1f}]".replace("-", "$-$")
     L = [r"\begin{table}[t]",
-         r"  \caption{Decomposing the gain over habit (Form ADV; HP: hand-picked gain). Position history: the fund's past actions on the stock, holding age, weight, rank; stock characteristics: returns, momentum, size, peers. Gain: points over the majority action; vs.\ combined: paired difference from the main model (fund-resampled 95\% CIs); LL: log-loss improvement (\%); AUC: within fund-quarter, buys vs.\ sells. The oracle is a diagnostic, not a bound.}",
+         r"  \caption{Decomposing the gain over habit (Form ADV; HP: hand-picked gain). Position history: the fund's past actions on the stock, holding age, weight, rank; stock characteristics: returns, momentum, size, peers; two-stage: adds the fund's buy share predicted from fund-level history. Gain: points over the majority action (95\% CI resampling funds); vs.\ combined: paired difference from the main model (95\% CI resampling funds and quarters jointly); LL: log-loss improvement (\%); AUC: within fund-quarter, buys vs.\ sells. Oracles are diagnostics, not bounds.}",
          r"  \label{tab:decomp}", r"  \footnotesize", r"  \setlength{\tabcolsep}{1.5pt}",
          r"  \begin{tabular}{@{}lccccc@{}}", r"    \toprule", r"    Information & Gain & vs.\ combined & LL & AUC & HP \\", r"    \midrule"]
     for c, name in rows:
-        dv = lambda r: "--" if abs(r['diff_vs_comb']) < 1e-12 else f"{r['diff_vs_comb']:+.1f} [{r['diff_lo']:.1f}, {r['diff_hi']:.1f}]".replace("-", "$-$")
-        L.append(f"    {name} & {cell('A', c, 'gain', g)} & {cell('A', c, 'd', dv)} & {cell('A', c, 'll', lambda r: f'{r.ll_skill_pct:.1f}'.replace('-', '$-$'))} & "
+        dv = lambda r: "--" if abs(r['diff_vs_comb']) < 1e-12 else f"{r['diff_vs_comb']:+.1f} [{r['diff_lo2']:.1f}, {r['diff_hi2']:.1f}]".replace("-", "$-$")
+        gc = r"\gainA{} [\gainloA, \gainhiA]" if c == "combined" else cell('A', c, 'gain', g)
+        L.append(f"    {name} & {gc} & {cell('A', c, 'd', dv)} & {cell('A', c, 'll', lambda r: f'{r.ll_skill_pct:.1f}'.replace('-', '$-$'))} & "
                  f"{cell('A', c, 'auc', lambda r: f'{r.within_auc:.2f}')} & {cell('M', c, 'gain', lambda r: f'{r.gain:+.1f}'.replace('-', '$-$'))} \\\\")
-        if c == "combined":
+        if c == "two-stage":
             L.append(r"    \midrule")
     L += [r"    \bottomrule", r"  \end{tabular}", r"\end{table}"]
     (TAB / "decomp.tex").write_text("\n".join(L) + "\n")
+
+
+def conc_match():
+    for k, d in [("M", "experiments"), ("A", "experiments_adv")]:
+        C = pd.read_csv(ROOT / d / "concentration_test.csv")
+        for dep, a in [("err_red", "er"), ("ll_imp", "ll")]:
+            for ctrl, b in [("none", ""), ("entropy+logn+hist_q", "c")]:
+                r = C[(C.dep == dep) & (C.controls == ctrl)].iloc[0]
+                m(f"conc{a}{b}{k}", num(r["coef_per_10pp"], sign=True)); m(f"conc{a}{b}lo{k}", num(r["lo"])); m(f"conc{a}{b}hi{k}", num(r["hi"]))
+                m(f"conc{a}{b}p{k}", num(r["p"], 2))
+    S = pd.read_csv(ROOT / "experiments_nqv2_long" / "match_sensitivity.csv").iloc[0]
+    R = pd.read_csv(ROOT / "experiments_nqv2_long" / "match_rate_by_fund.csv")
+    m("mrmedian", num(100 * R.match_rate.median(), 0)); m("mrrho", num(S["rho_gain"], 2)); m("mrp", num(S["p_rho"], 2))
+    m("mrnhi", str(int(S["n_hi"]))); m("mrgainhi", num(S["gain_hi"], sign=True)); m("mrgainlo", num(S["gain_lo"], sign=True))
+    m("mrdiff", num(S["diff"], sign=True)); m("mrdifflo", num(S["diff_lo"])); m("mrdiffhi", num(S["diff_hi"]))
 
 
 def dgtw():
@@ -1193,7 +1210,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()

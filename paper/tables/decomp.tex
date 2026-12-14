@@ -1,5 +1,5 @@
 \begin{table}[t]
-  \caption{Decomposing the gain over habit (Form ADV; HP: hand-picked gain). Position history: the fund's past actions on the stock, holding age, weight, rank; stock characteristics: returns, momentum, size, peers. Gain: points over the majority action; vs.\ combined: paired difference from the main model (fund-resampled 95\% CIs); LL: log-loss improvement (\%); AUC: within fund-quarter, buys vs.\ sells. The oracle is a diagnostic, not a bound.}
+  \caption{Decomposing the gain over habit (Form ADV; HP: hand-picked gain). Position history: the fund's past actions on the stock, holding age, weight, rank; stock characteristics: returns, momentum, size, peers; two-stage: adds the fund's buy share predicted from fund-level history. Gain: points over the majority action (95\% CI resampling funds); vs.\ combined: paired difference from the main model (95\% CI resampling funds and quarters jointly); LL: log-loss improvement (\%); AUC: within fund-quarter, buys vs.\ sells. Oracles are diagnostics, not bounds.}
   \label{tab:decomp}
   \footnotesize
   \setlength{\tabcolsep}{1.5pt}
@@ -7,13 +7,15 @@
     \toprule
     Information & Gain & vs.\ combined & LL & AUC & HP \\
     \midrule
-    Fund-level only & +1.6 [0.2, 3.4] & $-$1.8 [$-$3.0, $-$0.8] & 0.1 & 0.50 & +0.3 \\
-    Position history only & +2.9 [1.0, 4.9] & $-$0.6 [$-$1.7, 0.4] & 4.0 & 0.56 & +3.0 \\
-    Stock characteristics only & +0.4 [$-$1.0, 2.0] & $-$3.1 [$-$5.1, $-$1.3] & $-$4.5 & 0.50 & +0.0 \\
-    All position-level & +3.0 [1.1, 5.1] & $-$0.5 [$-$1.6, 0.5] & 4.2 & 0.56 & +3.2 \\
-    Combined (main model) & +3.5 [1.6, 5.5] & -- & 5.8 & 0.59 & +4.1 \\
+    Fund-level only & +1.6 [0.2, 3.4] & $-$1.8 [$-$3.7, $-$0.5] & 0.1 & 0.50 & +0.3 \\
+    Position history only & +2.9 [1.0, 4.9] & $-$0.6 [$-$2.1, 1.3] & 4.0 & 0.56 & +3.0 \\
+    Stock characteristics only & +0.4 [$-$1.0, 2.0] & $-$3.1 [$-$6.4, $-$0.9] & $-$4.5 & 0.50 & +0.0 \\
+    All position-level & +3.0 [1.1, 5.1] & $-$0.5 [$-$1.8, 1.4] & 4.2 & 0.56 & +3.2 \\
+    Combined (main model) & \gainA{} [\gainloA, \gainhiA] & -- & 5.8 & 0.59 & +4.1 \\
+    Two-stage: + predicted direction & +3.3 [1.4, 5.3] & $-$0.2 [$-$0.9, 0.3] & 5.8 & 0.60 & +4.2 \\
     \midrule
-    Oracle (+ realized shares) & +10.9 [8.1, 13.9] & +7.4 [5.3, 9.7] & 9.7 & 0.59 & +9.5 \\
+    Oracle: + realized buy share & +7.3 [4.9, 9.7] & +3.8 [2.4, 7.0] & 8.5 & 0.59 & +6.9 \\
+    Oracle: + buy and sell shares & +10.9 [8.1, 13.9] & +7.4 [5.6, 12.2] & 9.7 & 0.59 & +9.5 \\
     \bottomrule
   \end{tabular}
 \end{table}

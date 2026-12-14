@@ -6,12 +6,12 @@ data from 2013 to 2026 predicts the buy, hold, or sell action on each existing
 position for hedge funds, long-only managers, and mutual funds. Three findings
 stand out. First, hedge fund trades are predictable mainly from habit: for 99 hedge funds
 selected by rule (69 active in the test period), gradient boosting beats each fund's own majority action by \gainA{} points of mean
-per-fund accuracy (\activegainA{} once each change is measured relative to the fund's median change, removing flow-like scaling), but the median fund gains nothing; the gain sits in the \nlowbaseA{} funds with no dominant action (\gainlowbaseA{} points against \gainrestA{} for the rest), a group partly visible in the training data. Public features also explain \tsrA\% of the variance of trade size. Second, which stocks a
+per-fund accuracy (\activegainA{} once each change is measured relative to the fund's median change, removing flow-like scaling), but the median fund gains nothing; the gain sits in the \nlowbaseA{} funds with no dominant action (\gainlowbaseA{} points against \gainrestA{} for the rest), a group partly visible in the training data. Public features also explain \tsrA\% of the out-of-sample variance of (clipped) log share changes beyond each fund's median change. Second, which stocks a
 fund trades is barely predictable (within-fund-quarter AUC \selcombA{}), and individual
 mutual funds in our pipeline are as far from 71\% as hedge funds; neither any
 factor we vary nor a public rebuild of their setting (\repfunds{} funds from
 \repfirst{}: \replstm\% vs.\ \repbase\% for habit) closes that gap. Third, foundation models, whether zero-shot,
-fine-tuned, or used as features, and news add little beyond gradient boosting.
+fine-tuned, or used as features, and news did not improve on gradient boosting in our tests.
 In the window before each filing becomes public, the predictions are not profitable to trade, and over \rqthreequartersM{} quarters unpredicted trades show no detectable extra return. Planted-rule tests show
 the pipeline would have found strong signals of the kinds tested.
 \end{abstract}
