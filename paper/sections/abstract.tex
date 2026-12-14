@@ -6,7 +6,7 @@ data from 2013 to 2026 predicts the buy, hold, or sell action on each existing
 position for hedge funds, long-only managers, and mutual funds. Three findings
 stand out. First, hedge fund trades are predictable mainly from habit: for 99 hedge funds
 selected by rule, gradient boosting beats each fund's own majority action by \gainA{} points of mean
-per-fund accuracy (\activegainA{} once each change is measured relative to the fund's median change, removing flow-like scaling), but the median fund gains nothing; the gain sits in funds with no dominant action, which their training data already reveal. Trade size is more predictable than direction (\tsrA\% of variance for Form ADV funds). Second, which stocks a
+per-fund accuracy (\activegainA{} once each change is measured relative to the fund's median change, removing flow-like scaling), but the median fund gains nothing; the gain sits in the \nlowbaseA{} funds with no dominant action (\gainlowbaseA{} points against \gainrestA{} for the rest), which their training data already reveal. Trade size is more predictable than direction (\tsrA\% of variance for Form ADV funds). Second, which stocks a
 fund trades is barely predictable (within-fund AUC \wauc{}), and individual
 mutual funds in our pipeline are as far from 71\% as hedge funds; neither any
 factor we vary nor a public rebuild of their setting (\repfunds{} funds from

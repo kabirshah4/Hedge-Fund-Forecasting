@@ -131,10 +131,11 @@ Against the average stock, hand-picked sells do show \pdsellsM\% ($t = \pdsellst
 robust to how missing prices are filled, but this is size and momentum exposure
 and does not replicate in the other samples. DGTW-style matching (adding book-to-market) shrinks it to \dgtwsellsM\% ($t=\dgtwsellstM$; all $|t|\le\dgtwmaxt$).
 
+\emph{Longer history} (from 2008, \lqnM{} quarters): hand-picked funds' unpredicted trades earn \lqsM\% to \lqbM\% after matching ($t \approx \lqtsM$), but not Form ADV or long-only funds; the list is chosen with hindsight, and treating missing prices as delistings reverses the sign. No robust effect.
+
 \emph{Other tests.} The stock-level spread and
 sorts on the model's probability show no edge in any sample (block bootstrap
-$p \geq \bootminother$); within fund-quarters, no spread is significant ($p \geq \wsminp$); a fund's predictability is unrelated to its trades'
-payoff (rank correlation \mgrrhoM{} [\mgrloM, \mgrhiM]); and \rqthreesig{}
+$p \geq \bootminother$); within fund-quarters, no spread is significant ($p \geq \wsminp$); and \rqthreesig{}
 of 24 calendar-time factor regressions reach $|t| \geq 1.96$, about what
 chance gives. Specified before testing: less predictable funds do not earn more the next year ($p=\skillp$ hand-picked; all Holm-adjusted $p \geq \skillpholm$).
 

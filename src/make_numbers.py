@@ -765,6 +765,17 @@ def e2e_adv():
     m("eetwoeA", num(R["gain_points"], sign=True)); m("eetwoeloA", num(R["ci_low"])); m("eetwoehiA", num(R["ci_high"]))
 
 
+def rq3_long():
+    D = pd.read_csv(ROOT / "experiments" / "rq3_long.csv").set_index(["sample", "test"])
+    for k, n in [("M", "hand-picked hedge funds"), ("A", "Form ADV hedge funds"), ("L", "long-only managers")]:
+        for side, a in [("sells", "s"), ("buys", "b")]:
+            r = D.loc[(n, f"{side} (size-momentum adjusted)")]
+            m(f"lq{a}{k}", num(r["mean_pct"], 2, sign=True)); m(f"lqt{a}{k}", num(r["t"], 1))
+            r = D.loc[(n, f"{side} (missing = delisted, -30%)")]
+            m(f"lqdl{a}{k}", num(r["mean_pct"], 2, sign=True))
+        m(f"lqn{k}", str(int(D.loc[(n, "sells"), "quarters"])))
+
+
 def dgtw():
     R = pd.read_csv(ROOT / "experiments" / "rq3_dgtw.csv")
     r = R[(R["sample"] == "hand-picked hedge funds") & (R["test"] == "sells (size-momentum adjusted)")].iloc[0]
@@ -1140,7 +1151,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()
