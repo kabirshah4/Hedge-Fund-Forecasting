@@ -5,8 +5,7 @@ funds~\cite{cohen2026mimicking} is therefore not evidence of hedge fund
 secrecy or skill: no factor we can vary closes it
 (Figure~\ref{fig:gap}). Nor does a public rebuild of their setting (\replstm\% vs.\ \repbase\%). The evidence does not show that
 long-only managers are equally predictable (their advantage could reach
-\eqhiML{} points), nor that unpredicted trades earn nothing. Our nulls concern predictability from public data only: they are not evidence that hedge funds trade without private information, since 13F shows neither the information behind a trade nor positions held within the quarter. For anyone modeling managers from disclosures, habitual direction is partly forecastable and stock selection only weakly. Trade-prediction studies should report gains over each fund's own
-majority action, where most accuracy already sits.
+\eqhiML{} points), nor that unpredicted trades earn nothing. Our nulls concern predictability from public data only: they are not evidence that hedge funds trade without private information, since 13F shows neither the information behind a trade nor positions held within the quarter. For anyone modeling managers from disclosures, habitual direction is partly forecastable and stock selection only weakly. Trade-prediction studies should report gains over each fund's majority action.
 
 \paragraph{Foundation models.} Used as a forecaster, Chronos-2 fails on
 short, decision-driven share histories; trained on the labels it comes close to
@@ -18,7 +17,5 @@ LightGBM and the LSTM but does not exceed them, consistent with learning the sam
 \textbf{What 13F shows:} long positions at quarter-end, combined
   across a firm; no shorts, derivatives or intra-quarter trades (RQ3 misses their pre-quarter-end returns). The long-only managers are seen through the same 13F, so the hedge-fund comparison shares these blind spots.
   \textbf{Samples:} the hand-picked list is curated; the Form ADV list misses funds filing under other names.
-  \textbf{Scope:} new positions are analyzed separately and only within the
-  universe, which excludes small stocks, where private information may matter
-  most; a 13F ``fund'' is a management firm.
+  \textbf{Scope:} the universe excludes small stocks, where private information may matter most; a 13F ``fund'' is a management firm.
   \textbf{Data and power:} Yahoo prices miss 5\% of test positions; FNSPID news ends in early 2024; RQ3 has \rqthreequartersM{} quarters.

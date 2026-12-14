@@ -105,6 +105,7 @@ te2 = T[T.period > B.VAL_END]
 LAGS = ["act_lag1", "act_lag2", "act_lag3"]; WRA = [h for h in HIST if h not in LAGS]
 nested = {"L1 + fund-level": FUND, "L2a + lagged actions": FUND + LAGS, "L2 + position history": FUND + HIST,
           "R2 + stock characteristics (reversed order)": FUND + STOCK,
+          "P2 + weight, rank, age (position reversed)": FUND + WRA,
           "L3 + stock characteristics (main)": B.FEATURES, "L4 + realized direction (diagnostic)": B.FEATURES + ["or_buy", "or_sell"]}
 for name, F in nested.items():
     m = lgb.train(P, lgb.Dataset(tr[F], tr.y, categorical_feature=["fund_id"]), 2000,
@@ -174,7 +175,9 @@ pd.DataFrame(rows).to_csv(B.EXP / "framework_baselines.csv", index=False)
 seqs = {"main": ["fund majority (paper baseline)", "L1 + fund-level", "L2a + lagged actions", "L2 + position history",
                   "L3 + stock characteristics (main)", "L4 + realized direction (diagnostic)"],
         "reversed": ["fund majority (paper baseline)", "L1 + fund-level", "R2 + stock characteristics (reversed order)",
-                     "L3 + stock characteristics (main)"]}
+                     "L3 + stock characteristics (main)"],
+        "position reversed": ["fund majority (paper baseline)", "L1 + fund-level", "P2 + weight, rank, age (position reversed)",
+                              "L2 + position history"]}
 nrows = []
 for order, seq in seqs.items():
   LL = {k: -np.log(norm(np.asarray(probs[k], float))[np.arange(len(y)), y]) for k in seq}

@@ -357,7 +357,7 @@ def samples_table():
                        ("\\midrule New positions: AUC (re-entry rule)", "eauc"),
                        ("\\quad top-$k$ hit rate (random)", "ehit"),
                        ("\\midrule Oracle (fund's direction at $t$), gain", "oracle"),
-                       ("LightGBM + oracle, gain", "lgbor")]:
+                       ("LightGBM + oracle buy share, gain", "lgbor")]:
         lab = label.replace("\\midrule ", "")
         if label.startswith("\\midrule"):
             lines.append(r"    \midrule")
@@ -693,6 +693,7 @@ def exante():
         r = E.loc[n]
         m(f"exlow{k}", num(r["gain_low"], sign=True)); m(f"exhigh{k}", num(r["gain_high"], sign=True))
         m(f"exdiff{k}", num(r["diff"], sign=True)); m(f"exdifflo{k}", num(r["diff_lo"])); m(f"exdiffhi{k}", num(r["diff_hi"]))
+        m(f"exnlow{k}", str(int(r["n_low"]))); m(f"exnhigh{k}", str(int(r["funds"] - r["n_low"])))
 
 
 def new_tests():
@@ -860,6 +861,8 @@ def roadmap():
         N0 = pd.read_csv(ROOT / d / "framework_nested.csv"); N = N0[N0["order"] == "main"].set_index("step"); NR = N0[N0["order"] == "reversed"].set_index("step")
         m(f"dllrevstock{k}", num(NR.loc["R2 + stock characteristics (reversed order)", "delta_pct_of_L0"])); m(f"dllrevpos{k}", num(NR.loc["L3 + stock characteristics (main)", "delta_pct_of_L0"]))
         m(f"dlllags{k}", num(N.loc["L2a + lagged actions", "delta_pct_of_L0"]))
+        NP = N0[N0["order"] == "position reversed"].set_index("step")
+        m(f"dllwrafirst{k}", num(NP.loc["P2 + weight, rank, age (position reversed)", "delta_pct_of_L0"])); m(f"dlllagsafter{k}", num(NP.loc["L2 + position history", "delta_pct_of_L0"]))
         ER = pd.read_csv(ROOT / d / "framework_errors.csv").iloc[0]; m(f"errswap{k}", num(100 * ER["buy_sell_swaps"], 0))
         for st, a in [("L1 + fund-level", "one"), ("L2 + position history", "two"), ("L3 + stock characteristics (main)", "three"), ("L4 + realized direction (diagnostic)", "four")]:
             m(f"dll{a}{k}", num(N.loc[st, "delta_pct_of_L0"]))
