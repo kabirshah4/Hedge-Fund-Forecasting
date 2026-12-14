@@ -112,7 +112,7 @@ model's label matches the fund's action, and a \emph{surprise} otherwise. The
 primary test uses the pre-disclosure window: from the end of quarter $t$ to the
 day the fund's 13F for $t$ became public (its first filing, capped at the
 45-day deadline). For each trade we take the stock's dividend-adjusted return
-over this window minus that of universe stocks in the same size and momentum tercile (in the spirit of~\cite{daniel1997measuring}; our original plan used the average universe stock, now secondary), and average across
+over this window minus that of universe stocks in the same size and momentum tercile (in the spirit of~\cite{daniel1997measuring}; our original plan used the average universe stock; we switched after seeing its results, on reviewer advice, and report both), and average across
 trades each quarter. We form three spreads (sells: predicted minus surprise;
 buys: surprise minus predicted; stocks: least minus most predictable quintile,
 by the share of their holders' trades the model predicted), so a positive
