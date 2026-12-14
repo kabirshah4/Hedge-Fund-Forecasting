@@ -40,3 +40,11 @@ Mark items [x] when done; append new work found.
 - commits, anonymous upload, SSRN posting, human reader, decisions if a result changes the main claim.
 - [x] 24. (from regrade, needs compute) Quarter-block bootstrap as co-primary CI for headline RQ1 gain (R2); seed variance for LSTM / fine-tuned Chronos (R3); FM on positions with >=20q history (R3,R4). Pre-spec each before running.
 - [x] 25. (from regrade, writing) Reduce density: one headline number per RQ paragraph, move secondary intervals to appendix; state practical use (crowding/flow nowcast, trade size) in intro; say up front that new positions are a separate task.
+
+## Follow-up paper (after ICAIF '27 submission; do not add to current paper)
+Question: can institutional trade predictability itself be predicted out of sample?
+- Formal decomposition of habit (fund-level direction) vs stock-selection predictability (reusable framework; check novelty vs conditional/hierarchical ranking literature).
+- Pre-registered meta-model: training-period fund traits (action entropy, concentration, turnover, holding duration, past model gain) -> future incremental gain; strictly separate periods; report regardless of outcome.
+- Generalization to unseen managers (leave-funds-out).
+- Predictability across market regimes.
+- Released evaluation framework for other studies.
