@@ -796,17 +796,19 @@ def e2e_rand():
 
 
 def decomp_table():
-    rows = [("habit-only", "Fund-level only"), ("position history", "Position history only"),
+    rows = [("propensity rule (AUC only)", "Rule: past buys of the stock"), ("habit-only", "Fund-level only"), ("position history", "Position history only"),
             ("stock characteristics", "Stock characteristics only"), ("selection-only", "All position-level"),
-            ("combined", "Combined (main model)"), ("two-stage", "Two-stage: + predicted direction"),
-            ("oracle buy share", "Oracle: + realized buy share"), ("oracle", "Oracle: + buy and sell shares")]
+            ("combined", "Combined (main model)"), ("two-stage", "Two-stage (predicted direction)"),
+            ("oracle", "Oracle: + buy, sell shares")]
     D = {k: pd.read_csv(ROOT / d / "decomposition.csv").set_index("config") for k, d in [("A", "experiments_adv"), ("M", "experiments")]}
     def cell(k, c, col, fmt):
         R = D[k]
-        return fmt(R.loc[c]) if c in R.index else "--"
+        if c not in R.index or (col in ("gain", "ll", "d") and pd.isna(R.loc[c].get("gain"))):
+            return "--"
+        return fmt(R.loc[c])
     g = lambda r: f"{r['gain']:+.1f} [{r['gain_lo']:.1f}, {r['gain_hi']:.1f}]".replace("-", "$-$")
     L = [r"\begin{table}[t]",
-         r"  \caption{Decomposing the gain over habit (Form ADV; HP: hand-picked gain). Position history: the fund's past actions on the stock, holding age, weight, rank; stock characteristics: returns, momentum, size, peers; two-stage: adds the fund's buy share predicted from fund-level history. Gain: points over the majority action (95\% CI resampling funds); vs.\ combined: paired difference from the main model (95\% CI resampling funds and quarters jointly); LL: log-loss improvement (\%); AUC: within fund-quarter, buys vs.\ sells. Oracles are diagnostics, not bounds.}",
+         r"  \caption{Decomposing the gain over habit (Form ADV; HP: hand-picked). Gain: points over the majority action; vs.\ combined: paired difference (95\% CIs resampling funds, and funds and quarters for differences); LL: log-loss improvement (\%); AUC: within fund-quarter, buys vs.\ sells. Oracle: shares from the other random half of the fund-quarter (no own label).}",
          r"  \label{tab:decomp}", r"  \footnotesize", r"  \setlength{\tabcolsep}{1.5pt}",
          r"  \begin{tabular}{@{}lccccc@{}}", r"    \toprule", r"    Information & Gain & vs.\ combined & LL & AUC & HP \\", r"    \midrule"]
     for c, name in rows:
@@ -828,6 +830,8 @@ def conc_match():
                 r = C[(C.dep == dep) & (C.controls == ctrl)].iloc[0]
                 m(f"conc{a}{b}{k}", num(r["coef_per_10pp"], sign=True)); m(f"conc{a}{b}lo{k}", num(r["lo"])); m(f"conc{a}{b}hi{k}", num(r["hi"]))
                 m(f"conc{a}{b}p{k}", num(r["p"], 2))
+    PR = pd.read_csv(ROOT / "experiments_adv" / "decomposition.csv").set_index("config")
+    m("propaucA", num(PR.loc["propensity rule (AUC only)", "within_auc"], 2))
     S = pd.read_csv(ROOT / "experiments_nqv2_long" / "match_sensitivity.csv").iloc[0]
     R = pd.read_csv(ROOT / "experiments_nqv2_long" / "match_rate_by_fund.csv")
     m("mrmedian", num(100 * R.match_rate.median(), 0)); m("mrrho", num(S["rho_gain"], 2)); m("mrp", num(S["p_rho"], 2))

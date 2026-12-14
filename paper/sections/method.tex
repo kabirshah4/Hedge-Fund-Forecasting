@@ -78,7 +78,7 @@ history ending in the training period, with returns as a covariate and 2021
 for validation, then scored as above; and its encoder embedding of each
 history (mean over patches, 16 principal components fitted on training rows)
 is added to LightGBM's features, zero-shot and fine-tuned. As classifiers, the embedding plus fund identity feeds a logistic head (frozen) or a multilayer perceptron (MLP) trained end to end (5 epochs). ChronoBERT~\cite{he2025chrono} news embeddings enter LightGBM the same way.
-\emph{Diagnostics:} two oracles that know quarter $t$: a rule predicting each fund's actual net direction (BUY if it bought more positions than it sold) for every position, and LightGBM given the fund's actual quarter-$t$ buy share.
+\emph{Diagnostics:} two oracles that know quarter $t$: a rule predicting each fund's actual net direction (BUY if it bought more positions than it sold) for every position, and LightGBM given the fund's actual quarter-$t$ buy share. Both use the other random half of the fund-quarter's positions, so a position's own label never enters.
 \emph{Hybrid and news versions} add to LightGBM either the foundation models'
 forecasts or news features (headline count, mean FinBERT sentiment, shares of
 clearly positive and negative headlines, change in sentiment). The news comes
