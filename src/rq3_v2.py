@@ -35,6 +35,7 @@ import os
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from scipy import stats
 
 rng = np.random.default_rng(13)
 
@@ -267,6 +268,8 @@ def main():
             pay = T.assign(pay=np.where(T["label"] == "BUY", 1, -1) * T["ret"])
             fund_pay.append(pay.groupby("fund")["pay"].agg(["sum", "size"]))
         D = pd.DataFrame(per_q)
+        # descriptive (added 2026-12-14 at reviewer request): paired attenuation of the sells spread by matching
+        D["sells attenuation (raw - matched)"] = D["sells"] - D["sells (size-momentum adjusted)"]
         fn, ff = np.sum([a for a, _ in fill_stats]), np.sum([b for _, b in fill_stats])
         print(f"{sname}: trades without a Yahoo price {fn:,}, filled from 13F prices {ff:,} ({ff / max(fn, 1):.0%})", flush=True)
         rows.append({"sample": sname, "test": "fill coverage", "mean_pct": ff / max(fn, 1) * 100, "quarters": fn, "family": "info"})
@@ -277,9 +280,12 @@ def main():
                     "sells (missing = delisted, -30%)", "buys (missing = delisted, -30%)",
                     "sells (trade quarter)", "buys (trade quarter)",
                     "sells (within fund-quarter)", "buys (within fund-quarter)",
-                    "sells (after filing, copier)", "buys (after filing, copier)"]:
+                    "sells (after filing, copier)", "buys (after filing, copier)",
+                    "sells attenuation (raw - matched)"]:
             mu, t, p, n = nw_mean(D[col])
+            se = mu / t if t else np.nan; tc = stats.t.ppf(0.975, n - 1)
             r = {"sample": sname, "test": col, "mean_pct": mu * 100, "t": t, "p": p, "quarters": n,
+                 "ci_low": (mu - tc * se) * 100, "ci_high": (mu + tc * se) * 100,
                  "p_block_boot": block_boot_p(D[col]),
                  "family": "primary" if col in ("sells", "buys", "stocks") else "secondary"}
             rows.append(r)

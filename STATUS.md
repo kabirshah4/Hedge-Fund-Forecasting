@@ -340,3 +340,9 @@ Caveat to report: partial replication, coverage = funds surviving split + matchi
 - Long-only bound labelled as 90% equivalence bound; oracle AUC flagged as within-half (not comparable); RQ3 "is size and momentum exposure" -> "consistent with".
 - Trimmed LSTM-tuned aside and one repeated discussion sentence to keep 8 pages.
 - 2026-12-14: author confirmed AI disclosure; dropped 'produced the figures and tables' (code generates them).
+
+## 2026-12-14 Codex regrade 7/10; reframing fixes
+- Framing: pooled majority is as accurate as fund majority (Form ADV +0.4 [-1.0, 2.0]); headline now says baseline accuracy reflects one dominant action, gain comes from each position's own history; fund habit credited with log-loss (4.5%) only. Abstract, intro, Fig 1 caption, results, conclusion updated.
+- Long-only comparison now leads with Form ADV: +2.8 [-1.0, 6.5], 90% bound 5.9.
+- RQ3: added 95% t-intervals and a paired attenuation (raw - matched sells) to rq3_v2.py, descriptive, added at reviewer request after seeing results. Hand-picked sells raw 0.49 [0.13, 0.84], matched 0.35 [-0.06, 0.76], drop 0.14 [-0.06, 0.34] (not significant): matching does not explain the spread. Long-only drop 0.33 [0.06, 0.60]. Existing estimates unchanged (verified).
+- Removed oracle "slightly improves ranking" claim. Trimmed abstract trade-size sentence, sample list in intro, and minor clauses for 8 pages.

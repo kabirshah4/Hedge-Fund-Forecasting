@@ -861,6 +861,22 @@ def _dll(d):
     return out
 
 
+def rq3_ci():
+    R = pd.read_csv(ROOT / "experiments" / "rq3_v2.csv")
+    smp = {"M": "hand-picked hedge funds", "A": "Form ADV hedge funds", "L": "long-only managers"}
+    for k, name in smp.items():
+        for key, test in [("rawsells", "sells"), ("adjsellsci", "sells (size-momentum adjusted)"), ("atten", "sells attenuation (raw - matched)")]:
+            r = R[(R["sample"] == name) & (R["test"] == test)].iloc[0]
+            m(f"{key}lo{k}", num(r["ci_low"], 2)); m(f"{key}hi{k}", num(r["ci_high"], 2))
+            if key == "atten":
+                m(f"atten{k}", num(r["mean_pct"], 2, sign=True))
+    G = pd.read_csv(ROOT / "experiments_adv" / "framework_baselines.csv").set_index("model")
+    m("globgainA", num(G.loc["global majority", "gain"], sign=True)); m("globgainloA", num(G.loc["global majority", "gain_lo"]))
+    m("globgainhiA", num(G.loc["global majority", "gain_hi"]))
+    G = pd.read_csv(ROOT / "experiments" / "framework_baselines.csv").set_index("model")
+    m("globgainM", num(G.loc["global majority", "gain"], sign=True))
+
+
 def roadmap():
     E = ROOT / "experiments"
     for k, b in [("A", "adv"), ("M", "main")]:
@@ -1292,7 +1308,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, rq3_ci, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()
