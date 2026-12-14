@@ -352,3 +352,8 @@ Caveat to report: partial replication, coverage = funds surviving split + matchi
 - Abstract/intro lead subgroup result with training-defined split (+5.2 vs +1.5, Form ADV; hand-picked n.s.); 12.9 vs 1.3 labelled retrospective.
 - Oracle: report 61.2% and leave the gap to 71% unexplained (removed "would need far better ranking").
 - RQ3: Form ADV point estimates added; "significant" spread qualified (Holm p 0.030 within sample, 0.090 across).
+
+## 2026-12-14 Codex regrade (6/10) fixes; review rounds stopped
+- Stock-selection claim narrowed to held stocks: buys vs sells AUC 0.59 [0.56, 0.62] (abstract, results, conclusion).
+- Figure 1: 71% line removed (kept in Figure 2); 95% CIs of each gain over fund majority added.
+- RQ3/strategy: strategy holding window stated (previous 13F release to quarter end).

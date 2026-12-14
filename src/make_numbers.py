@@ -875,6 +875,8 @@ def rq3_ci():
     m("globgainhiA", num(G.loc["global majority", "gain_hi"]))
     G = pd.read_csv(ROOT / "experiments" / "framework_baselines.csv").set_index("model")
     m("globgainM", num(G.loc["global majority", "gain"], sign=True))
+    G = pd.read_csv(ROOT / "experiments_adv" / "framework_baselines.csv").set_index("model").loc["L3 + stock characteristics (main)"]
+    m("selcombloA", f"{G['auc_lo']:.2f}"); m("selcombhiA", f"{G['auc_hi']:.2f}")
 
 
 def roadmap():
