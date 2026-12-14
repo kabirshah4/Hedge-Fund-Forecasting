@@ -41,7 +41,7 @@ def run(sample: str) -> pd.DataFrame:
     m, it = X.fit(tr, va, BS.FEATURES)
     p1 = m.predict(te[BS.FEATURES], num_iteration=it).argmax(1)
     for d in (tr, va, te):
-        d["oracle_buy_share"] = d.groupby(["fund", "q"])["y"].transform(lambda s: (s == 2).mean()).to_numpy()
+        d["oracle_buy_share"] = X.split_half_shares(d.reset_index(drop=True))[0]  # other half only, no own label
     of = BS.FEATURES + ["oracle_buy_share"]
     m, it = X.fit(tr, va, of)
     p2 = m.predict(te[of], num_iteration=it).argmax(1)

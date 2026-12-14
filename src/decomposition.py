@@ -13,12 +13,27 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 import baselines as B
 
+def split_half_shares(d, seed=0):
+    """Fund-quarter buy/sell shares from the OTHER random half of the fund-quarter's positions
+    (excludes the row's own label and is constant within each half, so no row-level leak)."""
+    import numpy as _np
+    h = _np.random.default_rng(seed).integers(0, 2, len(d))
+    k = d[["fund", "q"]].copy(); k["h"] = h; k["b"] = (d["y"] == 2).to_numpy(); k["s"] = (d["y"] == 0).to_numpy()
+    agg = k.groupby(["fund", "q", "h"])[["b", "s"]].mean().reset_index()
+    agg["h"] = 1 - agg["h"]  # attach each half's shares to the other half
+    m = k.merge(agg, on=["fund", "q", "h"], how="left", suffixes=("", "_o"))
+    return m["b_o"].to_numpy(), m["s_o"].to_numpy()
+
 FUND = ["fund_id", "fund_changed", "fund_buy_share", "fund_hist_mean_action", "n_holdings", "epu_lag1"]
 POS = [f for f in B.FEATURES if f not in FUND]
 T = pd.read_parquet(B.PROC / "features.parquet")
 g = T.groupby(["fund", "q"])["y"]
-T["or_buy"] = g.transform(lambda s: (s == 2).mean()); T["or_sell"] = g.transform(lambda s: (s == 0).mean())
-FQ = T.groupby(["fund", "q"]).agg(period=("period", "first"), y_buy=("or_buy", "first"), **{c: (c, "first") for c in FUND}).reset_index()
+T["fq_buy_full"] = g.transform(lambda s: (s == 2).mean())
+T["or_buy"], T["or_sell"] = split_half_shares(T)
+# simple fund-stock propensity: share of BUY among the fund's past actions on this stock
+lag = T[["act_lag1", "act_lag2", "act_lag3"]]
+T["prop_rule"] = ((lag == 2).sum(1) - (lag == 0).sum(1)) / lag.notna().sum(1).replace(0, np.nan)
+FQ = T.groupby(["fund", "q"]).agg(period=("period", "first"), y_buy=("fq_buy_full", "first"), **{c: (c, "first") for c in FUND}).reset_index()
 from sklearn.model_selection import KFold
 PR = dict(objective="regression", learning_rate=0.05, num_leaves=31, min_data_in_leaf=50, verbose=-1, seed=7)
 trq = FQ[FQ.period <= B.TRAIN_END]; FQ["pred_buy"] = np.nan
@@ -68,6 +83,9 @@ for name, F in cfg.items():
 qs = np.unique(te.q.to_numpy()); fqhit = {}
 for name in cfg:
     pass
+wa = within_auc(te["prop_rule"].fillna(0).to_numpy())
+res.append({"config": "propensity rule (AUC only)", "within_auc": wa.mean(), "auc_lo": boot(wa)[0], "auc_hi": boot(wa)[1]})
+acc_f["propensity rule (AUC only)"] = acc_f["combined"]; hits["propensity rule (AUC only)"] = hits["combined"]
 for r in res:
     d = (acc_f[r["config"]] - acc_f["combined"]) * 100
     r["diff_vs_comb"], r["diff_lo"], r["diff_hi"] = d.mean(), *boot(d)

@@ -25,6 +25,17 @@ from sklearn.metrics import f1_score, roc_auc_score
 
 import baselines as BS
 import robustness as RB
+
+def split_half_shares(d, seed=0):
+    """Fund-quarter buy/sell shares from the OTHER random half of the fund-quarter's positions
+    (excludes the row's own label and is constant within each half, so no row-level leak)."""
+    import numpy as _np
+    h = _np.random.default_rng(seed).integers(0, 2, len(d))
+    k = d[["fund", "q"]].copy(); k["h"] = h; k["b"] = (d["y"] == 2).to_numpy(); k["s"] = (d["y"] == 0).to_numpy()
+    agg = k.groupby(["fund", "q", "h"])[["b", "s"]].mean().reset_index()
+    agg["h"] = 1 - agg["h"]  # attach each half's shares to the other half
+    m = k.merge(agg, on=["fund", "q", "h"], how="left", suffixes=("", "_o"))
+    return m["b_o"].to_numpy(), m["s_o"].to_numpy()
 import sample as SMP
 
 PEERS = ["peer_n", "peer_buy_share", "peer_sell_share"]
@@ -82,8 +93,8 @@ def main() -> None:
 
     # 3./4. oracle: the fund's actual quarter-t direction across its predicted positions
     def oracle_share(d):
-        g = d.groupby(["fund", "q"])["y"]
-        return g.transform(lambda s: (s == 2).mean()), g.transform(lambda s: (s == 0).mean())
+        b, s_ = split_half_shares(d.reset_index(drop=True))
+        return pd.Series(b, index=d.index), pd.Series(s_, index=d.index)
     bs, ss = oracle_share(te)
     add("oracle: fund's actual net direction at t", np.where(bs >= ss, 2, 0))
     for d in (tr, va, te):
