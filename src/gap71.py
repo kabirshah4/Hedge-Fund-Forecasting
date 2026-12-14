@@ -73,25 +73,49 @@ def main():
     R.to_csv(E / "gap71.csv", index=False)
     print(R.round(1).to_string(index=False))
 
-    plt.rcParams.update({"font.family": "serif", "font.size": 7.5})
+    plt.rcParams.update({"font.family": "sans-serif", "font.size": 7.2, "pdf.fonttype": 42})
     fig, ax = plt.subplots(figsize=(3.33, 2.15))
+    # Preserve the original PDF crop in points, independent of label widths.
+    from matplotlib.transforms import Bbox
+    pdf_box = Bbox.from_bounds(0, 0, 232.585625 / 72, 154.623125 / 72)
+    fig.subplots_adjust(left=0.56, right=0.945, bottom=0.18, top=0.90)
+    short_labels = {
+        "Hedge funds, 13F (main)": "Hedge funds (13F, main)",
+        "+ their model class (LSTM)": "LSTM model",
+        "+ their protocol (per-fund, rolling 20/8)": "Per-fund protocol (rolling 20/8)",
+        "+ earlier period (test 2017-19)": "Earlier test (2017–19)",
+        "+ history from 2004 (test 2022-26)": "History from 2004 (test 2022–26)",
+        "+ pre-2013 years (test 2008-12)": "Pre-2013 (test 2008–12)",
+        "Long-only managers, 13F": "Long-only managers (13F)",
+        "Mutual funds, fund level (N-PORT)": "Fund-level mutual funds (N-PORT)",
+        "+ oracle: fund's direction at t": "Oracle (fund direction at t)",
+        "Replication: mutual funds 2006-26, LSTM": "Mutual funds (2006–26, LSTM)",
+        "  N-Q years 2011-18, pooled LightGBM": "N-Q (2011–18, pooled LightGBM)",
+    }
     y = range(len(R))[::-1]
-    for yi, (_, r) in zip(y, R.iterrows()):
-        ref = r["setting"].startswith("Cohen")
-        col = "#b2182b" if ref else "#2166ac"
-        ax.plot([r["baseline"], r["model"]], [yi, yi], color=col, lw=1.2, zorder=1)
-        ax.scatter([r["baseline"]], [yi], s=14, facecolors="white", edgecolors=col, zorder=2, linewidths=0.9)
-        ax.scatter([r["model"]], [yi], s=14, color=col, zorder=3)
-    ax.set_yticks(list(y))
-    ax.set_yticklabels(R["setting"])
-    ax.axvline(71, color="#b2182b", lw=0.6, ls=":")
-    ax.set_xlabel("Accuracy (%)")
+    blue, orange = "#0072B2", "#B54C00"
+    for yi, row in zip(y, R.itertuples()):
+        color = orange if row.setting.startswith("Cohen") else blue
+        ax.plot([row.baseline, row.model], [yi, yi], color=color, lw=1, zorder=2)
+        ax.plot(row.baseline, yi, "o", ms=4.2, mfc="white", mec=color, mew=0.85,
+                label="Baseline" if yi == y[0] else None)
+        ax.plot(row.model, yi, "D", ms=3.1, color=color,
+                label="Model" if yi == y[0] else None)
+    labels = [short_labels.get(label, label.strip().removeprefix("with only "))
+              for label in R["setting"]]
+    ax.set_yticks(list(y), labels)
+    ax.set_ylim(-0.55, len(R) - 0.45)
+    ax.axvline(71, color=orange, lw=0.7, ls=":", zorder=1)
+    ax.set_xlabel("Accuracy (%)", labelpad=1)
     ax.set_xlim(45, 75)
-    ax.grid(axis="x", lw=0.3, alpha=0.5)
-    for s in ["top", "right"]:
-        ax.spines[s].set_visible(False)
-    fig.tight_layout(pad=0.2)
-    fig.savefig(ROOT / "paper" / "figures" / "fig_gap71.pdf", bbox_inches="tight", pad_inches=0.02)
+    ax.set_xticks([45, 55, 65, 71, 75])
+    ax.tick_params(length=0, pad=2)
+    ax.spines[:].set_visible(False)
+    ax.grid(axis="x", color="#DDDDDD", linewidth=0.4)
+    ax.set_axisbelow(True)
+    fig.legend(loc="upper right", bbox_to_anchor=(0.96, 1), ncol=2, frameon=False,
+               handlelength=1, handletextpad=0.4, columnspacing=1, borderaxespad=0)
+    fig.savefig(ROOT / "paper" / "figures" / "fig_gap71.pdf", bbox_inches=pdf_box)
     fig.savefig(E / "fig_gap71.png", dpi=200)
 
 
