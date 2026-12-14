@@ -8,11 +8,11 @@
 \textbf{Takeaway: beyond a baseline set by one dominant action, hedge fund trades are predictable mostly from each position's own history.} Our main sample is the Form ADV hedge funds, selected by rule before the sample period. LightGBM beats habit by \gainA{} points [\gainloA, \gainhiA] ([\twowayloA, \twowayhiA] also resampling quarters); the median fund gains \medgainA. Fund-specific habit adds no accuracy over pooled action frequencies (the pooled majority scores \globgainA{} [\globgainloA, \globgainhiA] against it), though it lowers log-loss by \dllfundA\%. Part of habit is flow-like scaling of the whole book: if each share change is measured against the fund's median change that quarter, the gain is \activegainA{} [\actloA, \acthiA]. Weighting by dollar value gives \dwA. On 2026Q3, a quarter fetched after the method was frozen and scored once, the gain is \hogainA{} [\holoA, \hohiA] (\hofundsA{} funds; hand-picked \hogainM{} [\holoM, \hohiM]). The hand-picked funds (Table~\ref{tab:rq1}) give the same picture (\gainM).
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.85\linewidth]{figures/fig_decompose.pdf}
-  \caption{Where accuracy comes from (mean over funds, \%): habit (each fund's majority action; the pooled majority is as accurate), public data, the fund's actual quarter-$t$ direction (oracle), and what stays wrong.}
+  \includegraphics[width=\linewidth]{figures/fig_ladder.pdf}
+  \caption{Mean per-fund accuracy of the successive models in Table~\ref{tab:decomp}, from pooled action frequencies to the main model. *Diagnostic: adds the fund's realized quarter-$t$ direction.}
   \label{fig:decomp}
 \end{figure}
-For the average hand-picked fund, habit gets \dhab\% of positions right, public data adds \dpub{} points, knowing the fund's actual direction almost nothing more, and \dsel\% stay wrong (Figure~\ref{fig:decomp}). What the models miss is \emph{which stocks} a fund trades. Within fund-quarters that both bought and sold, LightGBM ranks bought above sold stocks with AUC \selcombA{} (Form ADV; \selposA{} from position features alone; fund-level features give 0.5), above the 99.9th percentile (\selnullA) of 1,000 within-fund-quarter label shuffles: stock selection is predictable, but only slightly.
+Past actions and the position's weight, rank and age add most of the gain (Figure~\ref{fig:decomp}). What the models miss is \emph{which stocks} a fund trades. Within fund-quarters that both bought and sold, LightGBM ranks bought above sold stocks with AUC \selcombA{} (Form ADV; \selposA{} from position features alone; fund-level features give 0.5), above the 99.9th percentile (\selnullA) of 1,000 within-fund-quarter label shuffles: stock selection is predictable, but only slightly.
 LightGBM raises mean per-fund accuracy from \baseM\% for each fund's majority
 action to \lgbM\%, a gain of \gainM{} points [\gainloM, \gainhiM] ([\twowayloM, \twowayhiM] also resampling quarters). The gain appears
 in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
@@ -63,7 +63,7 @@ are less predictable.
 \paragraph{Why not 71\%?} No sample approaches the 71\% of~\cite{cohen2026mimicking}. Three pieces of evidence:
 \begin{itemize}
   \item \emph{No single factor.} Moving our setting toward theirs one factor at a time (Figure~\ref{fig:gap}) changes accuracy by at most a few points: model class, protocol, history, period, fund-level data, firm characteristics, label noise, foundation models, universe size.
-  \item \emph{An oracle diagnostic (not a bound).} Even told each N-PORT fund's actual direction, LightGBM reaches only \gaporacle\%; 71\% would need far better within-fund stock ranking than any public signal we found.
+  \item \emph{An oracle diagnostic (not a bound).} Even told each N-PORT fund's actual direction, LightGBM reaches \gaporacle\%; we cannot explain the remaining gap to 71\%.
   \item \emph{A public rebuild.} With \repfunds{} mutual funds from \repfirst{} (Section~\ref{sec:data}) and their labels and protocol, the per-fund LSTM reaches \replstm\% against \repbase\% for habit (pooled LightGBM \reppool\%; without \repnoisy{} noisy funds \repcleanlstm\%); a fund's CUSIP match rate is unrelated to its gain (Spearman \mrrho).
 \end{itemize}
 We could not reproduce 71\% with public data. By a rule set before the rebuild (56--62\%), the result is consistent with a difference in construction rather than period or fund type, but factors were varied one at a time, and three differences remain untested: their Morningstar holdings and fund coverage, their feature set, which we did not rebuild, and interactions between factors.
@@ -96,7 +96,7 @@ size and momentum terciles (adopted after seeing the original average-stock resu
 usual direction.
 
 \emph{Primary tests.} No matched spread is significant (largest: hand-picked sells, \adjsellsM\%, $t = \adjsellstM$, Holm $p = \adjsellsholmM$).
-Hand-picked sells earn \pdsellsM\% [\rawsellsloM, \rawsellshiM] against the average stock and \adjsellsM\% [\adjsellsciloM, \adjsellscihiM] matched (Form ADV: [\rawsellsloA, \rawsellshiA] and [\adjsellsciloA, \adjsellscihiA]; \% per window). The paired drop, \attenM{} [\attenloM, \attenhiM], is not significant, so matching does not explain the raw spread either; the intervals do not rule out published-size effects. DGTW matching gives \dgtwsellsM\% ($t=\dgtwsellstM$).
+Hand-picked sells earn \pdsellsM\% [\rawsellsloM, \rawsellshiM] against the average stock and \adjsellsM\% [\adjsellsciloM, \adjsellscihiM] matched (Form ADV: \pdsellsA\% [\rawsellsloA, \rawsellshiA] and \adjsellsA\% [\adjsellsciloA, \adjsellscihiA]; \% per window). The paired drop, \attenM{} [\attenloM, \attenhiM], is not significant, so matching does not explain the raw spread either; the intervals do not rule out published-size effects. DGTW matching gives \dgtwsellsM\% ($t=\dgtwsellstM$).
 
 \emph{Longer history} (from 2008): hand-picked funds' surprises earn \lqsM\% to \lqbM\% ($t \approx \lqtsM$), not replicated and reversed if missing prices are delistings.
 

@@ -346,3 +346,9 @@ Caveat to report: partial replication, coverage = funds surviving split + matchi
 - Long-only comparison now leads with Form ADV: +2.8 [-1.0, 6.5], 90% bound 5.9.
 - RQ3: added 95% t-intervals and a paired attenuation (raw - matched sells) to rq3_v2.py, descriptive, added at reviewer request after seeing results. Hand-picked sells raw 0.49 [0.13, 0.84], matched 0.35 [-0.06, 0.76], drop 0.14 [-0.06, 0.34] (not significant): matching does not explain the spread. Long-only drop 0.33 [0.06, 0.60]. Existing estimates unchanged (verified).
 - Removed oracle "slightly improves ranking" claim. Trimmed abstract trade-size sentence, sample list in intro, and minor clauses for 8 pages.
+
+## 2026-12-14 Codex regrade (7/10) fixes
+- Figure 1 redrawn (src/fig_ladder.py): accuracy ladder of Table 2 models for Form ADV and hand-picked, pooled vs fund majority separate, 71% reference.
+- Abstract/intro lead subgroup result with training-defined split (+5.2 vs +1.5, Form ADV; hand-picked n.s.); 12.9 vs 1.3 labelled retrospective.
+- Oracle: report 61.2% and leave the gap to 71% unexplained (removed "would need far better ranking").
+- RQ3: Form ADV point estimates added; "significant" spread qualified (Holm p 0.030 within sample, 0.090 across).
