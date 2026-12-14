@@ -857,7 +857,10 @@ def roadmap():
         O = pd.read_csv(ROOT / d / "heldout_funds.csv").set_index("comparison")
         r = O.loc["unseen-fund model vs own-fund majority (reference)"]; m(f"unseen{k}", num(r["mean"], sign=True)); m(f"unseenlo{k}", num(r["lo"])); m(f"unseenhi{k}", num(r["hi"]))
         r = O.loc["unseen minus known"]; m(f"unkn{k}", num(r["mean"], sign=True)); m(f"unknlo{k}", num(r["lo"])); m(f"unknhi{k}", num(r["hi"]))
-        N = pd.read_csv(ROOT / d / "framework_nested.csv").set_index("step")
+        N0 = pd.read_csv(ROOT / d / "framework_nested.csv"); N = N0[N0["order"] == "main"].set_index("step"); NR = N0[N0["order"] == "reversed"].set_index("step")
+        m(f"dllrevstock{k}", num(NR.loc["R2 + stock characteristics (reversed order)", "delta_pct_of_L0"])); m(f"dllrevpos{k}", num(NR.loc["L3 + stock characteristics (main)", "delta_pct_of_L0"]))
+        m(f"dlllags{k}", num(N.loc["L2a + lagged actions", "delta_pct_of_L0"]))
+        ER = pd.read_csv(ROOT / d / "framework_errors.csv").iloc[0]; m(f"errswap{k}", num(100 * ER["buy_sell_swaps"], 0))
         for st, a in [("L1 + fund-level", "one"), ("L2 + position history", "two"), ("L3 + stock characteristics (main)", "three"), ("L4 + realized direction (diagnostic)", "four")]:
             m(f"dll{a}{k}", num(N.loc[st, "delta_pct_of_L0"]))
         Bf = pd.read_csv(ROOT / d / "framework_baselines.csv").set_index("model")
@@ -875,11 +878,12 @@ def framework_table():
     rows = [("fund majority (paper baseline)", "Habit: fund majority", False), ("Markov (fund x last action)", "Habit: Markov", False),
             ("logistic (fund + last action)", "Habit: logistic", False),
             ("smoothed fund-stock (alpha=5)", "Habit: fund-stock frequencies", False),
-            ("L1 + fund-level", "$L_1$: + fund-level", True), ("L2 + position history", "$L_2$: + position history", True),
-            ("L3 + stock characteristics (main)", "$L_3$: + stock chars (main)", True), ("L4 + realized direction (diagnostic)", "$L_4$: + realized direction$^\\dagger$", True)]
+            ("L1 + fund-level", "$L_1$: + fund-level", True), ("L2a + lagged actions", "$L_2$: + past actions", True),
+            ("L2 + position history", "$L_3$: + weight, rank, age", True),
+            ("L3 + stock characteristics (main)", "$L_4$: + stock chars (main)", True), ("L4 + realized direction (diagnostic)", "$L_5$: + realized direction$^\\dagger$", True)]
     D = {k: pd.read_csv(ROOT / d / "framework_baselines.csv").set_index("model") for k, d in [("A", "experiments_adv"), ("M", "experiments")]}
-    N = pd.read_csv(ROOT / "experiments_adv" / "framework_nested.csv").set_index("step")
-    neg = lambda x: x.replace("-", "$-$")
+    N = pd.read_csv(ROOT / "experiments_adv" / "framework_nested.csv"); N = N[N["order"] == "main"].set_index("step")
+    neg = lambda x: x.replace("-0.0]", "0.0]").replace("-", "$-$")
     L = [r"\begin{table}[t]",
          r"  \caption{Where the gain over habit comes from (Form ADV; HP: hand-picked gain). Gain: points of mean per-fund accuracy over the fund-majority baseline (95\% CI resampling funds); vs.\ main: paired difference from the main model (CI resampling funds and quarters); $\Delta$LL: share of the baseline's log-loss removed by adding that information set to the previous row; AUC: within fund-quarter, buys vs.\ sells. $^\dagger$Diagnostic: realized shares from the other random half of the fund-quarter.}",
          r"  \label{tab:decomp}", r"  \footnotesize", r"  \setlength{\tabcolsep}{1.5pt}",

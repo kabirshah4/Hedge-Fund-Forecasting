@@ -99,9 +99,12 @@ probs["logistic (fund + last action)"] = lr.predict_proba(enc.transform(te[["fun
 P = dict(objective="multiclass", num_class=3, learning_rate=0.05, num_leaves=63, min_data_in_leaf=200,
          feature_fraction=0.8, bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, verbose=-1, seed=7)
 T["or_buy"], T["or_sell"] = split_half_shares(T)
+T["half"] = np.random.default_rng(0).integers(0, 2, len(T))
 tr = T[T.period <= B.TRAIN_END]; va = T[(T.period > B.TRAIN_END) & (T.period <= B.VAL_END)]
 te2 = T[T.period > B.VAL_END]
-nested = {"L1 + fund-level": FUND, "L2 + position history": FUND + HIST,
+LAGS = ["act_lag1", "act_lag2", "act_lag3"]; WRA = [h for h in HIST if h not in LAGS]
+nested = {"L1 + fund-level": FUND, "L2a + lagged actions": FUND + LAGS, "L2 + position history": FUND + HIST,
+          "R2 + stock characteristics (reversed order)": FUND + STOCK,
           "L3 + stock characteristics (main)": B.FEATURES, "L4 + realized direction (diagnostic)": B.FEATURES + ["or_buy", "or_sell"]}
 for name, F in nested.items():
     m = lgb.train(P, lgb.Dataset(tr[F], tr.y, categorical_feature=["fund_id"]), 2000,
@@ -126,17 +129,23 @@ def ci_f(v):
     return np.nanpercentile([np.nanmean(v[d]) for d in fdraw], [2.5, 97.5])
 
 
-def ci_tw(cellvals):  # cellvals: DataFrame fund x quarter of per-row means
+def ci_tw(v):  # v: per-row values; resample funds and quarters, row-weighted per fund, funds averaged
+    D = pd.DataFrame({"f": f, "q": qte, "v": v})
+    S = D.groupby(["f", "q"])["v"].agg(["sum", "count"])
+    Sm = S["sum"].unstack().reindex(index=funds, columns=qs).fillna(0).to_numpy()
+    Cn = S["count"].unstack().reindex(index=funds, columns=qs).fillna(0).to_numpy()
     out = []
     for fi, qi in twdraw:
-        out.append(np.nanmean(cellvals.iloc[fi, qi].to_numpy()))
+        num_ = Sm[np.ix_(fi, qi)].sum(1); den = Cn[np.ix_(fi, qi)].sum(1)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            out.append(np.nanmean(num_ / np.where(den > 0, den, np.nan)))
     return np.nanpercentile(out, [2.5, 97.5])
 
 
-def within_auc(score):
-    D = pd.DataFrame({"f": f, "q": qte, "y": y, "s": score})
+def within_auc(score, by_half=False):
+    D = pd.DataFrame({"f": f, "q": qte, "y": y, "s": score, "h": te2["half"].to_numpy() if by_half else 0})
     D = D[D.y != 1]; D["b"] = (D.y == 2).astype(int)
-    a = [(k[0], roc_auc_score(x.b, x.s)) for k, x in D.groupby(["f", "q"]) if x.b.nunique() == 2 and len(x) >= 4]
+    a = [(k[0], roc_auc_score(x.b, x.s)) for k, x in D.groupby(["f", "q", "h"]) if x.b.nunique() == 2 and len(x) >= 4]
     return pd.DataFrame(a, columns=["f", "auc"]).groupby("f")["auc"].mean().reindex(funds).to_numpy()
 
 
@@ -151,28 +160,32 @@ for name, Pm in probs.items():
     ll = -np.log(Pn[np.arange(len(y)), y])
     gain = per_fund(hit - hit_b) * 100
     dacc = hit - ref_hit; dll = ll - ref_ll
-    cell_acc = pd.DataFrame({"f": f, "q": qte, "d": dacc}).groupby(["f", "q"])["d"].mean().unstack() * 100
-    wa = within_auc(Pn[:, 2] - Pn[:, 0])
-    dwa = wa - within_auc(norm(ref)[:, 2] - norm(ref)[:, 0])
+    wa = within_auc(Pn[:, 2] - Pn[:, 0], by_half=name.startswith("L4"))
+    dwa = wa - within_auc(norm(ref)[:, 2] - norm(ref)[:, 0], by_half=name.startswith("L4"))
     rows.append({"model": name, "fund_acc": np.nanmean(per_fund(hit)) * 100, "gain": np.nanmean(gain),
                  "gain_lo": ci_f(gain)[0], "gain_hi": ci_f(gain)[1], "logloss": ll.mean(),
-                 "diff_vs_main": np.nanmean(per_fund(dacc)) * 100, "diff_lo2": ci_tw(cell_acc)[0], "diff_hi2": ci_tw(cell_acc)[1],
+                 "diff_vs_main": np.nanmean(per_fund(dacc)) * 100, "diff_lo2": ci_tw(dacc * 100)[0], "diff_hi2": ci_tw(dacc * 100)[1],
                  "within_auc": np.nanmean(wa), "auc_lo": ci_f(wa)[0], "auc_hi": ci_f(wa)[1],
                  "auc_diff_vs_main": np.nanmean(dwa), "auc_diff_lo": ci_f(dwa)[0], "auc_diff_hi": ci_f(dwa)[1]})
     print(rows[-1]["model"], round(rows[-1]["gain"], 2), round(rows[-1]["logloss"], 4), round(rows[-1]["within_auc"], 3), flush=True)
 pd.DataFrame(rows).to_csv(B.EXP / "framework_baselines.csv", index=False)
 
 # nested log-loss decomposition with CIs on each Delta (per-row loss differences)
-seq = ["fund majority (paper baseline)", "L1 + fund-level", "L2 + position history",
-       "L3 + stock characteristics (main)", "L4 + realized direction (diagnostic)"]
-seq[0] = "fund majority (paper baseline)"
-LL = {k: -np.log(norm(np.asarray(probs[k], float))[np.arange(len(y)), y]) for k in seq}
+seqs = {"main": ["fund majority (paper baseline)", "L1 + fund-level", "L2a + lagged actions", "L2 + position history",
+                  "L3 + stock characteristics (main)", "L4 + realized direction (diagnostic)"],
+        "reversed": ["fund majority (paper baseline)", "L1 + fund-level", "R2 + stock characteristics (reversed order)",
+                     "L3 + stock characteristics (main)"]}
 nrows = []
-for a_, b_ in zip(seq[:-1], seq[1:]):
+for order, seq in seqs.items():
+  LL = {k: -np.log(norm(np.asarray(probs[k], float))[np.arange(len(y)), y]) for k in seq}
+  for a_, b_ in zip(seq[:-1], seq[1:]):
     d = LL[a_] - LL[b_]
     pf_ = per_fund(d)
-    cell = pd.DataFrame({"f": f, "q": qte, "d": d}).groupby(["f", "q"])["d"].mean().unstack()
-    nrows.append({"step": b_, "delta_logloss": d.mean(), "delta_pct_of_L0": 100 * d.mean() / LL[seq[0]].mean(),
-                  "fund_lo": ci_f(pf_)[0], "fund_hi": ci_f(pf_)[1], "tw_lo": ci_tw(cell)[0], "tw_hi": ci_tw(cell)[1]})
+    nrows.append({"order": order, "step": b_, "delta_logloss": d.mean(), "delta_pct_of_L0": 100 * d.mean() / LL[seq[0]].mean(),
+                  "fund_lo": ci_f(pf_)[0], "fund_hi": ci_f(pf_)[1], "tw_lo": ci_tw(d)[0], "tw_hi": ci_tw(d)[1]})
 pd.DataFrame(nrows).to_csv(B.EXP / "framework_nested.csv", index=False)
 print(pd.DataFrame(nrows).round(4).to_string(index=False))
+pm = norm(ref).argmax(1); err = pm != y
+eb = {"errors_share": err.mean(), "buy_sell_swaps": ((pm != 1) & (y != 1) & err).sum() / err.sum(),
+      "involving_hold": ((pm == 1) | (y == 1))[err].mean()}
+pd.DataFrame([eb]).to_csv(B.EXP / "framework_errors.csv", index=False); print(eb)

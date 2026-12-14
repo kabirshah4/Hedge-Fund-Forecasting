@@ -16,7 +16,7 @@ For the average hand-picked fund, habit gets \dhab\% of positions right, public 
 LightGBM raises mean per-fund accuracy from \baseM\% for each fund's majority
 action to \lgbM\%, a gain of \gainM{} points [\gainloM, \gainhiM] ([\twowayloM, \twowayhiM] also resampling quarters). The gain appears
 in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
-\dmtminall$ in the other samples). The model class matters little: logistic regression reaches \logitM\%, and an LSTM over each position's last eight quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\% (\lstmsw\% tuned). \emph{Where the gain comes from} (Table~\ref{tab:decomp}). Adding information sets in a fixed order, the fund's own history with each stock removes \dlltwoA\% of the baseline's log-loss, fund-level information \dlloneA\% and stock characteristics \dllthreeA\%; no stronger habit model (Markov or logistic on fund and last action, smoothed fund-stock frequencies; best \bestbaseA) matches LightGBM, and none ranks bought above sold stocks better than chance. The fund's realized direction adds \dllfourA\% but no significant accuracy for hedge funds (unlike mutual funds, Table~\ref{tab:samples}) and does not improve the ranking: what public data miss is \emph{which stocks}. The predictable part is habit at the position level, and it transfers: a model trained on other funds gains \unseenA{} [\unseenloA, \unseenhiA] on funds it has never seen, \unknA{} [\unknloA, \unknhiA] relative to knowing them. Planted mechanisms land in the matching step (position habit \synpos\%, direction shocks \syndir\%, a stock rule \synstock\% of baseline log-loss; at most \synnullmax\% with no signal).
+\dmtminall$ in the other samples). The model class matters little: logistic regression reaches \logitM\%, and an LSTM over each position's last eight quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\% (\lstmsw\% tuned). \emph{Where the gain comes from} (Table~\ref{tab:decomp}). Adding information sets in turn, fund-level information removes \dlloneA\% of the baseline's log-loss, the fund's past actions on the stock \dlllagsA\%, the position's weight, rank and age \dlltwoA\%, and stock characteristics \dllthreeA\% (first: \dllrevstockA\%; position information then \dllrevposA\%); no stronger habit model (Markov or logistic on fund and last action, smoothed fund-stock frequencies; best \bestbaseA) matches LightGBM, and none ranks bought above sold stocks better than chance. The fund's realized direction adds \dllfourA\% but no significant accuracy for hedge funds (unlike mutual funds, Table~\ref{tab:samples}) and only slightly improves the ranking; \errswapA\% of the main model's errors are buys taken for sells or the reverse: what public data miss is mostly \emph{which stocks}. The gain over the fund-majority habit thus comes mostly from each position's own history, and it transfers: a model trained on other funds gains \unseenA{} [\unseenloA, \unseenhiA] on funds it has never seen, \unknA{} [\unknloA, \unknhiA] relative to knowing them. Planted mechanisms land in the matching step (position habit \synpos\%, direction shocks \syndir\%, a stock rule \synstock\% of baseline log-loss; at most \synnullmax\% with no signal).
 
 \input{tables/decomp}
 
@@ -56,23 +56,14 @@ found; smaller ones, and private signals the model cannot see, may not be.
 \paragraph{Hedge funds against other managers.} The same pipeline on the
 other samples (Table~\ref{tab:samples}) gives no evidence that hedge funds
 are less predictable.
-\emph{Long-only managers} hold far more HOLD positions and gain \gainL{} points [\gainloL, \gainhiL]. Their
-advantage over the hand-picked hedge funds, \diffgainM{} [\diffgainloM,
-\diffgainhiM], is not significant, but a moderate one is not ruled out: the
-90\% interval used for equivalence tests reaches \eqhiML{} points.
-\emph{Individual N-PORT mutual funds}, the unit of~\cite{cohen2026mimicking},
-give a sharper answer. These \activeN{} funds gain \gainN{} points [\gainloN,
-\gainhiN], and two one-sided tests at 5\% rule out differences larger than
-\eqmarginMN{} points for the hand-picked and \eqmarginAN{} for the Form ADV
-hedge funds. We did not fix a margin in advance, so we report these as
-bounds, not as equivalence.
+\emph{Long-only managers} gain \gainL{} [\gainloL, \gainhiL]; their advantage over hedge funds (\diffgainM{} [\diffgainloM, \diffgainhiM]) is not significant but could reach \eqhiML{} points. \emph{Individual N-PORT funds}, the unit of~\cite{cohen2026mimicking}, gain \gainN{} [\gainloN, \gainhiN]; differences above \eqmarginMN{} (hand-picked) and \eqmarginAN{} points (Form ADV) are ruled out at 5\%, as bounds since no margin was fixed in advance.
 
 \input{tables/samples}
 
 \paragraph{Why not 71\%?} No sample approaches the 71\% of~\cite{cohen2026mimicking}. Three pieces of evidence:
 \begin{itemize}
   \item \emph{No single factor.} Moving our setting toward theirs one factor at a time (Figure~\ref{fig:gap}) changes accuracy by at most a few points: model class, protocol, history, period, fund-level data, firm characteristics, label noise, foundation models, universe size.
-  \item \emph{An oracle diagnostic (not a bound).} Even told each N-PORT fund's actual direction, LightGBM reaches only \gaporacle\%; 71\% requires knowing which stocks a fund trades.
+  \item \emph{An oracle diagnostic (not a bound).} Even told each N-PORT fund's actual direction, LightGBM reaches only \gaporacle\%; 71\% would need far better within-fund stock ranking than any public signal we found.
   \item \emph{A public rebuild.} With \repfunds{} mutual funds from \repfirst{} (Section~\ref{sec:data}) and their labels and protocol, the per-fund LSTM reaches \replstm\% against \repbase\% for habit (pooled LightGBM \reppool\%; without \repnoisy{} noisy funds \repcleanlstm\%); a fund's CUSIP match rate is unrelated to its gain (Spearman \mrrho).
 \end{itemize}
 We could not reproduce 71\% with public data. By a rule set before the rebuild (56--62\%), the result is consistent with a difference in construction rather than period or fund type, but factors were varied one at a time, and three differences remain untested: their Morningstar holdings and fund coverage, their feature set, which we did not rebuild, and interactions between factors.
@@ -111,7 +102,7 @@ Against the average stock, hand-picked sells do show \pdsellsM\% ($t = \pdsellst
 robust to how missing prices are filled, but this is size and momentum exposure
 and does not replicate in the other samples. DGTW-style matching (adding book-to-market) shrinks it to \dgtwsellsM\% ($t=\dgtwsellstM$; all $|t|\le\dgtwmaxt$).
 
-\emph{Longer history} (from 2008, \lqnM{} quarters): hand-picked funds' unpredicted trades earn \lqsM\% to \lqbM\% after matching ($t \approx \lqtsM$), but not Form ADV or long-only funds; the list is chosen with hindsight, and treating missing prices as delistings reverses the sign. No robust effect.
+\emph{Longer history} (from 2008): hand-picked funds' surprises earn \lqsM\% to \lqbM\% ($t \approx \lqtsM$), not replicated in other samples and reversed if missing prices are delistings.
 
 \emph{Other tests.} Sorts on the model's probability, within-fund-quarter spreads and 24 calendar-time factor regressions show no edge beyond chance (\rqthreesig{} of 24 regressions at $|t| \geq 1.96$). Specified before testing: less predictable funds do not earn more the next year ($p=\skillp$ hand-picked; all Holm-adjusted $p \geq \skillpholm$).
 
