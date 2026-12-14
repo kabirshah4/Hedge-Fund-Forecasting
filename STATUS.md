@@ -301,3 +301,4 @@ Caveat to report: partial replication, coverage = funds surviving split + matchi
 - 2026-12-13 21:47 W2: dropping rows whose t-1..t-3 reports had any holding filed >135d late: hand-picked +4.0 [1.6,6.6] (7% rows dropped), Form ADV +2.9 [1.1,4.8] (15% dropped) vs +4.1/+3.5.
 - 2026-12-13 21:49 W1 hand-picked: within-fund-quarter AUC combined 0.601, position-only 0.565, fund-only 0.5 by construction; permutation null mean 0.499, 99.9th pct 0.536, p<0.001 (691 fund-quarters, 45 funds).
 - 2026-12-13 21:57 W1 Form ADV: within AUC combined 0.589, position-only 0.557, null 99.9th pct 0.540, p<0.001 (827 fund-quarters, 61 funds).
+- 2026-12-13 22:17 W5: Chronos-2 classifier from random init (hand-picked, same settings): +2.3 [0.2,4.7] vs pretrained +3.8 [1.5,6.5] vs LightGBM +4.1 -> pretraining helps the architecture somewhat but does not beat LightGBM.
