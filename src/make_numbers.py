@@ -179,7 +179,7 @@ def rq1():
              r"  Fund acc.\ is accuracy averaged over funds; AUC ranks",
              r"  BUY against SELL from each model's continuous score. Foundation models are zero-shot on each",
              r"  position's share history. Best value in each column in bold. Fund accuracy is the primary metric; we keep LightGBM, best in the other three columns and within a point of the LSTM here.}",
-             r"  \label{tab:rq1}", r"  \small", r"  \setlength{\tabcolsep}{3pt}",
+             r"  \label{tab:rq1}", r"  \footnotesize", r"  \setlength{\tabcolsep}{2pt}",
              r"  \begin{tabular}{@{}lccccc@{}}", r"    \toprule", r"    Model & Accuracy & Macro-F1 & Fund acc. & ADV & AUC \\", r"    \midrule"]
     for i, (name, acc, f1, fa, fadv, au) in enumerate(rows):
         if i == 7:
@@ -798,18 +798,19 @@ def e2e_rand():
 def decomp_table():
     rows = [("habit-only", "Fund-level only"), ("position history", "Position history only"),
             ("stock characteristics", "Stock characteristics only"), ("selection-only", "All position-level"),
-            ("combined", "Combined (main model)"), ("oracle", "Oracle: + realized buy/sell shares")]
+            ("combined", "Combined (main model)"), ("oracle", "Oracle (+ realized shares)")]
     D = {k: pd.read_csv(ROOT / d / "decomposition.csv").set_index("config") for k, d in [("A", "experiments_adv"), ("M", "experiments")]}
     def cell(k, c, col, fmt):
         R = D[k]
         return fmt(R.loc[c]) if c in R.index else "--"
     g = lambda r: f"{r['gain']:+.1f} [{r['gain_lo']:.1f}, {r['gain_hi']:.1f}]".replace("-", "$-$")
     L = [r"\begin{table}[t]",
-         r"  \caption{Decomposing the gain over habit (Form ADV; last column hand-picked). Position history: the fund's past actions on the stock, holding age, weight, rank; stock characteristics: returns, momentum, size, peers. Gain: points over the majority action (fund-resampled 95\% CI); LL: log-loss improvement (\%); AUC: within fund-quarter, buys vs.\ sells. The oracle is a diagnostic, not a bound.}",
-         r"  \label{tab:decomp}", r"  \small", r"  \setlength{\tabcolsep}{2.5pt}",
-         r"  \begin{tabular}{@{}lcccc@{}}", r"    \toprule", r"    Information & Gain & LL & AUC & Hand-picked \\", r"    \midrule"]
+         r"  \caption{Decomposing the gain over habit (Form ADV; HP: hand-picked gain). Position history: the fund's past actions on the stock, holding age, weight, rank; stock characteristics: returns, momentum, size, peers. Gain: points over the majority action; vs.\ combined: paired difference from the main model (fund-resampled 95\% CIs); LL: log-loss improvement (\%); AUC: within fund-quarter, buys vs.\ sells. The oracle is a diagnostic, not a bound.}",
+         r"  \label{tab:decomp}", r"  \footnotesize", r"  \setlength{\tabcolsep}{1.5pt}",
+         r"  \begin{tabular}{@{}lccccc@{}}", r"    \toprule", r"    Information & Gain & vs.\ combined & LL & AUC & HP \\", r"    \midrule"]
     for c, name in rows:
-        L.append(f"    {name} & {cell('A', c, 'gain', g)} & {cell('A', c, 'll', lambda r: f'{r.ll_skill_pct:.1f}'.replace('-', '$-$'))} & "
+        dv = lambda r: "--" if abs(r['diff_vs_comb']) < 1e-12 else f"{r['diff_vs_comb']:+.1f} [{r['diff_lo']:.1f}, {r['diff_hi']:.1f}]".replace("-", "$-$")
+        L.append(f"    {name} & {cell('A', c, 'gain', g)} & {cell('A', c, 'd', dv)} & {cell('A', c, 'll', lambda r: f'{r.ll_skill_pct:.1f}'.replace('-', '$-$'))} & "
                  f"{cell('A', c, 'auc', lambda r: f'{r.within_auc:.2f}')} & {cell('M', c, 'gain', lambda r: f'{r.gain:+.1f}'.replace('-', '$-$'))} \\\\")
         if c == "combined":
             L.append(r"    \midrule")
