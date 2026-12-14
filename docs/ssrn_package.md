@@ -23,3 +23,5 @@
 - [ ] abstract above re-extracted from the final PDF
 - [ ] code repo public and linked in the paper (named version only)
 - [ ] ICAIF preprint policy confirmed
+
+**Submitted 2026-12-13:** SSRN abstract ID 7823458, https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7823458 (under review). Add the preprint DOI here when SSRN emails it.
