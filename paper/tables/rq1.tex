@@ -1,5 +1,5 @@
 \begin{table}[t]
-  \caption{RQ1 and RQ2: predicting hedge funds' quarterly trades, test period 2022Q1--2026Q2. Columns 2--4: hand-picked sample (\testrowsM{} positions); ADV: fund accuracy for the main Form ADV sample (foundation models run on the hand-picked sample only).
+  \caption{RQ1 and RQ2: predicting hedge funds' quarterly trades, test period 2022Q1--2026Q2. Columns 2--4: hand-picked sample (\testrowsM{} positions); ADV: fund accuracy for the main Form ADV sample (zero-shot foundation models run on the hand-picked sample only; see Sec.~5.2 for Form ADV).
   Fund acc.\ is accuracy averaged over funds; AUC ranks
   BUY against SELL from each model's continuous score. Foundation models are zero-shot on each
   position's share history. Best value in each column in bold. Fund accuracy is the primary metric; we keep LightGBM, best in the other three columns and within a point of the LSTM here.}

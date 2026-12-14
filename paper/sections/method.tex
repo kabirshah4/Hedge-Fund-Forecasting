@@ -112,16 +112,14 @@ model's label matches the fund's action, and a \emph{surprise} otherwise. The
 primary test uses the pre-disclosure window: from the end of quarter $t$ to the
 day the fund's 13F for $t$ became public (its first filing, capped at the
 45-day deadline). For each trade we take the stock's dividend-adjusted return
-over this window minus the average universe stock's return, and average across
+over this window minus that of universe stocks in the same size and momentum tercile (in the spirit of~\cite{daniel1997measuring}; our original plan used the average universe stock, now secondary), and average across
 trades each quarter. We form three spreads (sells: predicted minus surprise;
 buys: surprise minus predicted; stocks: least minus most predictable quintile,
 by the share of their holders' trades the model predicted), so a positive
 value always means the surprising trades did better. We test the \rqthreequartersM{}
 quarterly spreads (2022Q1--2026Q1; our prices end at 2026Q2's quarter-end) with Newey--West standard errors (one lag)
 and $t$-distribution $p$-values, and correct for multiple testing with Holm's
-method within each sample and across samples. Secondary versions (online appendix and repository) use a size-
-and momentum-matched benchmark (same size and momentum tercile, in the spirit
-of~\cite{daniel1997measuring}), sort trades by the model's probability of the
+method within each sample and across samples. Secondary versions (online appendix and repository) use the average-stock benchmark, sort trades by the model's probability of the
 action taken (surprise intensity), report all buys minus all sells, compare
 surprise and predicted trades within the same fund and quarter, use the
 three months after the filing (a copier's window), and relate each fund's predictability to its trades' payoff. We

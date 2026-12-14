@@ -5,7 +5,7 @@
 
 \subsection{RQ1: How predictable are hedge funds' trades?}
 
-\textbf{Takeaway: hedge fund trades are predictable mostly from habit.} Our main sample is the Form ADV hedge funds, selected by rule before the sample period. LightGBM beats habit by \gainA{} points [\gainloA, \gainhiA]; the median fund gains \medgainA. Part of habit is flow-like scaling of the whole book: if each share change is measured against the fund's median change that quarter, the gain is \activegainA{} [\actloA, \acthiA]. Weighting by dollar value gives \dwA. The hand-picked funds (Table~\ref{tab:rq1}) give the same picture (\gainM).
+\textbf{Takeaway: hedge fund trades are predictable mostly from habit.} Our main sample is the Form ADV hedge funds, selected by rule before the sample period. LightGBM beats habit by \gainA{} points [\gainloA, \gainhiA] ([\twowayloA, \twowayhiA] also resampling quarters); the median fund gains \medgainA. Part of habit is flow-like scaling of the whole book: if each share change is measured against the fund's median change that quarter, the gain is \activegainA{} [\actloA, \acthiA]. Weighting by dollar value gives \dwA. The hand-picked funds (Table~\ref{tab:rq1}) give the same picture (\gainM).
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/fig_decompose.pdf}
@@ -108,7 +108,7 @@ We could not reproduce 71\% with public data. By a rule set before the rebuild (
 
 \input{tables/rq2}
 
-News (covering \newscov\% of test positions) does not help either, from the previous quarter, the same quarter, or its last 15 days: no interval exceeds \rqtwomaxhi{} points. Neither do an LLM's reading of the headlines (\rqtwollmprev{} and \rqtwollmnow{} points; its outlook does not predict returns with or without names shown, so memorization cannot explain it) nor ChronoBERT~\cite{he2025chrono} embeddings trained only on text to 2020 (\cbprev{} [\cbprevlo, \cbprevhi]).
+News (covering \newscov\% of test positions) does not help either, from the previous quarter, the same quarter, or its last 15 days: no interval exceeds \rqtwomaxhi{} points. Neither do an LLM's reading of the headlines (\rqtwollmprev{} and \rqtwollmnow{} points; its outlook does not predict returns with or without names shown, so we find no sign of memorization) nor ChronoBERT~\cite{he2025chrono} embeddings trained only on text to 2020 (\cbprev{} [\cbprevlo, \cbprevhi]).
 
 \subsection{RQ3: Do unpredicted trades earn more?}
 

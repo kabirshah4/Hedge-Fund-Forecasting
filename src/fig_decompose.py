@@ -15,7 +15,7 @@ order = ["long-only", "Form ADV", "hand-picked"]  # top to bottom: hand-picked f
 parts = [("habit", "Habit (fund's usual action)", "#257de0"),
          ("public", "+ public data (LightGBM)", "#f47230"),
          ("direction", "+ fund's direction known", "#00b894"),
-         ("selection", "Still wrong: stock selection", "#c9ced6")]
+         ("selection", "Still wrong (mostly which stocks)", "#c9ced6")]
 INK, MUTED = "#1f2328", "#59636e"
 
 plt.rcParams.update({"font.size": 7, "font.family": "sans-serif"})

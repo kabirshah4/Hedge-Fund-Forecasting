@@ -175,7 +175,7 @@ def rq1():
     rows = [r[:4] + (adv[i],) + r[4:] for i, r in enumerate(rows)]
     best = [max(r[k] for r in rows if not np.isnan(r[k])) for k in (1, 2, 3, 4, 5)]
     lines = [r"\begin{table}[t]",
-             r"  \caption{RQ1 and RQ2: predicting hedge funds' quarterly trades, test period 2022Q1--2026Q2. Columns 2--4: hand-picked sample (\testrowsM{} positions); ADV: fund accuracy for the main Form ADV sample (foundation models run on the hand-picked sample only).",
+             r"  \caption{RQ1 and RQ2: predicting hedge funds' quarterly trades, test period 2022Q1--2026Q2. Columns 2--4: hand-picked sample (\testrowsM{} positions); ADV: fund accuracy for the main Form ADV sample (zero-shot foundation models run on the hand-picked sample only; see Sec.~5.2 for Form ADV).",
              r"  Fund acc.\ is accuracy averaged over funds; AUC ranks",
              r"  BUY against SELL from each model's continuous score. Foundation models are zero-shot on each",
              r"  position's share history. Best value in each column in bold. Fund accuracy is the primary metric; we keep LightGBM, best in the other three columns and within a point of the LSTM here.}",
