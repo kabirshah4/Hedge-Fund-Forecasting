@@ -339,3 +339,4 @@ Caveat to report: partial replication, coverage = funds surviving split + matchi
 - Table 2 now starts at global class frequencies; ΔLL = share of global-frequency log-loss removed per step (fund habit 4.5%, past actions 2.4%, weight/rank/age 2.7%, stock chars 0.3%). Descriptive rebasing, no new tests.
 - Long-only bound labelled as 90% equivalence bound; oracle AUC flagged as within-half (not comparable); RQ3 "is size and momentum exposure" -> "consistent with".
 - Trimmed LSTM-tuned aside and one repeated discussion sentence to keep 8 pages.
+- 2026-12-14: author confirmed AI disclosure; dropped 'produced the figures and tables' (code generates them).
