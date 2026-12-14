@@ -16,7 +16,9 @@ For the average hand-picked fund, habit gets \dhab\% of positions right, public 
 LightGBM raises mean per-fund accuracy from \baseM\% for each fund's majority
 action to \lgbM\%, a gain of \gainM{} points [\gainloM, \gainhiM] ([\twowayloM, \twowayhiM] also resampling quarters). The gain appears
 in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
-\dmtminall$ in the other samples). The model class matters little: logistic regression reaches \logitM\%, and an LSTM over each position's last eight quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\% (\lstmsw\% tuned). Without any fund-identity input LightGBM still gains \abnoidM: it learns habit from each position's own history, weight and rank. Showing it the fund's whole book at $t-1$ (each position's rank within the book, book return and concentration) changes the gain by \bookdiffM{} [\bookdiffloM, \bookdiffhiM] (Form ADV \bookdiffA{} [\bookdiffloA, \bookdiffhiA]).
+\dmtminall$ in the other samples). The model class matters little: logistic regression reaches \logitM\%, and an LSTM over each position's last eight quarters, the model family of~\cite{cohen2026mimicking}, \lstmM\% (\lstmsw\% tuned). Table~\ref{tab:decomp} decomposes the gain. Fund-level information adds little beyond the majority action; the fund's own history with each stock carries almost all of it; stock characteristics add nothing. Giving the model the fund's realized buy and sell shares raises accuracy sharply but leaves the within-fund-quarter AUC unchanged: knowing the direction fixes \emph{which way}, not \emph{which stocks}. The predictable part is habit at the position level.
+
+\input{tables/decomp}
 
 \begin{figure}[t]
   \centering
@@ -30,7 +32,6 @@ in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
   \item \emph{In funds without a habit.} The median fund gains \medgainA{} points; the \nlowbaseA{} Form ADV funds without a dominant action gain \gainlowbaseA, the rest \gainrestA{} [\gainrestloA, \gainresthiA].
   \item \emph{Visible in advance.} Funds with no action above half of their training labels gain \exdiffA{} [\exdiffloA, \exdiffhiA] more in the test period (Form ADV; hand-picked not significant; specified before testing).
   \item \emph{Also in large trades.} On trades above $\pm25\%$ hedge funds keep \largecellA{} (Form ADV; hand-picked \largecellM); long-only managers (\largecellL) and mutual funds (\largecellN) lose it, so theirs lies in small trims and adds.
-  \item \emph{Not hidden by aggregation.} Multi-strategy and quant firms, whose 13F mixes many books, gain no less than single-book firms, other things equal (\aggM{} [\agglo, \agghi]).
   \item \emph{In trade size too.} LightGBM explains \tsrA\% of the out-of-sample variance of log share changes (clipped at $\pm3$, exits included) beyond each fund's median change (Form ADV).
 \end{itemize}
 
@@ -104,9 +105,8 @@ We could not reproduce 71\% with public data. By a rule set before the rebuild (
 
 \subsection{RQ2: Do foundation models and news help?}
 
-\textbf{Takeaway: on short single-position histories, pretraining does not beat gradient boosting.} Trained end to end as a classifier, Chronos-2 gains \eetwoe{} [\eetwoelo, \eetwoehi] over habit, as much as LightGBM but no more (\eerand{} from random weights; Form ADV \eetwoeA, below LightGBM's \gainA). As a forecaster it does worse: zero-shot, no foundation model beats habit (Table~\ref{tab:rq1}; Diebold--Mariano $t = \dmtchronos$, $\dmttimesfm$), and fine-tuned Chronos-2 reaches \ftfund\% vs.\ \baseM\%. Histories are short (median \medhistM{} quarters) and decision-driven~\cite{rahimikia2025tsfm}; the finance-trained Chronos, cut off in 2020, gives the same null. Our claims are limited to such histories. Added to LightGBM, its embeddings (\embgainft{} points) or forecasts (Table~\ref{tab:rq2}) move accuracy by under half a point.
+\textbf{Takeaway: on short single-position histories, pretraining does not beat gradient boosting.} Trained end to end as a classifier, Chronos-2 gains \eetwoe{} [\eetwoelo, \eetwoehi] over habit, as much as LightGBM but no more (\eerand{} from random weights; Form ADV \eetwoeA, below LightGBM's \gainA). As a forecaster it does worse: zero-shot, no foundation model beats habit (Table~\ref{tab:rq1}; Diebold--Mariano $t = \dmtchronos$, $\dmttimesfm$), and fine-tuned Chronos-2 reaches \ftfund\% vs.\ \baseM\%. Histories are short (median \medhistM{} quarters) and decision-driven~\cite{rahimikia2025tsfm}; the finance-trained Chronos, cut off in 2020, gives the same null. Our claims are limited to such histories. Added to LightGBM, its embeddings (\embgainft{} points) or forecasts (online appendix) move accuracy by under half a point.
 
-\input{tables/rq2}
 
 News (covering \newscov\% of test positions) does not help either, from the previous quarter, the same quarter, or its last 15 days: no interval exceeds \rqtwomaxhi{} points. Neither do an LLM's reading of the headlines (\rqtwollmprev{} and \rqtwollmnow{} points; its outlook does not predict returns with or without names shown, so we find no sign of memorization) nor ChronoBERT~\cite{he2025chrono} embeddings trained only on text to 2020 (\cbprev{} [\cbprevlo, \cbprevhi]).
 

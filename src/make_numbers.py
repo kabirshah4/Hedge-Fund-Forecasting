@@ -795,6 +795,28 @@ def e2e_rand():
     m("eerand", num(R["gain_points"], sign=True)); m("eerandlo", num(R["ci_low"])); m("eerandhi", num(R["ci_high"]))
 
 
+def decomp_table():
+    rows = [("habit-only", "Fund-level only"), ("position history", "Position history only"),
+            ("stock characteristics", "Stock characteristics only"), ("selection-only", "All position-level"),
+            ("combined", "Combined (main model)"), ("oracle", "Oracle: + realized buy/sell shares")]
+    D = {k: pd.read_csv(ROOT / d / "decomposition.csv").set_index("config") for k, d in [("A", "experiments_adv"), ("M", "experiments")]}
+    def cell(k, c, col, fmt):
+        R = D[k]
+        return fmt(R.loc[c]) if c in R.index else "--"
+    g = lambda r: f"{r['gain']:+.1f} [{r['gain_lo']:.1f}, {r['gain_hi']:.1f}]".replace("-", "$-$")
+    L = [r"\begin{table}[t]",
+         r"  \caption{Decomposing the gain over habit (Form ADV; last column hand-picked). Position history: the fund's past actions on the stock, holding age, weight, rank; stock characteristics: returns, momentum, size, peers. Gain: points over the majority action (fund-resampled 95\% CI); LL: log-loss improvement (\%); AUC: within fund-quarter, buys vs.\ sells. The oracle is a diagnostic, not a bound.}",
+         r"  \label{tab:decomp}", r"  \small", r"  \setlength{\tabcolsep}{2.5pt}",
+         r"  \begin{tabular}{@{}lcccc@{}}", r"    \toprule", r"    Information & Gain & LL & AUC & Hand-picked \\", r"    \midrule"]
+    for c, name in rows:
+        L.append(f"    {name} & {cell('A', c, 'gain', g)} & {cell('A', c, 'll', lambda r: f'{r.ll_skill_pct:.1f}'.replace('-', '$-$'))} & "
+                 f"{cell('A', c, 'auc', lambda r: f'{r.within_auc:.2f}')} & {cell('M', c, 'gain', lambda r: f'{r.gain:+.1f}'.replace('-', '$-$'))} \\\\")
+        if c == "combined":
+            L.append(r"    \midrule")
+    L += [r"    \bottomrule", r"  \end{tabular}", r"\end{table}"]
+    (TAB / "decomp.tex").write_text("\n".join(L) + "\n")
+
+
 def dgtw():
     R = pd.read_csv(ROOT / "experiments" / "rq3_dgtw.csv")
     r = R[(R["sample"] == "hand-picked hedge funds") & (R["test"] == "sells (size-momentum adjusted)")].iloc[0]
@@ -1170,7 +1192,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()
