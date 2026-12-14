@@ -28,7 +28,7 @@ of the same issuer, the sign of a CUSIP change.
 predict $y_{i,s,t}$ for positions held at the end of $t-1$. Features use only
 13F reports for quarter $t-1$ and earlier, which are public by 45 days into
 quarter $t$, plus prices and indices up to the end of $t-1$; no feature uses any data
-from quarter $t$, so this is a forecast, not a nowcast. The prediction is
+from quarter $t$, so we predict trades not yet disclosed (some may already have occurred). The prediction is
 therefore available prior to the due date of the fund's report for quarter $t$. Like
 \cite{cohen2026mimicking}, we exclude new positions (zero shares at $t-1$,
 \newM\% of labels in the main sample). Predicting \emph{which} of 500 stocks a
@@ -105,10 +105,7 @@ accuracy and log-loss (Newey--West, one lag; correction of~\cite{harvey1997testi
 2026Q1), we replace every input dated in quarter $T$ or later (holdings,
 actions, prices, 13F-implied prices, universe ranks, policy uncertainty) with
 random values and rebuild the features. The features for quarter $T$ stay the
-same in all three cases, while those for $T+1$ change, as they should. We further check that the inputs
-were public in time: only 0.035\% of the holdings that feed test-period
-features were filed, as original reports or amendments, after the matching
-prediction would be made.
+same in all three cases, while those for $T+1$ change, as they should. Only 0.035\% of holdings feeding test features were filed (or amended) after the prediction date; dropping every position that uses such a report leaves gains of \lategainA{} [\lateloA, \latehiA] (Form ADV) and \lategainM{} (hand-picked).
 
 \paragraph{Returns (RQ3).} A test-period trade is \emph{predicted} if the
 model's label matches the fund's action, and a \emph{surprise} otherwise. The

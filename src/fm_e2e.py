@@ -65,6 +65,7 @@ def main():
     ap.add_argument("--enc-lr", type=float, default=1e-5)
     ap.add_argument("--out", default="rq2_fm_e2e.csv")
     ap.add_argument("--skip-mlp", action="store_true")
+    ap.add_argument("--random-init", action="store_true", help="same architecture, weights re-initialised (no pretraining)")
     args = ap.parse_args()
 
     T = pd.read_parquet(PROC / "features.parquet").reset_index(drop=True)
@@ -106,6 +107,14 @@ def main():
     # (a) end-to-end from the public Chronos-2 weights
     pipe = Chronos2Pipeline.from_pretrained(RC.MODEL, device_map=DEVICE)
     model = pipe.model.float().to(DEVICE)
+    if args.random_init:
+        torch.manual_seed(0)
+        if hasattr(model, "_init_weights"):
+            model.apply(model._init_weights)
+        for mod in model.modules():
+            if hasattr(mod, "reset_parameters"):
+                mod.reset_parameters()
+        print("random init: pretrained weights discarded", flush=True)
     X = pad(targets, RC.CONTEXT)
     F = torch.from_numpy(fid).long()
     Y = torch.from_numpy(y).long()

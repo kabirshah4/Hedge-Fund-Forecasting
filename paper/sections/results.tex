@@ -12,7 +12,7 @@
   \caption{Where accuracy comes from (mean over funds, \%): habit, public data, the fund's actual quarter-$t$ direction (oracle), and what stays wrong.}
   \label{fig:decomp}
 \end{figure}
-For the average hand-picked fund, habit gets \dhab\% of positions right, public data adds \dpub{} points, knowing the fund's actual direction \ddir{} more, and \dsel\% stay wrong (Figure~\ref{fig:decomp}). What the models miss is \emph{which stocks} a fund trades: even given the fund's actual direction, LightGBM gains only \lgboraclegainM{} points. The predictable part is fund-specific: contrary to a crowding hypothesis fixed before testing, the gain is smaller where other funds herd on the same stock (\crowdM{} [\crowdloM, \crowdhiM]; exploratory).
+For the average hand-picked fund, habit gets \dhab\% of positions right, public data adds \dpub{} points, knowing the fund's actual direction \ddir{} more, and \dsel\% stay wrong (Figure~\ref{fig:decomp}). What the models miss is \emph{which stocks} a fund trades. Within fund-quarters that both bought and sold, LightGBM ranks bought above sold stocks with AUC \selcombA{} (Form ADV; \selposA{} from position features alone; fund-level features give 0.5), above the 99.9th percentile (\selnullA) of 1,000 within-fund-quarter label shuffles: stock selection is predictable, but only slightly.
 LightGBM raises mean per-fund accuracy from \baseM\% for each fund's majority
 action to \lgbM\%, a gain of \gainM{} points [\gainloM, \gainhiM] ([\twowayloM, \twowayhiM] also resampling quarters). The gain appears
 in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
@@ -27,22 +27,19 @@ in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq
 
 \emph{Where the gain sits} (Figure~\ref{fig:rq1}):
 \begin{itemize}
-  \item \emph{In funds without a habit.} The median hedge fund gains \medgainM{} points; the \nlowbaseM{} funds without a dominant action gain \gainlowbaseM, the rest \gainrestM{} [\gainrestloM, \gainresthiM].
-  \item \emph{Visible in advance.} Funds with no action above half of their training labels gain \exdiffA{} [\exdiffloA, \exdiffhiA] more in the test period (Form ADV; long-only \exdiffL; hand-picked \exdiffM, not significant; specified before testing).
+  \item \emph{In funds without a habit.} The median fund gains \medgainA{} points; the \nlowbaseA{} Form ADV funds without a dominant action gain \gainlowbaseA, the rest \gainrestA{} [\gainrestloA, \gainresthiA].
+  \item \emph{Visible in advance.} Funds with no action above half of their training labels gain \exdiffA{} [\exdiffloA, \exdiffhiA] more in the test period (Form ADV; hand-picked not significant; specified before testing).
   \item \emph{Also in large trades.} On trades above $\pm25\%$ hedge funds keep \largecellM; long-only managers (\largecellL) and mutual funds (\largecellN) lose it, so theirs lies in small trims and adds.
   \item \emph{Not hidden by aggregation.} Multi-strategy and quant firms, whose 13F mixes many books, gain no less than single-book firms, other things equal (\aggM{} [\agglo, \agghi]).
-  \item \emph{In trade size too.} Beyond each fund's typical trade, LightGBM explains \tsrM\% of the variance of log share changes.
+  \item \emph{In trade size too.} Beyond each fund's typical trade, LightGBM explains \tsrA\% of the variance of log share changes (Form ADV).
 \end{itemize}
-Fund traits and market stress change little (online appendix).
 
 The gain stays positive for buy/sell thresholds from 0.5\% to 10\% (at least \thrminM{} points; online appendix). For the hedge funds the gain stays positive under the alternatives in Table~\ref{tab:samples}, though not significantly in four, including the earlier test period and N-PORT's six-quarter window; positions over \$1 million leave \bigposgainM. The per-fund protocol of~\cite{cohen2026mimicking} falls below the baseline because one fund's history is too short; pooling funds restores the gain.
 
 \paragraph{New positions.} Initiations, excluded above as in~\cite{cohen2026mimicking},
 are where private information would most likely show. For each fund and
 quarter we rank every universe stock the fund did not hold at $t-1$ by the
-probability that it opens a position (same features where they apply, plus
-whether and when the fund held the stock before and how many peers hold or
-just bought it). LightGBM reaches an AUC of \entryaucM{} within each
+probability that it opens a position (features include past holding and peers' holdings). LightGBM reaches an AUC of \entryaucM{} within each
 fund-quarter, barely above simply re-entering the fund's past holdings
 (\entryreaucM), and among its top-$k$ stocks, with $k$ the number actually
 opened, \entryhitM\% are actually opened, against \entrybaseM\% for a random
@@ -65,7 +62,7 @@ three draws per rule):
   points more than the others, in \hardweakpos{} of \hardweakn{} draws.
   \item opposite rules in different funds (cancel when pooled): \hetlo--\hethi\%.
 \end{itemize}
-Observed-feature signals worth more than a few points would have been
+Simple, stable signals of the kinds planted, worth more than a few points, would have been
 found; smaller ones, and private signals the model cannot see, may not be.
 
 \input{tables/controls}
@@ -73,8 +70,7 @@ found; smaller ones, and private signals the model cannot see, may not be.
 \paragraph{Hedge funds against other managers.} The same pipeline on the
 other samples (Table~\ref{tab:samples}) gives no evidence that hedge funds
 are less predictable.
-\emph{Long-only managers} hold far more HOLD positions (\holdL\% of labels
-against \holdM\%) and gain \gainL{} points [\gainloL, \gainhiL]. Their
+\emph{Long-only managers} hold far more HOLD positions and gain \gainL{} points [\gainloL, \gainhiL]. Their
 advantage over the hand-picked hedge funds, \diffgainM{} [\diffgainloM,
 \diffgainhiM], is not significant, but a moderate one is not ruled out: the
 90\% interval used for equivalence tests reaches \eqhiML{} points.
@@ -82,7 +78,7 @@ advantage over the hand-picked hedge funds, \diffgainM{} [\diffgainloM,
 give a sharper answer. These \activeN{} funds gain \gainN{} points [\gainloN,
 \gainhiN], and two one-sided tests at 5\% rule out differences larger than
 \eqmarginMN{} points for the hand-picked and \eqmarginAN{} for the Form ADV
-hedge funds (\eqmatchM{}, \eqmatchA{} on equal training windows). We did not fix a margin in advance, so we report these as
+hedge funds. We did not fix a margin in advance, so we report these as
 bounds, not as equivalence.
 
 \input{tables/samples}

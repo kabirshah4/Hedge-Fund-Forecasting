@@ -8,13 +8,12 @@ long-only managers are equally predictable (their advantage could reach
 \eqhiML{} points), nor that unpredicted trades earn nothing. Our nulls concern predictability from public data only: they are not evidence that hedge funds trade without private information, since 13F shows neither the information behind a trade nor positions held within the quarter. For anyone
 modeling or copying managers from disclosures, the practical message is that
 a fund's long-run habitual direction is partly forecastable but its stock
-selection is not: model trade size, not direction; expect gains only for broad funds without a dominant action; do not trade on the forecasts. Trade-prediction studies should report gains over each fund's own
+selection is not: in our tests, gains sit in broad funds without a dominant action and did not pay as trades. Trade-prediction studies should report gains over each fund's own
 majority action, where most accuracy already sits.
 
 \paragraph{Foundation models.} Used as a forecaster, Chronos-2 fails on
 short, decision-driven share histories; trained on the labels it comes close to
-LightGBM and the LSTM but does not exceed them, so a large pretrained model
-learns the same habits as a small one. As features it adds \embgainft{} points, far below the gap to 71\%.
+LightGBM and the LSTM but does not exceed them, consistent with learning the same habits. As features it adds \embgainft{} points, far below the gap to 71\%.
 
 \paragraph{Two pitfalls.} Keeping only stocks that stay in the universe inflated an early spread to 0.79\% per quarter; funds that change legal entity silently drop out of a sample keyed on one SEC identifier.
 
