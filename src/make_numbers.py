@@ -1289,6 +1289,19 @@ def new_checks():
         m("gaporacle", num(orc["model"].iloc[0]))
 
 
+def shapley_rq3ho():
+    for k, d in [("A", "experiments_adv"), ("M", "experiments")]:
+        S = pd.read_csv(ROOT / d / "shapley.csv").set_index("group")
+        for key, g in [("lag", "lagged actions"), ("wra", "weight, rank, age"), ("stock", "stock characteristics")]:
+            m(f"sh{key}{k}", num(S.loc[g, "pct_of_L0"])); m(f"sh{key}lo{k}", num(S.loc[g, "pct_lo"])); m(f"sh{key}hi{k}", num(S.loc[g, "pct_hi"]))
+    R = pd.read_csv(ROOT / "experiments" / "rq3_holdout_2026q3.csv")
+    for k, smp in [("M", "hand-picked"), ("A", "Form ADV")]:
+        for t in ("sells", "buys"):
+            r = R[(R["sample"] == smp) & (R["benchmark"] == "matched") & (R["test"] == t)].iloc[0]
+            m(f"ho{t}{k}", num(r["spread_pct"], 2, sign=True)); m(f"ho{t}lo{k}", num(r["lo"], 2)); m(f"ho{t}hi{k}", num(r["hi"], 2))
+            m(f"ho{t}p{k}", f"{r['p_two_sided']:.2f}".lstrip("0"))
+
+
 def write():
     TAB.mkdir(exist_ok=True)
     # Macros a section could not recompute (its inputs were not rebuilt) keep their earlier value.
@@ -1313,7 +1326,7 @@ def write():
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
-              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, rq3_ci, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
+              data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, rq3_ci, shapley_rq3ho, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
               llm_numbers, new_checks]:
         try:
             f()

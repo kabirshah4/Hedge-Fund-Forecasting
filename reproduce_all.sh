@@ -28,7 +28,7 @@ if [[ $stage == experiments || $stage == all ]]; then
       run_s "$s" $step.py
     done
   done
-  env -u SAMPLE $PY synthetic_framework.py; env -u SAMPLE $PY decompose.py; $PY fig_decompose.py && $PY fig_ladder.py
+  env -u SAMPLE $PY synthetic_framework.py; env -u SAMPLE $PY shapley.py; SAMPLE=adv $PY shapley.py; $PY rq3_holdout.py; env -u SAMPLE $PY decompose.py; $PY fig_decompose.py && $PY fig_ladder.py
   $PY trade_size.py; $PY rq3_v2.py; RQ3_LONG=1 $PY rq3_v2.py; RQ3_DGTW=1 $PY rq3_v2.py; $PY econ_value.py
   $PY run_chronos.py; $PY fm_e2e.py --skip-mlp; $PY fm_e2e.py --skip-mlp --random-init --out rq2_fm_e2e_rand2.csv
   $PY gap71.py
