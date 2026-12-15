@@ -364,3 +364,5 @@ Caveat to report: partial replication, coverage = funds surviving split + matchi
 - Strategy window corrected: from 45 days after previous quarter end (filing deadline) to quarter end.
 - AUC denominator (Codex: 61 funds, 827 fund-quarters) not added: not verified from saved outputs.
 - Trims for 8 pages: two-way CI in RQ1 text (still in Table 2), noisy-fund and CUSIP clauses, repeated discussion sentence; Figure 1 height.
+
+- 2026-12-14: Calibration vs 10 random ICAIF '26 accepted papers (blind, full text, ours hidden as A09). Codex: ours 8, accepted mean 7.0 (range 6-8), tied 1st of 11. Claude subagent: ours 6, accepted mean 5.6 (range 4-8), 4th of 11. AI graders only; no rejected papers in sample.
