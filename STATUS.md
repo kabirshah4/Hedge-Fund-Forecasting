@@ -357,3 +357,10 @@ Caveat to report: partial replication, coverage = funds surviving split + matchi
 - Stock-selection claim narrowed to held stocks: buys vs sells AUC 0.59 [0.56, 0.62] (abstract, results, conclusion).
 - Figure 1: 71% line removed (kept in Figure 2); 95% CIs of each gain over fund majority added.
 - RQ3/strategy: strategy holding window stated (previous 13F release to quarter end).
+
+## 2026-12-14 Codex regrade (6/10) fixes
+- Intro: held-stock buy-vs-sell wording throughout. RQ1 takeaway now gives logistic (fund + last action) +2.1 and LightGBM's edge over it +1.4 [0.0, 2.9].
+- 71% rebuild labelled public-data replication with different holdings data, coverage and features.
+- Strategy window corrected: from 45 days after previous quarter end (filing deadline) to quarter end.
+- AUC denominator (Codex: 61 funds, 827 fund-quarters) not added: not verified from saved outputs.
+- Trims for 8 pages: two-way CI in RQ1 text (still in Table 2), noisy-fund and CUSIP clauses, repeated discussion sentence; Figure 1 height.

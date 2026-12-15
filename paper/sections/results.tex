@@ -5,7 +5,7 @@
 
 \subsection{RQ1: How predictable are hedge funds' trades?}
 
-\textbf{Takeaway: beyond a baseline set by one dominant action, hedge fund trades are predictable mostly from each position's own history.} Our main sample is the Form ADV hedge funds, selected by rule before the sample period. LightGBM beats habit by \gainA{} points [\gainloA, \gainhiA] ([\twowayloA, \twowayhiA] also resampling quarters); the median fund gains \medgainA. Fund-specific habit adds no accuracy over pooled action frequencies (the pooled majority scores \globgainA{} [\globgainloA, \globgainhiA] against it), though it lowers log-loss by \dllfundA\%. Part of habit is flow-like scaling of the whole book: if each share change is measured against the fund's median change that quarter, the gain is \activegainA{} [\actloA, \acthiA]. Weighting by dollar value gives \dwA. On 2026Q3, a quarter fetched after the method was frozen and scored once, the gain is \hogainA{} [\holoA, \hohiA] (\hofundsA{} funds; hand-picked \hogainM{} [\holoM, \hohiM]). The hand-picked funds (Table~\ref{tab:rq1}) give the same picture (\gainM).
+\textbf{Takeaway: beyond a baseline set by one dominant action, hedge fund trades are predictable mostly from each position's own history.} Our main sample is the Form ADV hedge funds, selected by rule before the sample period. LightGBM beats habit by \gainA{} points [\gainloA, \gainhiA] , of which a logistic model on the fund and its last action gets \logitgainA{} (LightGBM's edge over it: \overlogitA{} [\overlogitloA, \overlogithiA]); the median fund gains \medgainA. Fund-specific habit adds no accuracy over pooled action frequencies (the pooled majority scores \globgainA{} [\globgainloA, \globgainhiA] against it), though it lowers log-loss by \dllfundA\%. Part of habit is flow-like scaling of the whole book: if each share change is measured against the fund's median change that quarter, the gain is \activegainA{} [\actloA, \acthiA]. Weighting by dollar value gives \dwA. On 2026Q3, a quarter fetched after the method was frozen and scored once, the gain is \hogainA{} [\holoA, \hohiA] (\hofundsA{} funds; hand-picked \hogainM{} [\holoM, \hohiM]). The hand-picked funds (Table~\ref{tab:rq1}) give the same picture (\gainM).
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_ladder.pdf}
@@ -64,7 +64,7 @@ are less predictable.
 \begin{itemize}
   \item \emph{No single factor.} Moving our setting toward theirs one factor at a time (Figure~\ref{fig:gap}) changes accuracy by at most a few points: model class, protocol, history, period, fund-level data, firm characteristics, label noise, foundation models, universe size.
   \item \emph{An oracle diagnostic (not a bound).} Even told each N-PORT fund's actual direction, LightGBM reaches \gaporacle\%; we cannot explain the remaining gap to 71\%.
-  \item \emph{A public rebuild.} With \repfunds{} mutual funds from \repfirst{} (Section~\ref{sec:data}) and their labels and protocol, the per-fund LSTM reaches \replstm\% against \repbase\% for habit (pooled LightGBM \reppool\%; without \repnoisy{} noisy funds \repcleanlstm\%); a fund's CUSIP match rate is unrelated to its gain (Spearman \mrrho).
+  \item \emph{A public rebuild} (different holdings data, coverage and features). With \repfunds{} mutual funds from \repfirst{} (Section~\ref{sec:data}) and their labels and protocol, the per-fund LSTM reaches \replstm\% against \repbase\% for habit (pooled LightGBM \reppool\%).
 \end{itemize}
 We could not reproduce 71\% with public data. By a rule set before the rebuild (56--62\%), the result is consistent with a difference in construction rather than period or fund type, but factors were varied one at a time, and three differences remain untested: their Morningstar holdings and fund coverage, their feature set, which we did not rebuild, and interactions between factors.
 
@@ -86,7 +86,7 @@ News (covering \newscov\% of test positions) does not help either, from the prev
 
 \subsection{RQ3: Do unpredicted trades earn more?}
 
-\textbf{Takeaway: no detectable effect.} Nor did the portfolios we tested pay: buying stocks the funds are predicted to buy and shorting predicted sells held from the previous 13F's release to quarter end, earns \econM\% a quarter before costs ($t=\econtM$; Form ADV \econA\%).
+\textbf{Takeaway: no detectable effect.} Nor did the portfolios we tested pay: buying stocks the funds are predicted to buy and shorting predicted sells held from 45 days after the previous quarter end (the filing deadline) to quarter end, earns \econM\% a quarter before costs ($t=\econtM$; Form ADV \econA\%).
 
 \emph{Design.} We use the window in which only the fund knew its trades: from
 the end of quarter $t$ to the day its 13F for $t$ became public (median

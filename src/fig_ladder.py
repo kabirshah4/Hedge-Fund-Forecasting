@@ -21,8 +21,8 @@ series = [("experiments_adv", "Form ADV", "#0072B2", "o"),
           ("experiments", "Hand-picked", "#E69F00", "D")]
 
 plt.rcParams.update({"font.size": 7, "font.family": "sans-serif", "pdf.fonttype": 42})
-fig, ax = plt.subplots(figsize=(3.35, 1.35))
-fig.subplots_adjust(left=0.11, right=0.98, bottom=0.24, top=0.84)
+fig, ax = plt.subplots(figsize=(3.35, 1.25))
+fig.subplots_adjust(left=0.11, right=0.98, bottom=0.26, top=0.83)
 x = range(len(steps))
 for d, name, color, mk in series:
     F = pd.read_csv(ROOT / d / "framework_baselines.csv").set_index("model")
