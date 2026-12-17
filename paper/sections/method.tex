@@ -29,7 +29,7 @@ predict $y_{i,s,t}$ for positions held at the end of $t-1$. Features use only
 13F reports for quarter $t-1$ and earlier, which are public by 45 days into
 quarter $t$, plus prices and indices up to the end of $t-1$; no feature uses any data
 from quarter $t$, so we predict trades not yet disclosed (some may already have occurred). The prediction is
-therefore available prior to the due date of the fund's report for quarter $t$. Like
+therefore available prior to the due date of the fund's report for quarter $t$; predictions are dated there, as in the leakage audit. Like
 \cite{cohen2026mimicking}, we exclude new positions (zero shares at $t-1$,
 \newM\% of labels in the main sample). Predicting \emph{which} of 500 stocks a
 fund will start buying is a different, far more imbalanced task, which we
@@ -115,7 +115,7 @@ day the fund's 13F for $t$ became public (its first filing, capped at the
 over this window minus that of universe stocks in the same size and momentum tercile (in the spirit of~\cite{daniel1997measuring}; our original plan used the average universe stock; we switched after seeing its results, on reviewer advice, and report both), and average across
 trades each quarter. We form three spreads (sells: predicted minus surprise;
 buys: surprise minus predicted; stocks: least minus most predictable quintile,
-by the share of their holders' trades the model predicted), so a positive
+by the share of their holders' trades the model predicted, net of the average stock only), so a positive
 value always means the surprising trades did better. We test the \rqthreequartersM{}
 quarterly spreads (2022Q1--2026Q1; our prices end at 2026Q2's quarter-end) with Newey--West standard errors (one lag)
 and $t$-distribution $p$-values, and correct for multiple testing with Holm's

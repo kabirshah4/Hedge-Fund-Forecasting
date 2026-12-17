@@ -86,6 +86,8 @@ signal. Rerunning on the long-history predictions gives the same conclusion
 
 \paragraph{Replication: unmatched rows.} The median fund's N-Q rows match CUSIPs at \mrmedian\%. Match rate is unrelated to the gain on our split (Spearman \mrrho, $p=\mrp$); the \mrnhi{} funds matched at 90\% or more gain \mrgainhi{} against \mrgainlo{} for the rest (difference \mrdiff{} [\mrdifflo, \mrdiffhi]).
 
+\paragraph{Planted mechanisms.} Planted mechanisms land in the right ladder step (position habit \synpos\%, direction shocks \syndir\%, a stock rule \synstock\% of baseline log-loss; at most \synnullmax\% with no signal).
+
 \paragraph{Long-history returns.} On rolling predictions (hand-picked funds from 2008, \lqnM{} quarters; Form ADV and long-only from 2013, \lqnA{} quarters), size--momentum-matched spreads for unpredicted sells and buys are \lqsM\% ($t=\lqtsM$) and \lqbM\% ($t=\lqtbM$) for hand-picked funds, \lqsA\% ($t=\lqtsA$) and \lqbA\% ($t=\lqtbA$) for Form ADV funds, and \lqsL\% and \lqbL\% for long-only managers. Treating missing prices as delistings at $-30\%$ gives \lqdlsM\% and \lqdlbM\% (hand-picked), \lqdlsA\% and \lqdlbA\% (Form ADV).
 
 \paragraph{Other return tests.} The stock-level spread and sorts on the model's probability show no edge in any sample (block bootstrap $p \geq \bootminother$); within fund-quarters, no spread is significant ($p \geq \wsminp$); \rqthreesig{} of 24 calendar-time factor regressions reach $|t| \geq 1.96$.

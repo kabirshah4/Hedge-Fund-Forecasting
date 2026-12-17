@@ -6,7 +6,7 @@ data from 2013 to 2026 predicts the buy, hold, or sell action on each existing
 position for hedge funds, long-only managers, and mutual funds. Three findings
 stand out. First, the baseline's accuracy reflects one dominant action more than fund habit, and the gain beyond it comes mostly from each position's own history: for 99 hedge funds
 selected by rule (69 active in the test period), gradient boosting beats each fund's own majority action by \gainA{} points of mean
-per-fund accuracy, and \hogainA{} on a frozen, never-seen quarter (2026Q3), but the median fund gains nothing; funds with no dominant action in training gain more (\exlowA{} vs.\ \exhighA{} points; retrospectively, \gainlowbaseA{} vs.\ \gainrestA). Second, among stocks a fund already holds, buys are barely distinguishable from sells (within-fund-quarter AUC \selcombA{} [\selcombloA, \selcombhiA]), and individual
+per-fund accuracy (\overlogitA{} over a logistic model on the fund and its last action), and \hogainA{} on a frozen, never-seen quarter (2026Q3), but the median fund gains nothing; funds with no dominant action in training gain more (\exlowA{} vs.\ \exhighA{} points; retrospectively, \gainlowbaseA{} vs.\ \gainrestA). Second, among stocks a fund already holds, buys are barely distinguishable from sells (within-fund-quarter AUC \selcombA{} [\selcombloA, \selcombhiA]; \xtrimA{} against partial sells, \xexitA{} against full exits), and individual
 mutual funds in our pipeline are as far from 71\% as hedge funds; neither any
 factor we vary nor a public rebuild of their setting (\repfunds{} funds from
 \repfirst{}: \replstm\% vs.\ \repbase\% for habit) closes that gap. Third, foundation models, whether zero-shot,
