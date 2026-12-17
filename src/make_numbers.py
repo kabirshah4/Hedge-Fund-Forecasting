@@ -792,6 +792,9 @@ def selection_test():
         Mc = pd.read_csv(ROOT / d / "mechanical.csv").set_index("measure")
         m(f"mech{k}", num(Mc.loc["mech_gain_over_majority", "value"], sign=True))
         m(f"lgbmech{k}", num(Mc.loc["lgb_minus_mech", "value"], sign=True)); m(f"lgbmechlo{k}", num(Mc.loc["lgb_minus_mech", "lo"])); m(f"lgbmechhi{k}", num(Mc.loc["lgb_minus_mech", "hi"]))
+        Em = pd.read_csv(ROOT / d / "exit_model.csv").set_index("measure")
+        m(f"exlgb{k}", num(Em.loc["lgb", "auc"], 2)); m(f"exsmall{k}", num(Em.loc["small", "auc"], 2))
+        m(f"exsmalllo{k}", num(Em.loc["small", "lo"], 2)); m(f"exsmallhi{k}", num(Em.loc["small", "hi"], 2))
         X = pd.read_csv(ROOT / d / "exit_split.csv").set_index("measure")
         for key, nm in [("buys_vs_trims", "xtrim"), ("buys_vs_exits", "xexit"), ("exit_vs_retain", "xret")]:
             m(f"{nm}{k}", num(X.loc[key, "auc"], 2)); m(f"{nm}lo{k}", num(X.loc[key, "lo"], 2)); m(f"{nm}hi{k}", num(X.loc[key, "hi"], 2))
