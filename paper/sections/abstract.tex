@@ -1,16 +1,6 @@
 \begin{abstract}
-How much of hedge funds' trading can be predicted from their publicly disclosed portfolio histories? Machine learning is reported to predict the direction of 71\% of mutual fund
-managers' trades; we ask whether hedge funds, seen only through quarterly 13F
-filings, are as predictable. One pipeline on free SEC filings and public market
-data from 2013 to 2026 predicts the buy, hold, or sell action on each existing
-position for hedge funds, long-only managers, and mutual funds.
-First, hedge fund trades are modestly predictable, mostly from habit and portfolio mechanics. For 99 hedge funds
-selected by rule (69 active in the test period), gradient boosting beats each fund's own majority action by \gainA{} points of mean
-per-fund accuracy, and by \hogainA{} on a frozen, never-seen quarter (2026Q3); the median fund gains nothing. A linear model of habit, price drift, fund-wide scaling and position size gets \mechA{} of this; the remaining edge is small (\lgbmechA{} [\lgbmechloA, \lgbmechhiA]). Funds with no dominant action in training gain more (\exlowA{} vs.\ \exhighA{} points).
-Second, what the models miss is which held stocks a fund buys rather than sells (within-fund-quarter AUC \selcombA{} [\selcombloA, \selcombhiA]); for full exits, a simple position-size rule matches a dedicated exit classifier. Individual
-mutual funds in our pipeline are as far from 71\% as hedge funds, and a public rebuild of that setting (\repfunds{} funds from
-\repfirst{}: \replstm\% vs.\ \repbase\% for habit) does not close the gap.
-Third, foundation models, whether zero-shot,
-fine-tuned, or used as features, and news do not reliably improve on gradient boosting, and unpredicted trades show no detectable extra return before disclosure. Planted-rule tests show
-the pipeline would have found strong signals of the kinds tested.
+How much of hedge fund trading can machine learning predict beyond habit and portfolio mechanics? Machine learning is reported to predict the direction of 71\% of mutual fund managers' trades. Using free SEC filings and public market data from 2013 to 2026, we predict the buy, hold, or sell action on each existing position of hedge funds, long-only managers, and mutual funds, and introduce a six-stage evaluation framework that separates the contributions of the dominant action, manager habit, portfolio mechanics, position history, selection within the portfolio, and economic value.
+For 99 hedge funds selected by rule from filings made before the sample period (69 active in the test period), gradient boosting beats each fund's own majority action by \gainA{} points of mean per-fund accuracy; the median fund gains nothing. A logistic model of habit, price drift, fund-wide scaling and position size gets \mechA{} of this, leaving \lgbmechA{} [\lgbmechloA, \lgbmechhiA]. The gain persists on a frozen, never-seen quarter (\hogainA{}, 2026Q3) and on funds the model never saw.
+Within portfolios, telling buys from sells remains hard (within-fund-quarter AUC \selcombA{} [\selcombloA, \selcombhiA]); a dedicated exit classifier (\exlgbA) does no better than ranking positions by size. Mutual funds in our pipeline are as far from 71\% as hedge funds, and a public rebuild of that setting (\replstm\% vs.\ \repbase\% for habit) does not close the gap. Foundation models and news do not reliably help, and unpredicted trades earn no detectable extra return before disclosure.
+Trade forecasts should be judged against behavioral and mechanical benchmarks and within individual portfolios.
 \end{abstract}
