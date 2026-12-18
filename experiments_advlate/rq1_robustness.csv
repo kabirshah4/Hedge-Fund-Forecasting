@@ -1,0 +1,19 @@
+check,variant,model,mean_fund_accuracy,accuracy,rows,funds,auc,macro_f1
+Mimicking Finance protocol,2018Q3-2020Q2,majority (per fund),0.6097045111110609,0.6132060831781502,51552.0,82.0,,
+Mimicking Finance protocol,2018Q3-2020Q2,LightGBM per fund,0.5903311185693401,0.6168140906269398,51552.0,82.0,,
+Mimicking Finance protocol,2018Q3-2020Q2,LightGBM pooled,0.6253249061982769,0.6428072625698324,51552.0,82.0,,
+Mimicking Finance protocol,2020Q3-2022Q2,majority (per fund),0.618959340197514,0.6046007630313566,44297.0,76.0,,
+Mimicking Finance protocol,2020Q3-2022Q2,LightGBM per fund,0.6051496368257496,0.621915705352507,44297.0,76.0,,
+Mimicking Finance protocol,2020Q3-2022Q2,LightGBM pooled,0.647861945898434,0.6451904192157483,44297.0,76.0,,
+Mimicking Finance protocol,2022Q3-2024Q2,majority (per fund),0.6172169123338261,0.5771810559709948,44130.0,68.0,,
+Mimicking Finance protocol,2022Q3-2024Q2,LightGBM per fund,0.6110804706717209,0.6069113981418536,44130.0,68.0,,
+Mimicking Finance protocol,2022Q3-2024Q2,LightGBM pooled,0.641315679372709,0.6255381826421935,44130.0,68.0,,
+Mimicking Finance protocol,2024Q3-2026Q2,majority (per fund),0.5871469472822672,0.5639609584563713,44363.0,66.0,,
+Mimicking Finance protocol,2024Q3-2026Q2,LightGBM per fund,0.5818513768878305,0.6192547843923991,44363.0,66.0,,
+Mimicking Finance protocol,2024Q3-2026Q2,LightGBM pooled,0.6133238234573571,0.6316525032121363,44363.0,66.0,,
+BUY vs SELL only,test 2022-2026,majority (per fund),0.6963470268851073,0.5939898570963575,95239.0,,,
+BUY vs SELL only,test 2022-2026,LightGBM,0.7047715436097473,0.6499123258329046,95239.0,,0.6689020148279454,
+HOLD band +-5%,"test classes {'SELL': 0.55, 'BUY': 0.372, 'HOLD': 0.078}",majority (per fund),0.5772462723838491,0.5496757641259773,99002.0,,,0.2912214026869883
+HOLD band +-5%,"test classes {'SELL': 0.55, 'BUY': 0.372, 'HOLD': 0.078}",LightGBM,0.6091196493298116,0.6078665077473182,99002.0,,,0.45195343776193875
+Hedge funds only (drop Berkshire),main test predictions,majority (per fund),,,,0.0,,
+Hedge funds only (drop Berkshire),main test predictions,LightGBM,,,,0.0,,

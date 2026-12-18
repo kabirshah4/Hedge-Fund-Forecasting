@@ -800,11 +800,11 @@ def selection_test():
         m(f"xinfo{k}", num(e["value"], sign=True)); m(f"xinfolo{k}", num(e["lo"])); m(f"xinfohi{k}", num(e["hi"]))
         Ho = pd.read_csv(ROOT / "experiments" / f"mech_holdout_{'adv' if k == 'A' else 'main'}.csv").set_index("measure").loc["G(X) - G(M)"]
         m(f"hoxinfo{k}", num(Ho["value"], sign=True)); m(f"hoxinfolo{k}", num(Ho["lo"])); m(f"hoxinfohi{k}", num(Ho["hi"]))
-        if k == "A":  # point-in-time rebuild (only filings by the 45-day deadline)
-            Pt = pd.read_csv(ROOT / "experiments_advpit" / "mech_nonlinear.csv").set_index("measure")
-            m("pitgain", num(Pt.loc["published G(X) gain", "value"], sign=True)); m("pitgm", num(Pt.loc["G(M) gain", "value"], sign=True))
+        if k == "A":  # robustness: Form ADV including late filings (pre-2026-12-17 primary)
+            Pt = pd.read_csv(ROOT / "experiments_advlate" / "mech_nonlinear.csv").set_index("measure")
+            m("lfgain", num(Pt.loc["G(M+X) gain", "value"], sign=True)); m("lfgm", num(Pt.loc["G(M) gain", "value"], sign=True))
             pe = Pt.loc["G(M+X) - G(M): extra information"]
-            m("pitxinfo", num(pe["value"], sign=True)); m("pitxinfolo", num(pe["lo"])); m("pitxinfohi", num(pe["hi"]))
+            m("lfxinfo", num(pe["value"], sign=True)); m("lfxinfolo", num(pe["lo"])); m("lfxinfohi", num(pe["hi"]))
         Em = pd.read_csv(ROOT / d / "exit_model.csv").set_index("measure")
         m(f"exrulelo{k}", num(Em.loc["lgb_minus_best_rule", "lo"], 3)); m(f"exrulehi{k}", num(Em.loc["lgb_minus_best_rule", "hi"], 3))
         m(f"exlgb{k}", num(Em.loc["lgb", "auc"], 2)); m(f"exsmall{k}", num(Em.loc["small", "auc"], 2))
@@ -1325,6 +1325,42 @@ def shapley_rq3ho():
             m(f"ho{t}p{k}", f"{r['p_two_sided']:.2f}".lstrip("0"))
 
 
+def review8():
+    """2026-12-17 'path to 8': heterogeneity, TOST, mechanics across samples, Chronos seeds."""
+    H = pd.read_csv(ROOT / "experiments" / "heterogeneity.csv")
+    key = {"hand-picked": "M", "Form ADV": "A", "long-only": "L", "N-PORT": "N"}
+    for smp, k in key.items():
+        h = H[H["sample"] == smp].set_index("measure")
+        if h.empty:
+            continue
+        r = h.loc["Spearman gain H1 vs H2"]; m(f"hrho{k}", num(r.value, 2)); m(f"hrholo{k}", num(r.lo, 2)); m(f"hrhohi{k}", num(r.hi, 2))
+        for hh in ["H1", "H2", "all"]:
+            r = h.loc[f"low-minus-high concentration gap, {hh}"]; t = {"H1": "one", "H2": "two", "all": "all"}[hh]
+            m(f"hgap{t}{k}", num(r.value, 1, sign=True)); m(f"hgap{t}lo{k}", num(r.lo, 1)); m(f"hgap{t}hi{k}", num(r.hi, 1))
+        for c, nm in [("OLS coef low", "hlow"), ("OLS coef activity (per SD)", "hact")]:
+            r = h.loc[c]; m(f"{nm}{k}", num(r.value, 1, sign=True)); m(f"{nm}lo{k}", num(r.lo, 1)); m(f"{nm}hi{k}", num(r.hi, 1))
+    T = pd.read_csv(ROOT / "experiments" / "tost_extra.csv")
+    for smp, k in key.items():
+        t = T[(T["sample"] == smp)].set_index("measure")
+        if t.empty:
+            continue
+        m(f"tostx{k}", num(t.loc["extra information G(M+X)-G(M)", "min_equiv_margin"], 1))
+        m(f"tostmed{k}", num(t.loc["median fund gain (LightGBM - majority)", "hi90"], 1))
+    for k, d in [("L", "experiments_longonly"), ("N", "experiments_nport")]:
+        Nl = pd.read_csv(ROOT / d / "mech_nonlinear.csv").set_index("measure")
+        m(f"gm{k}", num(Nl.loc["G(M) gain", "value"], sign=True))
+        e = Nl.loc["G(M+X) - G(M): extra information"]
+        m(f"xinfo{k}", num(e["value"], sign=True)); m(f"xinfolo{k}", num(e["lo"])); m(f"xinfohi{k}", num(e["hi"]))
+    for k, d in [("A", "experiments_adv"), ("M", "experiments"), ("L", "experiments_longonly"), ("N", "experiments_nport")]:
+        Nl = pd.read_csv(ROOT / d / "mech_nonlinear.csv").set_index("measure")
+        if "extra information, fund x quarter CI" in Nl.index:
+            e = Nl.loc["extra information, fund x quarter CI"]; m(f"xinfotwlo{k}", num(e["lo"])); m(f"xinfotwhi{k}", num(e["hi"]))
+    S = pd.read_csv(ROOT / "experiments" / "fm_seed_paired.csv")
+    m("fmseedmean", num(S.chronos_gain.mean(), sign=True)); m("fmseedmin", num(S.chronos_gain.min(), sign=True)); m("fmseedmax", num(S.chronos_gain.max(), sign=True))
+    m("fmseedlgb", num(S.lgbm_gain_same_cells.iloc[0], sign=True)); m("fmseeddiff", num(S.lgbm_minus_chronos.mean(), sign=True))
+    m("fmseeddifflo", num(S.lgbm_minus_chronos.min(), sign=True)); m("fmseeddiffhi", num(S.lgbm_minus_chronos.max(), sign=True))
+
+
 def write():
     TAB.mkdir(exist_ok=True)
     # Macros a section could not recompute (its inputs were not rebuilt) keep their earlier value.
@@ -1350,7 +1386,7 @@ def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
               data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, rq3_ci, shapley_rq3ho, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
-              llm_numbers, new_checks]:
+              llm_numbers, new_checks, review8]:
         try:
             f()
         except Exception as e:  # missing inputs: keep that section's earlier macros and tables

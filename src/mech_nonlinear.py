@@ -41,4 +41,17 @@ for name, v in [("G(M) gain", A.gm - A.maj), ("G(M+X) gain", A.gmx - A.maj), ("p
                 ("G(M+X) - G(M): extra information", A.gmx - A.gm), ("published G(X) - G(M)", A.gx - A.gm),
                 ("within AUC G(M)", wauc("s_gm")), ("within AUC G(M+X)", wauc("s_gmx"))]:
     lo, hi = ci(v.dropna()); rows.append({"measure": name, "value": float(v.mean()), "lo": lo, "hi": hi})
+# two-way (fund x quarter) bootstrap of G(M+X) - G(M): resample funds and quarters independently (pre-spec T)
+D["c"] = (D.pred_gmx == D.y).astype(float) - (D.pred_gm == D.y).astype(float)
+S = D.groupby(["fund", "q"]).c.agg(["sum", "count"]).reset_index()
+fu, qu = S.fund.unique(), S.q.unique(); fi = {f: i for i, f in enumerate(fu)}; qi = {q: i for i, q in enumerate(qu)}
+Ms, Mc = np.zeros((len(fu), len(qu))), np.zeros((len(fu), len(qu)))
+Ms[S.fund.map(fi), S.q.map(qi)] = S["sum"]; Mc[S.fund.map(fi), S.q.map(qi)] = S["count"]
+r2 = np.random.default_rng(1); bs = []
+for _ in range(5000):
+    wf = np.bincount(r2.integers(0, len(fu), len(fu)), minlength=len(fu)); wq = np.bincount(r2.integers(0, len(qu), len(qu)), minlength=len(qu))
+    num, den = Ms @ wq, Mc @ wq; ok = (den > 0) & (wf > 0)
+    bs.append(100 * np.sum(wf[ok] * num[ok] / den[ok]) / wf[ok].sum())
+lo, hi = np.percentile(bs, [2.5, 97.5]); rows.append({"measure": "extra information, fund x quarter CI", "value": float((A.gmx - A.gm).mean()), "lo": lo, "hi": hi})
+D[["fund", "cusip", "period", "q", "y", "pred_gm", "pred_gmx", "pred_lightgbm", "pred_majority"]].to_parquet(SMP.EXP / "mech_nonlinear_preds.parquet", index=False)
 R = pd.DataFrame(rows); R["funds"] = len(A); R.to_csv(SMP.EXP / "mech_nonlinear.csv", index=False); print(R.round(3).to_string(index=False))

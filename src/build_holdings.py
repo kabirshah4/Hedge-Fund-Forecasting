@@ -126,7 +126,7 @@ def process(zip_path: Path, ids: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
 
     # Our funds' holdings.
     mine = sub[sub["CIK"].isin(ids)]
-    if SMP.SAMPLE.endswith("pit"):  # point-in-time: only filings made by the 45-day deadline (next business day)
+    if SMP.SAMPLE == "adv" or SMP.SAMPLE.endswith("pit"):  # point-in-time (primary since 2026-12-17; SAMPLE=advlate keeps late filings): only filings made by the 45-day deadline (next business day)
         due = (mine["PERIOD"] + pd.Timedelta(days=45)).map(lambda d: d if d.weekday() < 5 else d + pd.offsets.BDay(1))
         mine = mine[mine["FILING_DATE"] <= due]
     ours = pick_filings(mine)

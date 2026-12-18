@@ -1,0 +1,2 @@
+funds,mean_fund_acc_model,mean_fund_acc_base,error_reduction_of_means,error_reduction_median_fund,logloss_skill_mean_fund,logloss_skill_median_fund,logloss_skill_pooled,auc_ovr_macro,auc_buy_sell,spearman_gain_vs_rows
+69,0.6283456523364953,0.5933646103914821,0.08602557189793698,0.0,0.04323211359419743,0.03541105176300019,0.05858595214126916,0.7216976514348697,0.6671464243953589,0.2569704873015976
