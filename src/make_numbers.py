@@ -1439,6 +1439,21 @@ def nested_numbers():
     m("nestrankL", ["fifth", "fourth", "third", "second", "first"][order.index("long-only managers")])
 
 
+def persistence_numbers():
+    """2026-12-17 (P2): single source for persistence and ranking sensitivity."""
+    P = pd.read_csv(ROOT / "experiments" / "persistence.csv")
+    keys = [("Form ADV hedge funds", "A"), ("hand-picked hedge funds", "M"), ("long-only managers", "L"), ("N-PORT funds", "N"), ("N-PORT fund families", "F"), ("pooled", "P")]
+    for pop, k in keys:
+        d = P[P.population == pop].set_index("measure")
+        for meas, nm in [("gain over training majority", "prs"), ("gain over independent baselines", "prsind"), ("gain over mechanics G(M)", "prsmech"), ("drop (a) - (c)", "pdrop")]:
+            r = d.loc[meas]; m(f"{nm}{k}", num(r.value, 2)); m(f"{nm}lo{k}", num(r.lo, 2)); m(f"{nm}hi{k}", num(r.hi, 2))
+    ind = P[(P.measure == "gain over independent baselines") & (P.population != "pooled")]
+    m("prsindmin", num(ind.value.min(), 2)); m("prsindmax", num(ind.value.max(), 2)); m("prsindsig", str(int((ind.lo > 0).sum())))
+    K = pd.read_csv(ROOT / "experiments" / "persistence_ranks.csv", index_col=0)
+    sp = K.loc["SPEARMAN raw vs gain"]; m("rkrhopub", num(sp.raw_pub, 2)); m("rkrhonest", num(sp.raw_nest, 2))
+    m("loshiftpub", str(int(K.loc["long-only managers", "shift_pub"]))); m("loshiftnest", str(int(K.loc["long-only managers", "shift_nest"])))
+
+
 def write():
     TAB.mkdir(exist_ok=True)
     # Macros a section could not recompute (its inputs were not rebuilt) keep their earlier value.
@@ -1464,7 +1479,7 @@ def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
               data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, rq3_ci, shapley_rq3ho, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
-              llm_numbers, new_checks, review8, ladder_numbers, nested_numbers]:
+              llm_numbers, new_checks, review8, ladder_numbers, nested_numbers, persistence_numbers]:
         try:
             f()
         except Exception as e:  # missing inputs: keep that section's earlier macros and tables

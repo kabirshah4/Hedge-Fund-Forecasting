@@ -173,6 +173,10 @@ book-to-market and momentum benchmarks, hand-picked funds' sells return
 
 \paragraph{New positions: calibration.} The entry model's Brier score is \ecbrier{} against \ecbrierbase{} for the base rate. Its probabilities are slightly too high (top decile: \ectoppred\% predicted, \ectopobs\% observed). Its top 1\% of candidates have precision \ecprecone\% and recall \ecrecone\%; its top 5\%, \ecprecfive\% and \ecrecfive\%.
 
+\paragraph{Other return tests.} Sorts on the model's probability, within-fund-quarter spreads and 24 calendar-time factor regressions show no edge beyond chance (\rqthreesig{} of 24 regressions at $|t| \geq 1.96$). Specified before testing: less predictable funds do not earn more the next year ($p=\skillp$ hand-picked; all Holm-adjusted $p \geq \skillpholm$).
+
+\paragraph{Return power.} Trade-level spreads could detect \trademdelo--\trademdehi\% per month (80\% power); the stock-level intervals ([\stockciloA, \stockcihiA] Form ADV; [\stockciloM, \stockcihiM] hand-picked) exclude the 0.32\% per month of~\cite{cohen2026mimicking}, so an effect of that size is ruled out at the stock level, though not at the less powerful trade level.
+
 \paragraph{Fund identity.} Dropping the fund-identity inputs (fund code and the fund's historical mean action) leaves LightGBM's gain at \abnoidM{} (hand-picked) and \abnoidA{} (Form ADV); identity and last action alone give \abidonlyM{} and \abidonlyA.
 
 \paragraph{LSTM seeds.} Across \lstmseedn{} random seeds the pooled LSTM's
@@ -189,6 +193,7 @@ explain the foundation-model null.
 tried for end-to-end fine-tuning, the gain ranges from \fmswlo{} to
 \fmswhi{} points; the rate is chosen on validation data.
 
+\input{tables/controls}
 \input{tables/rq2}
 \input{tables/rq3main}
 \input{tables/robust}
