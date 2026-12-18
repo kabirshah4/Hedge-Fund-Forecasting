@@ -105,7 +105,7 @@ accuracy and log-loss (Newey--West, one lag; correction of~\cite{harvey1997testi
 2026Q1), we replace every input dated in quarter $T$ or later (holdings,
 actions, prices, 13F-implied prices, universe ranks, policy uncertainty) with
 random values and rebuild the features. The features for quarter $T$ stay the
-same in all three cases, while those for $T+1$ change, as they should. Only 0.035\% of holdings feeding test features were filed (or amended) after the prediction date; dropping every position that uses such a report leaves gains of \lategainA{} [\lateloA, \latehiA] (Form ADV) and \lategainM{} (hand-picked).
+same in all three cases, while those for $T+1$ change, as they should. Only 0.035\% of holdings feeding test features were filed (or amended) after the prediction date; dropping every fund-quarter whose inputs use such a report (\latedroptestA\% of test positions, so the sample changes too) leaves gains of \lategainA{} [\lateloA, \latehiA] (Form ADV) and \lategainM{} (hand-picked).
 
 \paragraph{Returns (RQ3).} A test-period trade is \emph{predicted} if the
 model's label matches the fund's action, and a \emph{surprise} otherwise. The

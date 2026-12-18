@@ -9,19 +9,20 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-rows = [("global majority", "Pooled majority"), ("Markov (fund x last action)", "Markov habit"),
-        ("logistic (fund + last action)", "Logistic habit"), ("MECH", "Habit + mechanics"),
-        ("L3 + stock characteristics (main)", "LightGBM")]
+rows = [("global majority", "Pooled majority"), ("Markov (fund x last action)", "Markov: habit"),
+        ("logistic (fund + last action)", "Logistic: habit"), ("MECH", "Logistic: habit+mech."), ("GM", "LightGBM: habit+mech."),
+        ("L3 + stock characteristics (main)", "LightGBM: all features")]
 series = [("experiments_adv", "Form ADV", "#0072B2"), ("experiments", "Hand-picked", "#E69F00")]
 plt.rcParams.update({"font.size": 7, "font.family": "sans-serif", "pdf.fonttype": 42})
-fig, ax = plt.subplots(figsize=(3.35, 1.45))
-fig.subplots_adjust(left=0.31, right=0.97, bottom=0.2, top=0.86)
+fig, ax = plt.subplots(figsize=(3.35, 1.7))
+fig.subplots_adjust(left=0.36, right=0.97, bottom=0.2, top=0.86)
 h = 0.36
 for j, (d, name, c) in enumerate(series):
     F = pd.read_csv(ROOT / d / "framework_baselines.csv").set_index("model")
     M = pd.read_csv(ROOT / d / "mechanical.csv").set_index("measure").loc["mech_gain_over_majority"]
     for i, (k, lab) in enumerate(rows):
-        g, lo, hi = (M.value, M.lo, M.hi) if k == "MECH" else (F.loc[k, "gain"], F.loc[k, "gain_lo"], F.loc[k, "gain_hi"])
+        G = pd.read_csv(ROOT / d / "mech_nonlinear.csv").set_index("measure").loc["G(M) gain"]
+        g, lo, hi = (M.value, M.lo, M.hi) if k == "MECH" else (G.value, G.lo, G.hi) if k == "GM" else (F.loc[k, "gain"], F.loc[k, "gain_lo"], F.loc[k, "gain_hi"])
         y = len(rows) - 1 - i + (h / 2 if j == 0 else -h / 2)
         ax.barh(y, g, height=h * 0.92, color=c, label=name if i == 0 else None)
         ax.plot([lo, hi], [y, y], color="#333333", linewidth=0.6)

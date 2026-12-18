@@ -357,7 +357,7 @@ def samples_table():
                        ("\\midrule New positions: AUC (re-entry rule)", "eauc"),
                        ("\\quad top-$k$ hit rate (random)", "ehit"),
                        ("\\midrule Oracle (fund's direction at $t$), gain", "oracle"),
-                       ("LightGBM + oracle buy share, gain", "lgbor")]:
+                       ("LightGBM + oracle buy share only, gain", "lgbor")]:
         lab = label.replace("\\midrule ", "")
         if label.startswith("\\midrule"):
             lines.append(r"    \midrule")
@@ -782,6 +782,8 @@ def late_check():
         R = pd.read_csv(ROOT / d / "late_filing_check.csv").set_index("variant").loc["drop rows using late-filed reports"]
         m(f"lategain{k}", num(R["gain"], sign=True)); m(f"latelo{k}", num(R["lo"])); m(f"latehi{k}", num(R["hi"]))
         m(f"latedrop{k}", num(100 * R["dropped_share_all"], 0))
+        A0 = pd.read_csv(ROOT / d / "late_filing_check.csv").set_index("variant")
+        m(f"latedroptest{k}", num(100 * (1 - A0.loc["drop rows using late-filed reports", "test_rows"] / A0.loc["all rows", "test_rows"]), 0))
 
 
 def selection_test():
@@ -792,7 +794,14 @@ def selection_test():
         Mc = pd.read_csv(ROOT / d / "mechanical.csv").set_index("measure")
         m(f"mech{k}", num(Mc.loc["mech_gain_over_majority", "value"], sign=True))
         m(f"lgbmech{k}", num(Mc.loc["lgb_minus_mech", "value"], sign=True)); m(f"lgbmechlo{k}", num(Mc.loc["lgb_minus_mech", "lo"])); m(f"lgbmechhi{k}", num(Mc.loc["lgb_minus_mech", "hi"]))
+        Nl = pd.read_csv(ROOT / d / "mech_nonlinear.csv").set_index("measure")
+        m(f"gm{k}", num(Nl.loc["G(M) gain", "value"], sign=True)); m(f"gmlo{k}", num(Nl.loc["G(M) gain", "lo"])); m(f"gmhi{k}", num(Nl.loc["G(M) gain", "hi"]))
+        e = Nl.loc["G(M+X) - G(M): extra information"]
+        m(f"xinfo{k}", num(e["value"], sign=True)); m(f"xinfolo{k}", num(e["lo"])); m(f"xinfohi{k}", num(e["hi"]))
+        Ho = pd.read_csv(ROOT / "experiments" / f"mech_holdout_{'adv' if k == 'A' else 'main'}.csv").set_index("measure").loc["G(X) - G(M)"]
+        m(f"hoxinfo{k}", num(Ho["value"], sign=True)); m(f"hoxinfolo{k}", num(Ho["lo"])); m(f"hoxinfohi{k}", num(Ho["hi"]))
         Em = pd.read_csv(ROOT / d / "exit_model.csv").set_index("measure")
+        m(f"exrulelo{k}", num(Em.loc["lgb_minus_best_rule", "lo"], 3)); m(f"exrulehi{k}", num(Em.loc["lgb_minus_best_rule", "hi"], 3))
         m(f"exlgb{k}", num(Em.loc["lgb", "auc"], 2)); m(f"exsmall{k}", num(Em.loc["small", "auc"], 2))
         m(f"exsmalllo{k}", num(Em.loc["small", "lo"], 2)); m(f"exsmallhi{k}", num(Em.loc["small", "hi"], 2))
         X = pd.read_csv(ROOT / d / "exit_split.csv").set_index("measure")

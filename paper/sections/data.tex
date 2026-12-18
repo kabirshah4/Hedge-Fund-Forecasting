@@ -68,7 +68,7 @@ fixed at the end of quarter $t-1$.
 \paragraph{Market data and news.} We map CUSIPs (security identifiers) to tickers with OpenFIGI
 (with a share-class fallback for securities listed only abroad). We download
 daily dividend- and split-adjusted prices and split histories from Yahoo
-Finance for 3,049 tickers, with prices through 30 June 2026, downloaded in November 2026. Yahoo's history can
+Finance for 3,049 tickers, with prices through 30 June 2026, downloaded in November 2026 (extended to 20 November 2026 the same way, for the 2026Q3 return test only). Yahoo's history can
 change, so the code repository archives the panel. Company-tagged news
 headlines come from FNSPID~\cite{dong2024fnspid} (1.4 million headlines for
 673 universe stocks, 2013 to early 2024), scored with FinBERT~\cite{araci2019finbert}
