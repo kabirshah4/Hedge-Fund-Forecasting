@@ -1473,7 +1473,7 @@ def ontime_all_numbers():
     r = pd.read_csv(E / "ontime_all.csv").iloc[1]
     m("otallgain", num(r.gain, 1, sign=True)); m("otallgainlo", num(r.lo, 1)); m("otallgainhi", num(r.hi, 1))
     L = pd.read_csv(E / "ontime_ladder.csv").set_index("population").loc["advotpit"]
-    m("otgm", num(L.gm, 1, sign=True)); m("otxinfo", num(L.extra, 1, sign=True)); m("otxinfolo", num(L.lo, 1)); m("otxinfohi", num(L.hi, 1))
+    m("otgm", num(L.gm, 1, sign=True)); m("otxinfo", num(L.extra, 1, sign=True)); m("otxinfolo", num(L.lo, 1)); m("otxinfohi", num(L.hi, 1)); m("otxinfotwlo", num(L.tw_lo, 1)); m("otxinfotwhi", num(L.tw_hi, 1))
 
 
 def r9_numbers():

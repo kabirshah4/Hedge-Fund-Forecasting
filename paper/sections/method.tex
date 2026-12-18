@@ -26,8 +26,8 @@ of the same issuer, the sign of a CUSIP change.
 
 \paragraph{Prediction task and timing.} As in~\cite{cohen2026mimicking}, we
 predict $y_{i,s,t}$ for positions held at the end of $t-1$. Features use only
-13F reports for quarter $t-1$ and earlier, which are public by 45 days into
-quarter $t$, plus prices and indices up to the end of $t-1$; no feature uses any data
+13F reports for quarter $t-1$ and earlier, which are due 45 days into
+quarter $t$ (a few are filed late; see below), plus prices and indices up to the end of $t-1$; no feature uses any data
 from quarter $t$, so we predict trades not yet disclosed (some may already have occurred). The prediction can thus be made 45 days into quarter $t$, before $t$ ends; the leakage audit conservatively dates it at the later due date of the report for $t$, and the return test starts at the end of $t$. Like
 \cite{cohen2026mimicking}, we exclude new positions (zero shares at $t-1$,
 \newM\% of labels in the main sample). Predicting \emph{which} of 500 stocks a
@@ -78,7 +78,7 @@ accuracy and log-loss (Newey--West, one lag; correction of~\cite{harvey1997testi
 2026Q1), we replace every input dated in quarter $T$ or later (holdings,
 actions, prices, 13F-implied prices, universe ranks, policy uncertainty) with
 random values and rebuild the features. The features for quarter $T$ stay the
-same in all three cases, while those for $T+1$ change, as they should. Form ADV holdings are point-in-time: only each fund's reports filed by the 45-day deadline enter (including late reports gives \lfgain), but in the main specification the stock universe, size ranks and 13F prices still use all reports. For hand-picked funds, dropping every fund-quarter whose inputs use a report filed after the prediction date leaves \lategainM. Rebuilding these from on-time reports too (all inputs on time) gives \otallgain. N-PORT uses each fund-quarter's latest report; dropping N-PORT fund-quarters with an amended or late report (\npstrictdrop\% of rows) gives \npstrict{} [\npstrictlo, \npstricthi]. Resampling managers instead of funds changes CI widths by \depwidthmin--\depwidthmax$\times$.
+same in all three cases, while those for $T+1$ change, as they should. Form ADV holdings are point-in-time: only each fund's reports filed by the 45-day deadline enter (including late reports gives \lfgain), but in the main specification the stock universe, size ranks and 13F prices still use all reports. For hand-picked funds, dropping every fund-quarter whose inputs use a report filed after the prediction date leaves \lategainM. Rebuilding these from on-time reports too (all inputs on time, a strict forecast) gives \otallgain; we keep the main specification as primary and report both where they differ. N-PORT uses each fund-quarter's latest report; dropping N-PORT fund-quarters with an amended or late report (\npstrictdrop\% of rows) gives \npstrict{} [\npstrictlo, \npstricthi]. Resampling managers instead of funds changes CI widths by \depwidthmin--\depwidthmax$\times$.
 
 \paragraph{Returns (RQ3).} A test-period trade is \emph{predicted} if the
 model's label matches the fund's action, and a \emph{surprise} otherwise. The
