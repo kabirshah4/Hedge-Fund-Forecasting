@@ -35,7 +35,7 @@ fund will start buying is a different, far more imbalanced task, which we
 analyze separately (Section~\ref{sec:results}, \emph{New positions}). We split the data by time: training 2013Q3--2020Q4,
 validation 2021 (early stopping and cut-offs only), and test 2022Q1--2026Q2.
 
-\paragraph{Features.} The fund's last three actions on the stock; holding age;
+\paragraph{Features.} \emph{Mechanics} are price drift (the stock's last-quarter return minus the fund's book return), fund-wide scaling (last quarter's share of buys and of changed positions) and position size (relative log weight; rank). All features: the fund's last three actions on the stock; holding age;
 portfolio weight and rank; the fund's number of holdings, last-quarter
 turnover, buy share and long-run average action; the stock's last-quarter
 return, four-quarter momentum and size rank; the share of the other funds

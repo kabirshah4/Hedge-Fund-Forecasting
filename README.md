@@ -1,6 +1,6 @@
-# Hedge fund trade predictability with foundation models
+# What makes institutional trading predictable?
 
-Code for the paper *How Predictable Are Hedge Fund Trades? Habit versus Selection in 13F Filings*.
+Code for the paper *What Makes Institutional Trading Predictable? Separating Portfolio Mechanics from Stock Selection in 13F Filings*.
 
 It asks three questions:
 - **RQ1:** How predictable are hedge funds' quarterly buy/hold/sell decisions from public information?
@@ -20,6 +20,19 @@ All inputs are free and public: SEC Form 13F and Form ADV data, OpenFIGI, Yahoo 
 | `data/` | Fund lists (tracked); raw and processed data (not tracked, re-downloadable). |
 | `docs/` | Decisions log, backlog, SSRN package (`docs/ssrn/`). |
 | `STATUS.md` | Dated work log. |
+
+## Reproducing (what works from a fresh clone)
+
+Checked on a fresh clone (2026-12-18):
+
+| Step | Command | Needs |
+|---|---|---|
+| Install | `uv venv -p 3.12 && uv pip install -e .` | nothing |
+| Paper numbers from saved results | `cd src && ../.venv/bin/python make_numbers.py` | nothing: about 1,760 of the paper's ~1,880 numbers are regenerated from the tracked `experiments*/` tables; the rest come from processed data, and the script prints which it kept |
+| Tests and benchmark | `python tests/run_tests.py`, `cd benchmark && python test_benchmark.py` | processed data (otherwise they print SKIP) |
+| Everything from raw SEC data | `./reproduce_all.sh` | `EDGAR_IDENTITY`, hand-downloaded files below, days of runtime |
+
+Processed data are not tracked because they are large and rebuilt deterministically from public filings.
 
 ## Setup
 

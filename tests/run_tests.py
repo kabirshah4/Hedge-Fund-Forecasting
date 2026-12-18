@@ -17,6 +17,8 @@ def check(name, ok):
     print(("PASS " if ok else "FAIL ") + name); fails += (not ok)
 
 
+if not (PROC / "labels.parquet").exists():
+    sys.exit("SKIP: data/processed is not in the repository (built from SEC data). Run ./reproduce_all.sh download pipeline first.")
 L = pd.read_parquet(PROC / "labels.parquet")
 c = L[L["kind"] == "change"]
 check("labels: BUY iff change > +1%", ((c.label == "BUY") == (c.change_pct > BL.TOL)).all())

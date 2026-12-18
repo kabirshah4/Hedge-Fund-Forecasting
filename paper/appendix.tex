@@ -92,6 +92,8 @@ signal. Rerunning on the long-history predictions gives the same conclusion
 
 \paragraph{Weighting and model class.} Weighting by dollar value gives \dwA{} (Form ADV); an LSTM as in~\cite{cohen2026mimicking} gets \lstmM\% (hand-picked).
 
+\paragraph{Per-fund protocol.} Fitting one model per fund, as in~\cite{cohen2026mimicking}, falls below the majority baseline because one fund's history is too short; pooling funds restores the gain.
+
 \paragraph{Two pitfalls.} Keeping only stocks that stay in the universe inflated an early spread to 0.79\% per quarter; funds that change legal entity silently drop out of a sample keyed on one SEC identifier.
 
 \paragraph{Pretraining.} In a paired rerun, the pretrained Chronos-2 classifier beats the same network from random weights by \fmpdiff{} points [\fmpdlo, \fmpdhi] (\fmpre{} vs.\ \fmrand).

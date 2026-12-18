@@ -6,6 +6,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 from evaluate import evaluate, SPEC, ROOT
 
 pop = "adv"
+if not (ROOT / "data" / SPEC["populations"][pop]["dir"] / "rq1_test_preds.parquet").exists():
+    sys.exit("SKIP: benchmark data are not in the repository. Build them with ./reproduce_all.sh download pipeline (see benchmark/README.md).")
 P = pd.read_parquet(ROOT / "data" / SPEC["populations"][pop]["dir"] / "rq1_test_preds.parquet")
 T = pd.read_parquet(ROOT / "data" / SPEC["populations"][pop]["dir"] / "features.parquet", columns=["fund", "cusip", "period", "y"])
 ok = True
