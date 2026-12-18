@@ -800,6 +800,11 @@ def selection_test():
         m(f"xinfo{k}", num(e["value"], sign=True)); m(f"xinfolo{k}", num(e["lo"])); m(f"xinfohi{k}", num(e["hi"]))
         Ho = pd.read_csv(ROOT / "experiments" / f"mech_holdout_{'adv' if k == 'A' else 'main'}.csv").set_index("measure").loc["G(X) - G(M)"]
         m(f"hoxinfo{k}", num(Ho["value"], sign=True)); m(f"hoxinfolo{k}", num(Ho["lo"])); m(f"hoxinfohi{k}", num(Ho["hi"]))
+        if k == "A":  # point-in-time rebuild (only filings by the 45-day deadline)
+            Pt = pd.read_csv(ROOT / "experiments_advpit" / "mech_nonlinear.csv").set_index("measure")
+            m("pitgain", num(Pt.loc["published G(X) gain", "value"], sign=True)); m("pitgm", num(Pt.loc["G(M) gain", "value"], sign=True))
+            pe = Pt.loc["G(M+X) - G(M): extra information"]
+            m("pitxinfo", num(pe["value"], sign=True)); m("pitxinfolo", num(pe["lo"])); m("pitxinfohi", num(pe["hi"]))
         Em = pd.read_csv(ROOT / d / "exit_model.csv").set_index("measure")
         m(f"exrulelo{k}", num(Em.loc["lgb_minus_best_rule", "lo"], 3)); m(f"exrulehi{k}", num(Em.loc["lgb_minus_best_rule", "hi"], 3))
         m(f"exlgb{k}", num(Em.loc["lgb", "auc"], 2)); m(f"exsmall{k}", num(Em.loc["small", "auc"], 2))

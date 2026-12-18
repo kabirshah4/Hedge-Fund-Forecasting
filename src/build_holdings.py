@@ -125,7 +125,11 @@ def process(zip_path: Path, ids: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
     prices = prices.merge(inst, on=["CUSIP", "PERIOD"], how="left")
 
     # Our funds' holdings.
-    ours = pick_filings(sub[sub["CIK"].isin(ids)])
+    mine = sub[sub["CIK"].isin(ids)]
+    if SMP.SAMPLE.endswith("pit"):  # point-in-time: only filings made by the 45-day deadline (next business day)
+        due = (mine["PERIOD"] + pd.Timedelta(days=45)).map(lambda d: d if d.weekday() < 5 else d + pd.offsets.BDay(1))
+        mine = mine[mine["FILING_DATE"] <= due]
+    ours = pick_filings(mine)
     held = info.merge(ours[["ACCESSION_NUMBER", "CIK", "PERIOD", "FILING_DATE"]], on="ACCESSION_NUMBER")
     held = (
         held.groupby(["CIK", "PERIOD", "CUSIP"])

@@ -65,8 +65,10 @@ def main():
     ap.add_argument("--enc-lr", type=float, default=1e-5)
     ap.add_argument("--out", default="rq2_fm_e2e.csv")
     ap.add_argument("--skip-mlp", action="store_true")
+    ap.add_argument("--seed", type=int, default=0, help="torch + shuffle seed (0 = original runs)")
     ap.add_argument("--random-init", action="store_true", help="same architecture, weights re-initialised (no pretraining)")
     args = ap.parse_args()
+    torch.manual_seed(args.seed)
 
     T = pd.read_parquet(PROC / "features.parquet").reset_index(drop=True)
     H = RC.share_history()
@@ -126,7 +128,7 @@ def main():
     lossf = nn.CrossEntropyLoss()  # unweighted: the metric is accuracy
     itr = np.where(tr)[0]
     iva, ite = np.where(va)[0], np.where(te)[0]
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(args.seed)
     best_acc, best_state = -1, None
     for ep in range(args.epochs):
         idx = rng.permutation(itr)[: args.max_train]
