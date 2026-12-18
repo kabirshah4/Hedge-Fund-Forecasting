@@ -9,7 +9,7 @@
 
 \emph{The headline gain.} On the Form ADV funds, selected by rule before the sample period, LightGBM beats each fund's majority action by \gainA{} points of mean per-fund accuracy [\gainloA, \gainhiA]; the median fund gains \medgainA. The gain holds out of sample: \hogainA{} [\holoA, \hohiA] on 2026Q3, a quarter fetched after the method was frozen and scored once (\hofundsA{} funds; hand-picked \hogainM{} [\holoM, \hohiM]), and \unseenA{} [\unseenloA, \unseenhiA] on funds the model never saw (\unknA{} [\unknloA, \unknhiA] relative to knowing them). The hand-picked funds give the same picture: \baseM\% to \lgbM\%, \gainM{} [\gainloM, \gainhiM] ([\twowayloM, \twowayhiM] also resampling quarters), positive in all \dmposM{} test quarters (Diebold--Mariano $t = \dmtM$; $t \geq \dmtminall$ elsewhere).
 
-\emph{Most of it is habit and portfolio mechanics} (Figure~\ref{fig:base}). Fund-specific habit adds no accuracy over pooled action frequencies (pooled majority \globgainA{} [\globgainloA, \globgainhiA]), though it lowers log-loss by \dllfundA\%. A logistic model on the fund and its last action already gets \logitgainA{}; adding price drift (the stock's last-quarter return minus the fund's weighted book return), fund-wide scaling (the fund's share of buys and of changed positions last quarter) and position size (log weight relative to the fund's mean; rank over holdings) raises this to \mechA. LightGBM's further edge (\lgbmechA{} [\lgbmechloA, \lgbmechhiA]) is mostly flexibility, not information: on exactly these inputs it gets \gmA{} [\gmloA, \gmhiA], and adding every other feature changes this by \xinfoA{} [\xinfoloA, \xinfohiA] (hand-picked \xinfoM). On 2026Q3 (retrospective) the other features add \hoxinfoA{} [\hoxinfoloA, \hoxinfohiA] (hand-picked \hoxinfoM). Resampling funds and quarters gives [\xinfotwloA, \xinfotwhiA]; with late filings included the extra is \lfxinfo. The pattern holds in every sample: mechanics alone get \gmL{} for long-only managers and \gmN{} for N-PORT funds, and other features add \xinfoL{} and \xinfoN; equivalence tests rule out extras above \tostxA{} points (Form ADV).
+\emph{Most of it is habit and portfolio mechanics} (Figure~\ref{fig:base}). Fund-specific habit adds no accuracy over pooled action frequencies (pooled majority \globgainA{} [\globgainloA, \globgainhiA]), though it lowers log-loss by \dllfundA\%. A logistic model on the fund and its last action already gets \logitgainA{}; adding price drift (the stock's last-quarter return minus the fund's weighted book return), fund-wide scaling (the fund's share of buys and of changed positions last quarter) and position size (log weight relative to the fund's mean; rank over holdings) raises this to \mechA. LightGBM's further edge (\lgbmechA{} [\lgbmechloA, \lgbmechhiA]) is mostly flexibility, not information: on exactly these inputs it gets \gmA{} [\gmloA, \gmhiA], and adding every other feature changes this by \xinfoA{} [\xinfoloA, \xinfohiA] (hand-picked \xinfoM). On 2026Q3 (retrospective) the other features add \hoxinfoA{} [\hoxinfoloA, \hoxinfohiA] (hand-picked \hoxinfoM). Resampling funds and quarters gives [\xinfotwloA, \xinfotwhiA]; with late filings included the extra is \lfxinfo. Table~\ref{tab:crosspop} shows the same in every population: other features add between \xinfoL{} and \xinfoF{} points (equivalence margin \tostxA{} for Form ADV). The benchmark matters: by raw accuracy long-only managers are the least predictable population (\cpaccL\%), by gain over their majority action the most (\cpfullL).
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_baselines.pdf}
@@ -27,7 +27,7 @@
 \emph{Where the gain sits}:
 \begin{itemize}
   \item \emph{In funds without a habit.} The median fund gains \medgainA{} points; the \nlowbaseA{} Form ADV funds without a dominant action gain \gainlowbaseA, the rest \gainrestA{} [\gainrestloA, \gainresthiA].
-  \item \emph{Visible in advance.} Funds with no action above half of their training labels gain \exdiffA{} [\exdiffloA, \exdiffhiA] more in the test period (Form ADV; pre-specified). Predictability is a stable fund trait: per-fund gains in the two halves of the test period correlate at \hrhoA{} [\hrholoA, \hrhohiA]. For hedge funds the trait tracks low training activity (\hactA{} per SD [\hactloA, \hacthiA]) more than concentration, which adds \hlowA{} [\hlowloA, \hlowhiA] given activity.
+  \item \emph{Visible in advance.} Funds with no action above half of their training labels gain \exdiffA{} [\exdiffloA, \exdiffhiA] more in the test period (Form ADV; pre-specified). Predictability is a persistent fund trait: per-fund gains in the two halves of the test period correlate at \prsA{} [\prsloA, \prshiA] (\prsN--\prsL{} across populations), \prsllA{} in log-loss and \prspartA{} net of baseline accuracy and label entropy, but only \prsmechA{} [\prsmechloA, \prsmechhiA] for the gain beyond mechanics. For hedge funds the trait tracks low training activity (\hactA{} per SD [\hactloA, \hacthiA]) more than concentration, which adds \hlowA{} [\hlowloA, \hlowhiA] given activity.
 \end{itemize}
 
 The gain stays positive for buy/sell thresholds from 0.5\% to 10\% (at least \thrminM{} points). For the hedge funds the gain stays positive under the alternatives in Table~\ref{tab:samples}, though for the hand-picked funds not significantly in four, including the earlier test period and N-PORT's six-quarter window; positions over \$1 million leave \bigposgainM. The per-fund protocol of~\cite{cohen2026mimicking} falls below the baseline because one fund's history is too short; pooling funds restores the gain.
@@ -60,16 +60,24 @@ are less predictable.
 
 \input{tables/samples}
 
-\paragraph{Why not 71\%?} No sample approaches the 71\% of~\cite{cohen2026mimicking}. Moving our setting toward theirs one factor at a time (Figure~\ref{fig:gap}) changes accuracy by at most a few points; even told each N-PORT fund's actual direction, LightGBM reaches \gaporacle\% (a diagnostic, not a bound); and a public rebuild with \repfunds{} mutual funds from \repfirst{} and their labels and protocol (different holdings data, coverage and features) gives \replstm\% for the per-fund LSTM against \repbase\% for habit (pooled LightGBM \reppool\%). We could not reproduce 71\% with public data; their Morningstar holdings and coverage, their feature set and interactions between factors remain untested (online repository).
+\paragraph{Why not 71\%?} No sample approaches the 71\% of~\cite{cohen2026mimicking}. Moving our setting toward theirs one factor at a time changes accuracy by at most a few points, and a public rebuild with \repfunds{} mutual funds and their labels and protocol gives \replstm\% for the per-fund LSTM against \repbase\% for habit; their Morningstar holdings, coverage and features remain untested (online appendix).
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.85\linewidth]{figures/fig_gap71.pdf}
-  \caption{Moving our setting toward that of~\cite{cohen2026mimicking}, one
-  factor at a time: mean per-fund accuracy of each fund's majority action
-  (open circles) and of the model (diamonds). Rows 2--7 change one factor from the main hedge fund setting; the oracle uses N-PORT funds' realized direction; the next two rows are our public rebuild. The dotted line is their 71\%.}
-  \label{fig:gap}
-\end{figure}
+\begin{table}[t]
+  \caption{Gain in mean per-fund accuracy over each fund's majority action, test 2022--2026Q2, all models on the same rows. Habit: logistic on fund and last action; +mech.: adding drift, scaling and size; G(M): LightGBM on those inputs; full: LightGBM on all features. Extra = full $-$ G(M) from unrounded values, fund-bootstrap 95\% CI.}
+  \label{tab:crosspop}
+  \footnotesize\setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lrrrrrrl}
+    \toprule
+    Population & Funds & Maj. & Habit & +mech. & G(M) & Full & Extra [CI] \\
+    \midrule
+    Hedge funds, Form ADV & \cpfundsA & \cpmajA\% & \cphabA & \cplmA & \cpgmA & \cpfullA & \xinfoA{} [\xinfoloA, \xinfohiA] \\
+    Hedge funds, hand-picked & \cpfundsM & \cpmajM\% & \cphabM & \cplmM & \cpgmM & \cpfullM & \xinfoM{} [\xinfoloM, \xinfohiM] \\
+    Long-only managers & \cpfundsL & \cpmajL\% & \cphabL & \cplmL & \cpgmL & \cpfullL & \xinfoL{} [\xinfoloL, \xinfohiL] \\
+    N-PORT funds & \cpfundsN & \cpmajN\% & \cphabN & \cplmN & \cpgmN & \cpfullN & \xinfoN{} [\xinfoloN, \xinfohiN] \\
+    N-PORT families & \cpfundsF & \cpmajF\% & \cphabF & \cplmF & \cpgmF & \cpfullF & \xinfoF{} [\xinfoloF, \xinfohiF] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsection{RQ2: Do foundation models and news help?}
 

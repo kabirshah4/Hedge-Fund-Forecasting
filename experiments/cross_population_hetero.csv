@@ -1,0 +1,21 @@
+population,measure,value,lo,hi,funds
+Form ADV hedge funds,persistence: gain over majority,0.5610827412505802,0.3034639421580403,0.7725577018322843,63
+Form ADV hedge funds,persistence: gain over mechanics G(M),0.27484506057728897,-0.005727110238990076,0.5665502102545285,63
+Form ADV hedge funds,persistence: log-loss gain over training frequencies,0.5389304915514592,0.2977329490846558,0.7215246001713149,63
+Form ADV hedge funds,"persistence: gain over majority, partial (baseline acc, entropy)",0.498455748967573,0.21889890202471024,0.7334276752314696,63
+hand-picked hedge funds,persistence: gain over majority,0.5257241107053036,0.19698332053538053,0.779358344604503,48
+hand-picked hedge funds,persistence: gain over mechanics G(M),0.2964562569213732,-0.06603734817733525,0.6265616268241606,48
+hand-picked hedge funds,persistence: log-loss gain over training frequencies,0.5882544507164568,0.31933774058045306,0.7886155213576819,48
+hand-picked hedge funds,"persistence: gain over majority, partial (baseline acc, entropy)",0.44150261962392484,0.12934293748912684,0.6965980856692852,48
+long-only managers,persistence: gain over majority,0.6859550561797753,0.39995729938614,0.8662333780587764,35
+long-only managers,persistence: gain over mechanics G(M),0.3084711732568982,-0.0807187093416088,0.6493266291996836,35
+long-only managers,persistence: log-loss gain over training frequencies,0.6896358543417367,0.4549193950473658,0.8548361151344658,35
+long-only managers,"persistence: gain over majority, partial (baseline acc, entropy)",0.34931173130463544,-0.05750063715715523,0.6986597020473788,35
+N-PORT funds,persistence: gain over majority,0.4289221743134897,0.29072683651058606,0.5565089064282753,265
+N-PORT funds,persistence: gain over mechanics G(M),0.1601734774320406,0.016178586194698644,0.30390458655957986,265
+N-PORT funds,persistence: log-loss gain over training frequencies,0.5861153741987903,0.47611090716326276,0.6766984393412718,265
+N-PORT funds,"persistence: gain over majority, partial (baseline acc, entropy)",0.3556874012234283,0.21678253211208104,0.47959902078275374,265
+N-PORT fund families,persistence: gain over majority,0.6217282699164489,0.348030753965115,0.805360559921191,50
+N-PORT fund families,persistence: gain over mechanics G(M),0.3455835259155952,0.019886177784659384,0.6382048410838757,50
+N-PORT fund families,persistence: log-loss gain over training frequencies,0.707563025210084,0.4891093736821334,0.8576122226589327,50
+N-PORT fund families,"persistence: gain over majority, partial (baseline acc, entropy)",0.5178163387387062,0.19830817636441858,0.7560744746971693,50

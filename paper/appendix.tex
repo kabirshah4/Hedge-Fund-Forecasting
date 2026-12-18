@@ -102,6 +102,15 @@ signal. Rerunning on the long-history predictions gives the same conclusion
 
 \paragraph{Large trades.} On trades above $\pm25\%$ hedge funds keep \largecellA{} (Form ADV); long-only managers and mutual funds lose it (main text, samples table).
 
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/fig_gap71.pdf}
+  \caption{Moving our setting toward that of~\cite{cohen2026mimicking}, one
+  factor at a time: mean per-fund accuracy of each fund's majority action
+  (open circles) and of the model (diamonds). Rows 2--7 change one factor from the main hedge fund setting; the oracle uses N-PORT funds' realized direction; the next two rows are our public rebuild. The dotted line is their 71\%.}
+  \label{fig:gap}
+\end{figure}
+
 \paragraph{Trade size.} LightGBM explains \tsrA\% of the out-of-sample variance of $\log\frac{s_t+1}{s_{t-1}+1}$ (clipped at $\pm3$, so exits sit at about $-3$) beyond each fund's median change (Form ADV).
 
 \paragraph{Planted mechanisms.} Planted mechanisms land in the right ladder step (position habit \synpos\%, direction shocks \syndir\%, a stock rule \synstock\% of baseline log-loss; at most \synnullmax\% with no signal).

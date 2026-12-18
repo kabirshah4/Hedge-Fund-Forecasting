@@ -802,8 +802,8 @@ def selection_test():
         m(f"hoxinfo{k}", num(Ho["value"], sign=True)); m(f"hoxinfolo{k}", num(Ho["lo"])); m(f"hoxinfohi{k}", num(Ho["hi"]))
         if k == "A":  # robustness: Form ADV including late filings (pre-2026-12-17 primary)
             Pt = pd.read_csv(ROOT / "experiments_advlate" / "mech_nonlinear.csv").set_index("measure")
-            m("lfgain", num(Pt.loc["G(M+X) gain", "value"], sign=True)); m("lfgm", num(Pt.loc["G(M) gain", "value"], sign=True))
-            pe = Pt.loc["G(M+X) - G(M): extra information"]
+            m("lfgain", num(Pt.loc["published G(X) gain", "value"], sign=True)); m("lfgm", num(Pt.loc["G(M) gain", "value"], sign=True))
+            pe = Pt.loc["published G(X) - G(M)"]
             m("lfxinfo", num(pe["value"], sign=True)); m("lfxinfolo", num(pe["lo"])); m("lfxinfohi", num(pe["hi"]))
         Em = pd.read_csv(ROOT / d / "exit_model.csv").set_index("measure")
         m(f"exrulelo{k}", num(Em.loc["lgb_minus_best_rule", "lo"], 3)); m(f"exrulehi{k}", num(Em.loc["lgb_minus_best_rule", "hi"], 3))
@@ -1359,6 +1359,23 @@ def review8():
     m("fmseedmean", num(S.chronos_gain.mean(), sign=True)); m("fmseedmin", num(S.chronos_gain.min(), sign=True)); m("fmseedmax", num(S.chronos_gain.max(), sign=True))
     m("fmseedlgb", num(S.lgbm_gain_same_cells.iloc[0], sign=True)); m("fmseeddiff", num(S.lgbm_minus_chronos.mean(), sign=True))
     m("fmseeddifflo", num(S.lgbm_minus_chronos.min(), sign=True)); m("fmseeddiffhi", num(S.lgbm_minus_chronos.max(), sign=True))
+
+    # cross-population decomposition on matched rows (cross_population.py) overrides gm/xinfo/tost so arithmetic reconciles
+    C = pd.read_csv(ROOT / "experiments" / "cross_population.csv").set_index("population")
+    for pop, k in [("Form ADV hedge funds", "A"), ("hand-picked hedge funds", "M"), ("long-only managers", "L"), ("N-PORT funds", "N"), ("N-PORT fund families", "F")]:
+        r = C.loc[pop]
+        m(f"cpmaj{k}", num(r.majority_acc)); m(f"cpacc{k}", num(r.lightgbm_acc)); m(f"cpfunds{k}", str(int(r.funds)))
+        for a, nm in [("habit", "cphab"), ("lm", "cplm"), ("gm", "cpgm"), ("lightgbm", "cpfull")]:
+            m(f"{nm}{k}", num(r[f"{a}_gain"], sign=True)); m(f"{nm}lo{k}", num(r[f"{a}_lo"])); m(f"{nm}hi{k}", num(r[f"{a}_hi"]))
+        m(f"gm{k}", num(r.gm_gain, sign=True)); m(f"gmlo{k}", num(r.gm_lo)); m(f"gmhi{k}", num(r.gm_hi))
+        m(f"xinfo{k}", num(r.extra, sign=True)); m(f"xinfolo{k}", num(r.extra_lo)); m(f"xinfohi{k}", num(r.extra_hi))
+        m(f"xinfotwlo{k}", num(r.extra_tw_lo)); m(f"xinfotwhi{k}", num(r.extra_tw_hi)); m(f"tostx{k}", num(r.extra_equiv_margin, 1))
+    Hc = pd.read_csv(ROOT / "experiments" / "cross_population_hetero.csv")
+    for pop, k in [("Form ADV hedge funds", "A"), ("hand-picked hedge funds", "M"), ("long-only managers", "L"), ("N-PORT funds", "N"), ("N-PORT fund families", "F")]:
+        h = Hc[Hc.population == pop].set_index("measure")
+        for meas, nm in [("persistence: gain over majority", "prs"), ("persistence: gain over mechanics G(M)", "prsmech"),
+                         ("persistence: log-loss gain over training frequencies", "prsll"), ("persistence: gain over majority, partial (baseline acc, entropy)", "prspart")]:
+            r = h.loc[meas]; m(f"{nm}{k}", num(r.value, 2)); m(f"{nm}lo{k}", num(r.lo, 2)); m(f"{nm}hi{k}", num(r.hi, 2))
 
 
 def write():
