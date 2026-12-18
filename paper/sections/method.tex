@@ -28,7 +28,7 @@ of the same issuer, the sign of a CUSIP change.
 predict $y_{i,s,t}$ for positions held at the end of $t-1$. Features use only
 13F reports for quarter $t-1$ and earlier, which are due 45 days into
 quarter $t$ (a few are filed late; see below), plus prices and indices up to the end of $t-1$; no feature uses any data
-from quarter $t$, so we predict trades not yet disclosed (some may already have occurred). The prediction can thus be made 45 days into quarter $t$, before $t$ ends; the leakage audit conservatively dates it at the later due date of the report for $t$, and the return test starts at the end of $t$. Like
+from quarter $t$, so we predict trades not yet disclosed (some may already have occurred). In the all-inputs-on-time specification the prediction can thus be made 45 days into quarter $t$, before $t$ ends; the leakage audit conservatively dates it at the later due date of the report for $t$, and the return test starts at the end of $t$. Like
 \cite{cohen2026mimicking}, we exclude new positions (zero shares at $t-1$,
 \newM\% of labels in the main sample). Predicting \emph{which} of 500 stocks a
 fund will start buying is a different, far more imbalanced task, which we
