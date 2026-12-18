@@ -418,3 +418,13 @@ Caveat to report: partial replication, coverage = funds surviving split + matchi
 - About half of the naive persistence comes from the shared training baseline. Gains beyond mechanics persist about as much as total gains, so the earlier claim that "persistence falls once mechanics are netted out" is withdrawn. The paper now calls predictability a *modestly* persistent trait.
 - Ranking sensitivity: Spearman between the accuracy and gain rankings is -0.10 (published model) and 0.30 (nested). Reported as the size of the shift, not as a reversal.
 - New two-panel Figure 1 (fig_central). The positive-control table, the extra return tests and the return-power details moved to the appendix to stay at 8 pages.
+
+## PRE-SPEC P3 (2026-12-17, before running): persistence with disjoint pre-test baselines
+The P2 independent baseline used first-half outcomes (changes recency too). New test: take the last 2k training quarters (k=4; k=3 for N-PORT, which has 6), split into two disjoint equal-length windows W1 (earlier) and W2 (later). Fund majority in W1 is the baseline for test half H1, W2 for H2 ("forward"), and also the swapped assignment W2→H1, W1→H2 ("swapped", removes the recency advantage of H2). Funds need labels in both windows. Report Spearman per population and pooled within-population percentile ranks with 2,000 fund-bootstrap CIs, plus the same for gains beyond mechanics (unchanged, no baseline). Report whatever comes out.
+
+## P3 results (2026-12-17)
+- Disjoint equal-length pre-test baselines: pooled persistence 0.28 [0.17,0.39] forward, 0.27 swapped; significant in 4 of 5 populations. The shared baseline inflates persistence by about 43% (0.50 -> 0.28). The paper and Figure 1B now use the disjoint estimate.
+- Reporting fixes: Markov trails LightGBM by 0.9 [-2.0, 0.2] (within noise); unrounded 74% = 3.22/4.35 (hand-picked); timing limits documented (universe ranks and peer actions include late 13F reports; N-PORT uses the latest report); stock-level return intervals restored to the main text.
+
+## Separate paper idea (user decision 2026-12-17: keep this paper as is)
+"Does conventional benchmarking create the appearance of persistent predictability in financial ML?" Needs a formal derivation of shared-baseline inflation, simulations with zero true persistence, at least one non-13F setting, and a citation of this paper.

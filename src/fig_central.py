@@ -37,7 +37,7 @@ a.legend(ncol=3, frameon=False, loc="lower left", bbox_to_anchor=(0, 1.02), hand
 a.grid(axis="x", color="#E3E3E3", lw=0.4); a.set_axisbelow(True); a.spines[:].set_visible(False)
 rows = POPS + [("pooled", "Pooled")]
 yb = np.arange(len(rows))[::-1]
-for j, (meas, lab, mk) in enumerate([("gain over training majority", "shared baseline", "o"), ("gain over independent baselines", "independent baseline", "s"), ("gain over mechanics G(M)", "beyond mechanics", "D")]):
+for j, (meas, lab, mk) in enumerate([("gain over training majority", "shared baseline", "o"), ("disjoint pretest baselines, forward", "disjoint baselines", "s"), ("gain over mechanics G(M)", "beyond mechanics", "D")]):
     for i, (pop, _) in enumerate(rows):
         r = P[(P.population == pop) & (P.measure == meas)].iloc[0]
         yy = yb[i] + 0.22 - 0.22 * j

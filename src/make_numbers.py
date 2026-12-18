@@ -925,6 +925,8 @@ def roadmap():
         ER = pd.read_csv(ROOT / d / "framework_errors.csv").iloc[0]; m(f"errswap{k}", num(100 * ER["buy_sell_swaps"], 0))
         Bf = pd.read_csv(ROOT / d / "framework_baselines.csv").set_index("model")
         m(f"bestbase{k}", num(Bf.loc[["Markov (fund x last action)", "logistic (fund + last action)", "smoothed fund-stock (alpha=5)"], "gain"].max(), sign=True))
+        bb = Bf.loc[["Markov (fund x last action)", "logistic (fund + last action)", "smoothed fund-stock (alpha=5)"]].sort_values("gain").iloc[-1]
+        m(f"bestbasegap{k}", num(-bb.diff_vs_main)); m(f"bestbasegaplo{k}", num(-bb.diff_hi2)); m(f"bestbasegaphi{k}", num(-bb.diff_lo2))
     S = pd.read_csv(E / "synthetic_framework.csv", keep_default_na=False).groupby("mechanism").mean(numeric_only=True)
     m("synnullmax", num(S.loc["null", ["fund_level", "position_history", "stock_chars", "realized_direction"]].abs().max()))
     m("synpos", num(S.loc["position habit", "position_history"], 0)); m("syndir", num(S.loc["direction shock", "realized_direction"], 0))
@@ -1432,6 +1434,9 @@ def nested_numbers():
         h = L[(L.population == pop) & (L.step == "level H")].acc.iloc[0]
         sh.append(min(100 * r.gm / r.gmx, 100)); hs.append(min(100 * h / r.gmx, 100))
     m("cpsharemin", num(min(sh), 0)); m("habsharemin", num(min(hs), 0))
+    j = int(np.argmin(hs)); pj = keys[j][0]; hj = L[(L.population == pj) & (L.step == "level H")].acc.iloc[0]
+    m("habminpop", {"Form ADV hedge funds": "Form ADV hedge funds", "hand-picked hedge funds": "hand-picked hedge funds", "long-only managers": "long-only managers", "N-PORT funds": "N-PORT funds", "N-PORT fund families": "fund families"}[pj])
+    m("habminnum", num(hj, 2)); m("habminden", num(N.loc[pj, "gmx"], 2))
     C = pd.read_csv(ROOT / "experiments" / "cross_population.csv").set_index("population")
     nacc = {pop: C.loc[pop, "majority_acc"] + N.loc[pop, "gmx"] for pop, _ in keys}
     order = sorted(nacc, key=nacc.get)
@@ -1445,10 +1450,14 @@ def persistence_numbers():
     keys = [("Form ADV hedge funds", "A"), ("hand-picked hedge funds", "M"), ("long-only managers", "L"), ("N-PORT funds", "N"), ("N-PORT fund families", "F"), ("pooled", "P")]
     for pop, k in keys:
         d = P[P.population == pop].set_index("measure")
-        for meas, nm in [("gain over training majority", "prs"), ("gain over independent baselines", "prsind"), ("gain over mechanics G(M)", "prsmech"), ("drop (a) - (c)", "pdrop")]:
+        for meas, nm in [("gain over training majority", "prs"), ("gain over independent baselines", "prsind"), ("gain over mechanics G(M)", "prsmech"), ("drop (a) - (c)", "pdrop"), ("disjoint pretest baselines, forward", "prsdis"), ("disjoint pretest baselines, swapped", "prsdisw")]:
             r = d.loc[meas]; m(f"{nm}{k}", num(r.value, 2)); m(f"{nm}lo{k}", num(r.lo, 2)); m(f"{nm}hi{k}", num(r.hi, 2))
     ind = P[(P.measure == "gain over independent baselines") & (P.population != "pooled")]
     m("prsindmin", num(ind.value.min(), 2)); m("prsindmax", num(ind.value.max(), 2)); m("prsindsig", str(int((ind.lo > 0).sum())))
+    dis = P[(P.measure == "disjoint pretest baselines, forward") & (P.population != "pooled")]
+    m("prsdismin", num(dis.value.min(), 2)); m("prsdismax", num(dis.value.max(), 2)); m("prsdissig", str(int((dis.lo > 0).sum())))
+    pa = P[(P.population == "pooled")].set_index("measure").value
+    m("prsinfl", num(100 * (1 - pa["disjoint pretest baselines, forward"] / pa["gain over training majority"]), 0))
     K = pd.read_csv(ROOT / "experiments" / "persistence_ranks.csv", index_col=0)
     sp = K.loc["SPEARMAN raw vs gain"]; m("rkrhopub", num(sp.raw_pub, 2)); m("rkrhonest", num(sp.raw_nest, 2))
     m("loshiftpub", str(int(K.loc["long-only managers", "shift_pub"]))); m("loshiftnest", str(int(K.loc["long-only managers", "shift_nest"])))

@@ -22,20 +22,26 @@ for name, smp in POPS:
     D = pd.DataFrame({"a1": c(h1, "pred_lightgbm") - c(h1, "pred_majority"), "a2": c(h2, "pred_lightgbm") - c(h2, "pred_majority"),
                       "c1": c(h1, "pred_lightgbm") - c(h1, "pred_gm"), "c2": c(h2, "pred_lightgbm") - c(h2, "pred_gm"),
                       "b2": c(h2, "pred_lightgbm") - (h2.fund.map(maj_h1) == h2.y).groupby(h2.fund).mean() * 100}).dropna()
-    D["b1"] = D.a1; D["population"] = name; J.append(D)
+    D["b1"] = D.a1
+    trq = sorted(tr.period.unique()); k = 3 if smp.startswith("nport") else 4; w = trq[-2 * k:]
+    wmaj = lambda q: tr[tr.period.isin(q)].groupby("fund").y.agg(lambda s: s.value_counts().idxmax())
+    m1, m2 = wmaj(w[:k]), wmaj(w[k:])
+    g = lambda d, m: c(d, "pred_lightgbm") - (d.fund.map(m) == d.y).groupby(d.fund).mean() * 100
+    D["d1"], D["d2"], D["e1"], D["e2"] = g(h1, m1), g(h2, m2), g(h1, m2), g(h2, m1)
+    D = D.dropna(); D["population"] = name; J.append(D)
     rho = lambda d, x: spearmanr(d[x + "1"], d[x + "2"]).statistic
     bs = [D.iloc[rng.integers(0, len(D), len(D))] for _ in range(2000)]
-    for key, lab in [("a", "gain over training majority"), ("b", "gain over independent baselines"), ("c", "gain over mechanics G(M)")]:
+    for key, lab in [("a", "gain over training majority"), ("b", "gain over independent baselines"), ("c", "gain over mechanics G(M)"), ("d", "disjoint pretest baselines, forward"), ("e", "disjoint pretest baselines, swapped")]:
         v = [rho(d, key) for d in bs]; rows.append({"population": name, "measure": lab, "value": rho(D, key), "lo": np.nanpercentile(v, 2.5), "hi": np.nanpercentile(v, 97.5), "funds": len(D)})
     v = [rho(d, "a") - rho(d, "c") for d in bs]
     rows.append({"population": name, "measure": "drop (a) - (c)", "value": rho(D, "a") - rho(D, "c"), "lo": np.nanpercentile(v, 2.5), "hi": np.nanpercentile(v, 97.5), "funds": len(D)})
-    print(pd.DataFrame(rows[-4:]).round(2).to_string(index=False), flush=True)
+    print(pd.DataFrame(rows[-6:]).round(2).to_string(index=False), flush=True)
 A = pd.concat(J)
-R = A.groupby("population")[["a1", "a2", "b1", "b2", "c1", "c2"]].rank(pct=True); R["population"] = A.population.values
+R = A.groupby("population")[["a1", "a2", "b1", "b2", "c1", "c2", "d1", "d2", "e1", "e2"]].rank(pct=True); R["population"] = A.population.values
 pr = lambda d, x: np.corrcoef(d[x + "1"], d[x + "2"])[0, 1]
 grp = [x for _, x in R.groupby("population")]
 bs = [pd.concat([x.iloc[rng.integers(0, len(x), len(x))] for x in grp]) for _ in range(2000)]
-for key, lab in [("a", "gain over training majority"), ("b", "gain over independent baselines"), ("c", "gain over mechanics G(M)")]:
+for key, lab in [("a", "gain over training majority"), ("b", "gain over independent baselines"), ("c", "gain over mechanics G(M)"), ("d", "disjoint pretest baselines, forward"), ("e", "disjoint pretest baselines, swapped")]:
     v = [pr(d, key) for d in bs]; rows.append({"population": "pooled", "measure": lab, "value": pr(R, key), "lo": np.percentile(v, 2.5), "hi": np.percentile(v, 97.5), "funds": len(R)})
 v = [pr(d, "a") - pr(d, "c") for d in bs]
 rows.append({"population": "pooled", "measure": "drop (a) - (c)", "value": pr(R, "a") - pr(R, "c"), "lo": np.percentile(v, 2.5), "hi": np.percentile(v, 97.5), "funds": len(R)})
