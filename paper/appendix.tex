@@ -111,6 +111,34 @@ signal. Rerunning on the long-history predictions gives the same conclusion
   \label{fig:gap}
 \end{figure}
 
+\paragraph{Foundation-model and news setup.} \emph{Foundation models, zero-shot:} Chronos-2~\cite{ansari2025chronos2}
+(\texttt{amazon/chronos-2}) and TimesFM~2.5~\cite{das2024timesfm} (200M
+parameters) forecast the position's split-adjusted share history (up to 32
+quarters, normalized to 1 at $t-1$); for Chronos-2 we also add stock returns
+and policy uncertainty as covariates. A Chronos model pre-trained from scratch
+on U.S.\ stock returns up to 2020~\cite{rahimikia2025tsfm}
+(\texttt{FinText/Chronos\_Small\_2020\_US}), which has never seen our
+validation or test years, forecasts the position's quarterly log changes.
+Each model returns nine quantiles (deciles 0.1--0.9), from which we compute
+$P(\text{up}>1\%) - P(\text{down}>1\%)$. Two cut-offs chosen on 2021 turn this
+score into a label, and we also evaluate how well the score ranks (AUC).
+\emph{Foundation models, trained:} Chronos-2 is also fine-tuned (all
+weights, 2,000 steps, learning rate $10^{-5}$) on every position's share
+history ending in the training period, with returns as a covariate and 2021
+for validation, then scored as above; and its encoder embedding of each
+history (mean over patches, 16 principal components fitted on training rows)
+is added to LightGBM's features, zero-shot and fine-tuned. As classifiers, the embedding plus fund identity feeds a logistic head (frozen) or a multilayer perceptron (MLP) trained end to end (5 epochs). ChronoBERT~\cite{he2025chrono} news embeddings enter LightGBM the same way. \emph{Hybrid and news versions} add to LightGBM either the foundation models'
+forecasts or news features (headline count, mean FinBERT sentiment, shares of
+clearly positive and negative headlines, change in sentiment). The news comes
+from quarter $t-1$ (a forecast) or quarter $t$ (a nowcast, still made before
+the 13F report for $t$ is public), averaged over the whole quarter or over its
+last 15 days only. We first remove headlines that mention a stake, a 13F, 13D
+or 13G filing, or an investor taking, raising, lowering, cutting or exiting a
+position (0.7\%), so news that reports a fund's own trade cannot leak into
+its prediction. An LLM (Llama~3.1 8B, trained to December 2023) also rates
+each stock-quarter's headlines for outlook and new information; to test for
+memorization, 2021--2023 is rescored with names hidden~\cite{gao2025lookahead}.
+
 \paragraph{Trade size.} LightGBM explains \tsrA\% of the out-of-sample variance of $\log\frac{s_t+1}{s_{t-1}+1}$ (clipped at $\pm3$, so exits sit at about $-3$) beyond each fund's median change (Form ADV).
 
 \paragraph{Planted mechanisms.} Planted mechanisms land in the right ladder step (position habit \synpos\%, direction shocks \syndir\%, a stock rule \synstock\% of baseline log-loss; at most \synnullmax\% with no signal).

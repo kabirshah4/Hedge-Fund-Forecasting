@@ -1370,12 +1370,51 @@ def review8():
         m(f"gm{k}", num(r.gm_gain, sign=True)); m(f"gmlo{k}", num(r.gm_lo)); m(f"gmhi{k}", num(r.gm_hi))
         m(f"xinfo{k}", num(r.extra, sign=True)); m(f"xinfolo{k}", num(r.extra_lo)); m(f"xinfohi{k}", num(r.extra_hi))
         m(f"xinfotwlo{k}", num(r.extra_tw_lo)); m(f"xinfotwhi{k}", num(r.extra_tw_hi)); m(f"tostx{k}", num(r.extra_equiv_margin, 1))
+        m(f"cpshare{k}", num(min(100 * r.gm_gain / r.lightgbm_gain, 100), 0))
+    sh = (100 * C.gm_gain / C.lightgbm_gain).clip(upper=100); m("cpsharemin", num(sh.min(), 0)); m("cpsharemax", num(sh.max(), 0))
     Hc = pd.read_csv(ROOT / "experiments" / "cross_population_hetero.csv")
     for pop, k in [("Form ADV hedge funds", "A"), ("hand-picked hedge funds", "M"), ("long-only managers", "L"), ("N-PORT funds", "N"), ("N-PORT fund families", "F")]:
         h = Hc[Hc.population == pop].set_index("measure")
         for meas, nm in [("persistence: gain over majority", "prs"), ("persistence: gain over mechanics G(M)", "prsmech"),
                          ("persistence: log-loss gain over training frequencies", "prsll"), ("persistence: gain over majority, partial (baseline acc, entropy)", "prspart")]:
             r = h.loc[meas]; m(f"{nm}{k}", num(r.value, 2)); m(f"{nm}lo{k}", num(r.lo, 2)); m(f"{nm}hi{k}", num(r.hi, 2))
+
+
+def ladder_numbers():
+    """2026-12-17 (R): identical-learner ladder is the single source for LightGBM quantities (overrides cross_population)."""
+    L = pd.read_csv(ROOT / "experiments" / "ladder.csv"); L = L[L.window == "main"]
+    keys = [("Form ADV hedge funds", "A"), ("hand-picked hedge funds", "M"), ("long-only managers", "L"), ("N-PORT funds", "N"), ("N-PORT fund families", "F")]
+    ext = []
+    for pop, k in keys:
+        d = L[L.population == pop].set_index("step")
+        lv = lambda s: d.loc[f"level {s}", "acc"]
+        m(f"cpgh{k}", num(lv("H"), sign=True)); m(f"cpgm{k}", num(lv("M"), sign=True)); m(f"cpfull{k}", num(lv("X"), sign=True))
+        m(f"gm{k}", num(lv("M"), sign=True))
+        r = d.loc["M - H"]; m(f"lmech{k}", num(r.acc, sign=True)); m(f"lmechlo{k}", num(r.acc_lo)); m(f"lmechhi{k}", num(r.acc_hi))
+        m(f"lmechauc{k}", num(r.auc_diff, 2, sign=True))
+        r = d.loc["H - ID"]; m(f"lhab{k}", num(r.acc, sign=True)); m(f"lhablo{k}", num(r.acc_lo)); m(f"lhabhi{k}", num(r.acc_hi)); m(f"lhabauc{k}", num(r.auc_diff, 2, sign=True))
+        r = d.loc["X - M"]; ext.append(r.acc)
+        m(f"xinfo{k}", num(r.acc, sign=True)); m(f"xinfolo{k}", num(r.acc_lo)); m(f"xinfohi{k}", num(r.acc_hi))
+        m(f"xinfotwlo{k}", num(r.acc_tw_lo)); m(f"xinfotwhi{k}", num(r.acc_tw_hi)); m(f"tostx{k}", num(max(abs(r.acc_lo), abs(r.acc_hi)), 1))
+        m(f"xinfoauc{k}", num(r.auc_diff, 2, sign=True))
+        m(f"cpshare{k}", num(min(100 * lv("M") / lv("X"), 100), 0)); m(f"habshare{k}", num(min(100 * lv("H") / lv("X"), 100), 0))
+        m(f"lvaucH{k}".replace("H", "h"), num(d.loc["level H", "auc_diff"], 2)); m(f"lvaucx{k}", num(d.loc["level X", "auc_diff"], 2))
+    sh = [min(100 * L[(L.population == p) & (L.step == "level M")].acc.iloc[0] / L[(L.population == p) & (L.step == "level X")].acc.iloc[0], 100) for p, _ in keys]
+    hs = [min(100 * L[(L.population == p) & (L.step == "level H")].acc.iloc[0] / L[(L.population == p) & (L.step == "level X")].acc.iloc[0], 100) for p, _ in keys]
+    m("cpsharemin", num(min(sh), 0)); m("cpsharemax", num(max(sh), 0)); m("habsharemin", num(min(hs), 0)); m("habsharemax", num(max(hs), 0))
+    P = pd.read_csv(ROOT / "experiments" / "ladder_persistence.csv").set_index("population")
+    for pop, k in keys + [("pooled (within-population ranks)", "P")]:
+        r = P.loc[pop]; m(f"pdrop{k}", num(r["drop"], 2)); m(f"pdroplo{k}", num(r.lo, 2)); m(f"pdrophi{k}", num(r.hi, 2))
+        m(f"prsmech{k}", num(r.rho_mech, 2))
+    m("prspool", num(P.loc["pooled (within-population ranks)", "rho_maj"], 2))
+    Q = pd.read_csv(ROOT / "experiments" / "ladder_rankprob.csv").set_index("window")
+    for w, k in [("main", "main"), ("identical", "same")]:
+        for c, nm in [("lo_last_raw", "rplast"), ("lo_first_gain", "rpfirst"), ("both", "rpboth")]:
+            m(f"{nm}{k}", num(100 * Q.loc[w, c], 0))
+    K = pd.read_csv(ROOT / "experiments" / "ladder_ranks.csv")
+    lo = K[K.population == "long-only managers"].set_index("window")
+    m("lorawsame", num(lo.loc["identical", "raw_acc"])); m("logainsame", num(lo.loc["identical", "gain_maj"], sign=True))
+    m("lollrankmain", str(int(lo.loc["main", "rank_ll_gain"])))
 
 
 def write():
@@ -1403,7 +1442,7 @@ def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
               data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, rq3_ci, shapley_rq3ho, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
-              llm_numbers, new_checks, review8]:
+              llm_numbers, new_checks, review8, ladder_numbers]:
         try:
             f()
         except Exception as e:  # missing inputs: keep that section's earlier macros and tables

@@ -60,35 +60,9 @@ with one 32-unit layer, and joins the standardized static features and an
 8-dimensional fund embedding in a 64-unit head (dropout 0.2, Adam, early
 stopping on 2021 log-loss; full settings in the code). All hyperparameters were fixed in advance rather than
 tuned; 2021 is used only for early stopping and cut-offs. (Per-fund check: 15 leaves, 20 per leaf, no early stopping.)
-\emph{Foundation models, zero-shot:} Chronos-2~\cite{ansari2025chronos2}
-(\texttt{amazon/chronos-2}) and TimesFM~2.5~\cite{das2024timesfm} (200M
-parameters) forecast the position's split-adjusted share history (up to 32
-quarters, normalized to 1 at $t-1$); for Chronos-2 we also add stock returns
-and policy uncertainty as covariates. A Chronos model pre-trained from scratch
-on U.S.\ stock returns up to 2020~\cite{rahimikia2025tsfm}
-(\texttt{FinText/Chronos\_Small\_2020\_US}), which has never seen our
-validation or test years, forecasts the position's quarterly log changes.
-Each model returns nine quantiles (deciles 0.1--0.9), from which we compute
-$P(\text{up}>1\%) - P(\text{down}>1\%)$. Two cut-offs chosen on 2021 turn this
-score into a label, and we also evaluate how well the score ranks (AUC).
-\emph{Foundation models, trained:} Chronos-2 is also fine-tuned (all
-weights, 2,000 steps, learning rate $10^{-5}$) on every position's share
-history ending in the training period, with returns as a covariate and 2021
-for validation, then scored as above; and its encoder embedding of each
-history (mean over patches, 16 principal components fitted on training rows)
-is added to LightGBM's features, zero-shot and fine-tuned. As classifiers, the embedding plus fund identity feeds a logistic head (frozen) or a multilayer perceptron (MLP) trained end to end (5 epochs). ChronoBERT~\cite{he2025chrono} news embeddings enter LightGBM the same way.
+\emph{Foundation models and news:} Chronos-2~\cite{ansari2025chronos2}, TimesFM~2.5~\cite{das2024timesfm} and a Chronos pre-trained only on U.S.\ returns to 2020~\cite{rahimikia2025tsfm} forecast each position's share history zero-shot; Chronos-2 is also fine-tuned, used as an embedding for LightGBM, and trained end to end as a classifier. News sentiment, LLM ratings and ChronoBERT~\cite{he2025chrono} embeddings enter LightGBM as features, after removing headlines about funds' own stakes (settings in the online appendix).
 \emph{Decomposition.} With nested information sets (fund-level, then the fund's past actions on the stock, then the position's weight, rank and age, then stock characteristics, then the realized direction as a diagnostic), $L_k$ is the out-of-sample log-loss of LightGBM on the first $k$ sets ($L_0$: per-fund class frequencies) and $\Delta_k = L_{k-1}-L_k$; contributions are predictive and order-dependent, not causal (cf.~\cite{williamson2023vim}). \emph{Diagnostics:} two oracles that know quarter $t$: a rule predicting each fund's actual net direction (BUY if it bought more positions than it sold) for every position, and LightGBM given the fund's actual quarter-$t$ buy share. Both use the other random half of the fund-quarter's positions, so a position's own label never enters.
-\emph{Hybrid and news versions} add to LightGBM either the foundation models'
-forecasts or news features (headline count, mean FinBERT sentiment, shares of
-clearly positive and negative headlines, change in sentiment). The news comes
-from quarter $t-1$ (a forecast) or quarter $t$ (a nowcast, still made before
-the 13F report for $t$ is public), averaged over the whole quarter or over its
-last 15 days only. We first remove headlines that mention a stake, a 13F, 13D
-or 13G filing, or an investor taking, raising, lowering, cutting or exiting a
-position (0.7\%), so news that reports a fund's own trade cannot leak into
-its prediction. An LLM (Llama~3.1 8B, trained to December 2023) also rates
-each stock-quarter's headlines for outlook and new information; to test for
-memorization, 2021--2023 is rescored with names hidden~\cite{gao2025lookahead}.
+
 
 \paragraph{Metrics.} Our main measure is mean per-fund accuracy (the measure
 of~\cite{cohen2026mimicking}). We also report pooled accuracy, macro-F1, and
@@ -104,7 +78,7 @@ accuracy and log-loss (Newey--West, one lag; correction of~\cite{harvey1997testi
 2026Q1), we replace every input dated in quarter $T$ or later (holdings,
 actions, prices, 13F-implied prices, universe ranks, policy uncertainty) with
 random values and rebuild the features. The features for quarter $T$ stay the
-same in all three cases, while those for $T+1$ change, as they should. The Form ADV data are point-in-time: only reports filed by their 45-day deadline enter (including late reports gives \lfgain). For hand-picked funds, dropping every fund-quarter whose inputs use a report filed after the prediction date leaves \lategainM.
+same in all three cases, while those for $T+1$ change, as they should. The Form ADV data are point-in-time: only reports filed by their 45-day deadline enter, so every input was public on the forecast date (including late reports gives \lfgain). For hand-picked funds, dropping every fund-quarter whose inputs use a report filed after the prediction date leaves \lategainM.
 
 \paragraph{Returns (RQ3).} A test-period trade is \emph{predicted} if the
 model's label matches the fund's action, and a \emph{surprise} otherwise. The
