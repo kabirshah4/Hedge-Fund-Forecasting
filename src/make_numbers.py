@@ -1467,6 +1467,15 @@ def persistence_numbers():
     m("loshiftpub", str(int(K.loc["long-only managers", "shift_pub"]))); m("loshiftnest", str(int(K.loc["long-only managers", "shift_nest"])))
 
 
+def ontime_all_numbers():
+    """2026-12-18 (E2d): every Form ADV input from on-time 13F reports only."""
+    E = ROOT / "experiments"
+    r = pd.read_csv(E / "ontime_all.csv").iloc[1]
+    m("otallgain", num(r.gain, 1, sign=True)); m("otallgainlo", num(r.lo, 1)); m("otallgainhi", num(r.hi, 1))
+    L = pd.read_csv(E / "ontime_ladder.csv").set_index("population").loc["advotpit"]
+    m("otgm", num(L.gm, 1, sign=True)); m("otxinfo", num(L.extra, 1, sign=True)); m("otxinfolo", num(L.lo, 1)); m("otxinfohi", num(L.hi, 1))
+
+
 def r9_numbers():
     """2026-12-17 (R9): dependence, strict availability, mechanisms, Brazil."""
     E = ROOT / "experiments"
@@ -1533,7 +1542,7 @@ def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
               data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, rq3_ci, shapley_rq3ho, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
-              llm_numbers, new_checks, review8, ladder_numbers, nested_numbers, persistence_numbers, r9_numbers]:
+              llm_numbers, new_checks, review8, ladder_numbers, nested_numbers, persistence_numbers, r9_numbers, ontime_all_numbers]:
         try:
             f()
         except Exception as e:  # missing inputs: keep that section's earlier macros and tables
