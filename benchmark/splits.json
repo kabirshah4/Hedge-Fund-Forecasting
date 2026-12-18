@@ -1,0 +1,13 @@
+{
+ "task": "For every position a fund holds at quarter t-1 in the 500-stock universe, predict its action at quarter t: SELL (shares fall by more than 1%), BUY (rise by more than 1%) or HOLD; exits count as SELL. Inputs may use only information public by the forecast date (the quarter t-1 report's 45-day filing deadline for 13F, 60 days for N-PORT).",
+ "label": {"threshold": 0.01, "classes": {"0": "SELL", "1": "HOLD", "2": "BUY"}},
+ "test_half_end": "2024-03-31",
+ "persistence_window_quarters": {"nport": 3, "nportparent": 3},
+ "populations": {
+  "adv": {"dir": "processed_adv", "name": "Form ADV hedge funds (point-in-time)", "train_end": "2020-12-31", "val_end": "2021-12-31"},
+  "main": {"dir": "processed", "name": "hand-picked hedge funds", "train_end": "2020-12-31", "val_end": "2021-12-31"},
+  "longonly": {"dir": "processed_longonly", "name": "long-only managers", "train_end": "2020-12-31", "val_end": "2021-12-31"},
+  "nport": {"dir": "processed_nport", "name": "N-PORT funds", "train_end": "2021-06-30", "val_end": "2021-12-31"},
+  "nportparent": {"dir": "processed_nportparent", "name": "N-PORT fund families", "train_end": "2021-06-30", "val_end": "2021-12-31"}
+ }
+}

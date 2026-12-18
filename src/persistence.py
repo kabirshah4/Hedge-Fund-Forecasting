@@ -37,6 +37,7 @@ for name, smp in POPS:
     rows.append({"population": name, "measure": "drop (a) - (c)", "value": rho(D, "a") - rho(D, "c"), "lo": np.nanpercentile(v, 2.5), "hi": np.nanpercentile(v, 97.5), "funds": len(D)})
     print(pd.DataFrame(rows[-6:]).round(2).to_string(index=False), flush=True)
 A = pd.concat(J)
+A.to_csv(ROOT / "experiments" / "persistence_funds.csv")
 R = A.groupby("population")[["a1", "a2", "b1", "b2", "c1", "c2", "d1", "d2", "e1", "e2"]].rank(pct=True); R["population"] = A.population.values
 pr = lambda d, x: np.corrcoef(d[x + "1"], d[x + "2"])[0, 1]
 grp = [x for _, x in R.groupby("population")]

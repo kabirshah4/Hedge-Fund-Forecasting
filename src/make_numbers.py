@@ -503,6 +503,10 @@ def rq3():
         m(f"stockcilo{k}", num(r["ci_low"], 2)); m(f"stockcihi{k}", num(r["ci_high"], 2)); m(f"stockmde{k}", num(r["mde80"], 2))
     trade = pw[pw["test"].isin(["main sample", "adv sample", "longonly sample"]) & pw["spread"].isin(["sells", "buys"])]
     m("trademdelo", num(trade["mde80"].min(), 2)); m("trademdehi", num(trade["mde80"].max(), 2))
+    st = pw[pw["test"].isin(["main sample", "adv sample", "longonly sample"]) & (pw["spread"] == "Q1 - Q5")]
+    m("stockmdelo", num(st["mde80"].min(), 2)); m("stockmdehi", num(st["mde80"].max(), 2))
+    m("tradecihimax", num(trade["ci_high"].max(), 2)); m("powmonths", str(int(pw["months"].iloc[0])))
+    m("tradesematmin", num(trade["mde80"].min() / 2.8, 3)); m("tradesematmax", num(trade["mde80"].max() / 2.8, 3))
     for key, sp in [("sells", "sells"), ("buys", "buys")]:
         r = pw[(pw["test"] == "difference: hand-picked minus Form ADV") & (pw["spread"] == sp)].iloc[0]
         m(f"diffsample{key}", num(r["alpha_pct_month"], 2, sign=True)); m(f"diffsample{key}t", num(r["t"]))
@@ -1463,6 +1467,47 @@ def persistence_numbers():
     m("loshiftpub", str(int(K.loc["long-only managers", "shift_pub"]))); m("loshiftnest", str(int(K.loc["long-only managers", "shift_nest"])))
 
 
+def r9_numbers():
+    """2026-12-17 (R9): dependence, strict availability, mechanisms, Brazil."""
+    E = ROOT / "experiments"
+    D = pd.read_csv(E / "dependence_persistence.csv")
+    pick = lambda samp, boot, meas: D[(D["sample"].str.startswith(samp)) & (D.bootstrap == boot) & (D.measure == meas)].iloc[0]
+    for key, samp in [("dedup", "each manager"), ("nofam", "families dropped")]:
+        for mk, meas in [("dis", "disjoint pre-test baselines, forward"), ("mech", "beyond mechanics G(M)")]:
+            r = pick(samp, "manager", meas); m(f"prs{mk}{key}", num(r.value, 2)); m(f"prs{mk}{key}lo", num(r.lo, 2)); m(f"prs{mk}{key}hi", num(r.hi, 2))
+    r = pick("all funds", "manager", "disjoint pre-test baselines, forward"); m("prsdismgrlo", num(r.lo, 2)); m("prsdismgrhi", num(r.hi, 2))
+    m("dedupmgr", str(int(pick("each manager", "manager", "shared training baseline").managers)))
+    G = pd.read_csv(E / "dependence_gain.csv"); m("depwidthmax", num(G.width_ratio.max(), 2)); m("depwidthmin", num(G.width_ratio.min(), 2))
+    S = pd.read_csv(E / "nport_strict.csv").set_index("sample")
+    m("npstrict", num(S.loc["strict", "gain"], sign=True)); m("npstrictlo", num(S.loc["strict", "lo"])); m("npstricthi", num(S.loc["strict", "hi"]))
+    m("npstrictdrop", num(100 * S.loc["strict", "dropped_share"])); 
+    O = pd.read_csv(E / "ontime_universe.csv").set_index("sample")
+    m("otover", num(100 * O.overlap_mean.iloc[0])); m("otovermin", num(100 * O.overlap_min.iloc[0]))
+    r = O.loc["on-time universe only"]; m("otgain", num(r.gain, sign=True)); m("otgainlo", num(r.lo)); m("otgainhi", num(r.hi))
+    A = pd.read_csv(E / "nport_amend.csv"); m("npamend", num(100 * A.amended.mean()))
+    R = pd.read_csv(E / "mech_regimes.csv")
+    keys = [("Form ADV hedge funds", "A"), ("hand-picked hedge funds", "M"), ("long-only managers", "L"), ("N-PORT funds", "N"), ("N-PORT fund families", "F")]
+    for pop, k in keys:
+        for t in ["low", "high"]:
+            r = R[(R.population == pop) & (R.tercile == t) & (R.model == "X")].iloc[0]
+            m(f"flow{t}{k}", num(r.gain, sign=True)); m(f"flow{t}lo{k}", num(r.lo)); m(f"flow{t}hi{k}", num(r.hi))
+            r = R[(R.population == pop) & (R.tercile == t) & (R.model == "mechanics")].iloc[0]; m(f"flowmech{t}{k}", num(r.gain, sign=True))
+            r = R[(R.population == pop) & (R.tercile == t) & (R.model == "own-position history")].iloc[0]; m(f"flowhab{t}{k}", num(r.gain, sign=True))
+    RB = pd.read_csv(E / "mech_rebalance.csv")
+    m("againstmin", num(100 * RB.share_trades_against_drift.min(), 0)); m("againstmax", num(100 * RB.share_trades_against_drift.max(), 0))
+    hd = RB[RB.subset.str.startswith("high")].set_index("population"); ot = RB[RB.subset.str.startswith("other")].set_index("population")
+    m("rebhiA", num(hd.loc["Form ADV hedge funds", "mech_increment"], sign=True)); m("rebotA", num(ot.loc["Form ADV hedge funds", "mech_increment"], sign=True))
+    C = pd.read_csv(E / "mech_crossfund.csv", index_col=0)
+    for nm, row in [("cfturn", "turnover_z"), ("cfflow", "flow_vol_z"), ("cfact", "active_share_z"), ("cfconc", "concentration_z")]:
+        m(nm, num(C.loc[row, "coef"], sign=True)); m(nm + "lo", num(C.loc[row, "lo"])); m(nm + "hi", num(C.loc[row, "hi"]))
+    m("cffunds", str(int(C.funds.iloc[0])))
+    B = pd.read_csv(E / "brazil.csv").set_index("population")
+    for k, pop in [("E", "Brazil equity"), ("H", "Brazil hedge")]:
+        r = B.loc[pop]; m(f"brgain{k}", num(r.gain_X, sign=True)); m(f"brgainlo{k}", num(r.gain_X_mlo)); m(f"brgainhi{k}", num(r.gain_X_mhi))
+        m(f"brhab{k}", num(r.gain_H, sign=True)); m(f"brauc{k}", num(r.within_auc, 2)); m(f"brfunds{k}", str(int(r.funds))); m(f"brmgr{k}", str(int(r.managers)))
+        m(f"brmaj{k}", num(r.acc_majority)); m(f"brprsn{k}", str(int(r.prs_funds)))
+
+
 def write():
     TAB.mkdir(exist_ok=True)
     # Macros a section could not recompute (its inputs were not rebuilt) keep their earlier value.
@@ -1488,7 +1533,7 @@ def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
               data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, rq3_ci, shapley_rq3ho, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
-              llm_numbers, new_checks, review8, ladder_numbers, nested_numbers, persistence_numbers]:
+              llm_numbers, new_checks, review8, ladder_numbers, nested_numbers, persistence_numbers, r9_numbers]:
         try:
             f()
         except Exception as e:  # missing inputs: keep that section's earlier macros and tables

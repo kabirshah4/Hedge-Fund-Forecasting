@@ -78,7 +78,7 @@ accuracy and log-loss (Newey--West, one lag; correction of~\cite{harvey1997testi
 2026Q1), we replace every input dated in quarter $T$ or later (holdings,
 actions, prices, 13F-implied prices, universe ranks, policy uncertainty) with
 random values and rebuild the features. The features for quarter $T$ stay the
-same in all three cases, while those for $T+1$ change, as they should. The Form ADV data are point-in-time: only reports filed by their 45-day deadline enter, so every input was public on the forecast date (including late reports gives \lfgain). For hand-picked funds, dropping every fund-quarter whose inputs use a report filed after the prediction date leaves \lategainM. Not strictly point-in-time: universe ranks and peer actions use all 13F reports for the quarter, late ones included, and N-PORT uses each fund-quarter's latest report.
+same in all three cases, while those for $T+1$ change, as they should. The Form ADV data are point-in-time: only reports filed by their 45-day deadline enter, so every input was public on the forecast date (including late reports gives \lfgain). For hand-picked funds, dropping every fund-quarter whose inputs use a report filed after the prediction date leaves \lategainM. Universe ranks and peer actions use all 13F reports for the quarter, late ones included, and N-PORT uses each fund-quarter's latest report; dropping N-PORT fund-quarters with an amended or late report (\npstrictdrop\% of rows) gives \npstrict{} [\npstrictlo, \npstricthi]. Resampling managers instead of funds changes CI widths by \depwidthmin--\depwidthmax$\times$.
 
 \paragraph{Returns (RQ3).} A test-period trade is \emph{predicted} if the
 model's label matches the fund's action, and a \emph{surprise} otherwise. The
@@ -96,7 +96,7 @@ method within each sample and across samples. Secondary versions (code repositor
 action taken (surprise intensity), report all buys minus all sells, compare
 surprise and predicted trades within the same fund and quarter, use the
 three months after the filing (a copier's window), and relate each fund's predictability to its trades' payoff. We
-regress about 51 monthly returns of calendar-time portfolios on the Fama--French
+regress \powmonths{} monthly returns of calendar-time portfolios on the Fama--French
 five factors~\cite{fama2015five} and momentum~\cite{carhart1997persistence},
 with Newey--West errors~\cite{newey1987hac} (lags equal to holding months); 3 spreads $\times$ 2 weightings $\times$ 4 holding windows (3, 6, 12 months; months 3--5) give 24 tests. Quarters whose return window ends after our last price are dropped,
 not truncated. Yahoo returns cover the stocks behind 95\% of test positions. The rest
