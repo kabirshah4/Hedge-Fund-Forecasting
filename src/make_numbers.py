@@ -1417,6 +1417,23 @@ def ladder_numbers():
     m("lollrankmain", str(int(lo.loc["main", "rank_ll_gain"])))
 
 
+def nested_numbers():
+    """2026-12-17 (NX): properly nested G(M+X) vs G(M); 'Full' in Table crosspop and 'other features add' come from here."""
+    N = pd.read_csv(ROOT / "experiments" / "ladder_nested.csv").set_index("population")
+    L = pd.read_csv(ROOT / "experiments" / "ladder.csv"); L = L[L.window == "main"]
+    keys = [("Form ADV hedge funds", "A"), ("hand-picked hedge funds", "M"), ("long-only managers", "L"), ("N-PORT funds", "N"), ("N-PORT fund families", "F")]
+    sh, hs = [], []
+    for pop, k in keys:
+        r = N.loc[pop]
+        m(f"cpgm{k}", num(r.gm, sign=True)); m(f"gm{k}", num(r.gm, sign=True)); m(f"cpfull{k}", num(r.gmx, sign=True))
+        m(f"xinfo{k}", num(r.extra, sign=True)); m(f"xinfolo{k}", num(r.lo)); m(f"xinfohi{k}", num(r.hi))
+        m(f"xinfotwlo{k}", num(r.tw_lo)); m(f"xinfotwhi{k}", num(r.tw_hi)); m(f"tostx{k}", num(max(abs(r.lo), abs(r.hi)), 1))
+        m(f"xinfoauc{k}", num(r.auc, 2, sign=True)); m(f"xinfoll{k}", num(r.ll, 3, sign=True))
+        h = L[(L.population == pop) & (L.step == "level H")].acc.iloc[0]
+        sh.append(min(100 * r.gm / r.gmx, 100)); hs.append(min(100 * h / r.gmx, 100))
+    m("cpsharemin", num(min(sh), 0)); m("habsharemin", num(min(hs), 0))
+
+
 def write():
     TAB.mkdir(exist_ok=True)
     # Macros a section could not recompute (its inputs were not rebuilt) keep their earlier value.
@@ -1442,7 +1459,7 @@ def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
               data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, rq3_ci, shapley_rq3ho, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
-              llm_numbers, new_checks, review8, ladder_numbers]:
+              llm_numbers, new_checks, review8, ladder_numbers, nested_numbers]:
         try:
             f()
         except Exception as e:  # missing inputs: keep that section's earlier macros and tables
