@@ -10,13 +10,13 @@
     \toprule
     Model & Accuracy & Macro-F1 & Fund acc. & ADV & AUC \\
     \midrule
-    Majority class (per fund) & 56.4\% & 0.29 & 56.6\% & 59.3\% & -- \\
-    Recent majority (8 quarters) & 50.7\% & 0.42 & 52.9\% & 50.7\% & -- \\
-    Repeat last action & 44.1\% & 0.39 & 45.9\% & 43.9\% & -- \\
-    Rule: fund's net direction at $t-1$ & 51.0\% & 0.34 & 49.5\% & 49.7\% & -- \\
-    Logistic regression & 61.1\% & 0.45 & 58.8\% & 61.6\% & 0.64 \\
-    LSTM, 8-quarter sequences & 62.3\% & 0.46 & \textbf{61.4\%} & \textbf{62.9\%} & 0.65 \\
-    LightGBM & \textbf{62.4\%} & \textbf{0.48} & 60.7\% & 62.8\% & \textbf{0.66} \\
+    Majority class (per fund) & 56.4\% & 0.29 & 56.6\% & 58.0\% & -- \\
+    Recent majority (8 quarters) & 50.7\% & 0.42 & 52.9\% & 51.2\% & -- \\
+    Repeat last action & 44.1\% & 0.39 & 45.9\% & 45.3\% & -- \\
+    Rule: fund's net direction at $t-1$ & 51.0\% & 0.34 & 49.5\% & 50.2\% & -- \\
+    Logistic regression & 61.1\% & 0.45 & 58.8\% & 59.4\% & 0.64 \\
+    LSTM, 8-quarter sequences & 62.3\% & 0.46 & \textbf{61.4\%} & 61.8\% & 0.65 \\
+    LightGBM & \textbf{62.4\%} & \textbf{0.48} & 60.7\% & \textbf{62.0\%} & \textbf{0.66} \\
     \midrule
     Chronos-2, zero-shot & 58.3\% & 0.30 & 56.5\% & -- & 0.57 \\
     \quad + returns, EPU covariates & 58.5\% & 0.30 & 56.4\% & -- & -- \\
