@@ -36,7 +36,7 @@ The gain stays positive for buy/sell thresholds from 0.5\% to 10\% (at least \th
 
 \paragraph{Can the pipeline find predictability where it exists?} A null
 means something only if a positive could have been found
-(full results in the online appendix). We plant rules in a random quarter of the funds
+\appx{(full results in the online appendix)}. We plant rules in a random quarter of the funds
 and measure how much of the attainable gain the model recovers (mean over
 three draws per rule):
 \begin{itemize}
@@ -55,11 +55,11 @@ found; smaller ones, and private signals the model cannot see, may not be.
 \paragraph{Hedge funds against other managers.} The same pipeline on the
 other samples (Table~\ref{tab:samples}) gives no evidence that hedge funds
 are less predictable.
-\emph{Long-only managers} gain \gainL{} [\gainloL, \gainhiL]; their advantage over Form ADV hedge funds, \diffgainA{} [\diffgainloA, \diffgainhiA] (90\% equivalence bound \eqhiAL), is not significant. \emph{Individual N-PORT funds} gain \gainN{} [\gainloN, \gainhiN]; differences above \eqmarginMN{} (hand-picked) and \eqmarginAN{} points (Form ADV) are ruled out at 5\% (no margin was pre-set). In Brazilian disclosures equity and hedge funds gain \brgainE{} [\brgainloE, \brgainhiE] and \brgainH{} [\brgainloH, \brgainhiH] (underpowered; appendix).
+\emph{Long-only managers} gain \gainL{} [\gainloL, \gainhiL]; their advantage over Form ADV hedge funds, \diffgainA{} [\diffgainloA, \diffgainhiA] (90\% equivalence bound \eqhiAL), is not significant. \emph{Individual N-PORT funds} gain \gainN{} [\gainloN, \gainhiN]; differences above \eqmarginMN{} (hand-picked) and \eqmarginAN{} points (Form ADV) are ruled out at 5\% (no margin was pre-set). In Brazilian disclosures equity and hedge funds gain \brgainE{} [\brgainloE, \brgainhiE] and \brgainH{} [\brgainloH, \brgainhiH] (underpowered\appx{; appendix}).
 
 \input{tables/samples}
 
-\paragraph{Why not 71\%?} No sample approaches the 71\% of~\cite{cohen2026mimicking}; a public rebuild of their setting gives \replstm\% against \repbase\% for habit (online appendix).
+\paragraph{Why not 71\%?} No sample approaches the 71\% of~\cite{cohen2026mimicking}; a public rebuild of their setting gives \replstm\% against \repbase\% for habit\appx{ (online appendix)}.
 
 \begin{table}[t]
   \caption{Gain in mean per-fund accuracy over each fund's majority action, test 2022--2026Q2, all models on the same rows. Habit, +mech.: logistic on fund and last action, then adding drift, scaling and size; G(H), G(M), full: LightGBM on fund and last three actions, then adding mechanics, then adding every other feature (nested; the published model of Table~\ref{tab:samples} differs slightly). Extra = full $-$ G(M) from unrounded values, fund-bootstrap 95\% CI.}
@@ -99,6 +99,6 @@ usual direction.
 \emph{Primary tests.} No matched spread is significant (largest: hand-picked sells, \adjsellsM\%, $t = \adjsellstM$, Holm $p = \adjsellsholmM$).
 Hand-picked sells earn \pdsellsM\% [\rawsellsloM, \rawsellshiM] against the average stock and \adjsellsM\% [\adjsellsciloM, \adjsellscihiM] matched (Form ADV: \pdsellsA\% [\rawsellsloA, \rawsellshiA] and \adjsellsA\% [\adjsellsciloA, \adjsellscihiA]; \% per window). The paired drop, \attenM{} [\attenloM, \attenhiM], is not significant, so matching does not explain the raw spread either.
 
-\emph{Frozen quarter} (pre-specified): on 2026Q3 hand-picked sells earn \hosellsM\% [\hosellsloM, \hosellshiM] matched, the opposite sign: the in-sample spread does not replicate. Probability sorts, factor regressions and a test of whether less predictable funds earn more show no edge (online appendix).
+\emph{Frozen quarter} (pre-specified): on 2026Q3 hand-picked sells earn \hosellsM\% [\hosellsloM, \hosellshiM] matched, the opposite sign: the in-sample spread does not replicate. Probability sorts, factor regressions and a test of whether less predictable funds earn more show no edge\appx{ (online appendix)}.
 
-\emph{Power.} Power refers to calendar-time spreads (next-quarter holding; monthly six-factor alphas), not the per-window returns above; there the hand-picked sell spread is \ffsells\% per month ($t=\ffsellst$). Trade-level spreads could detect \trademdelo--\trademdehi\% per month (80\% power) and their intervals exclude the 0.32\% of~\cite{cohen2026mimicking}; stock-level sorts could not rule it out (online appendix).
+\emph{Power.} Power refers to calendar-time spreads (next-quarter holding; monthly six-factor alphas), not the per-window returns above; there the hand-picked sell spread is \ffsells\% per month ($t=\ffsellst$). Trade-level spreads could detect \trademdelo--\trademdehi\% per month (80\% power) and their intervals exclude the 0.32\% of~\cite{cohen2026mimicking}; stock-level sorts could not rule it out\appx{ (online appendix)}.

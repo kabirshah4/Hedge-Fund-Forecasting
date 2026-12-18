@@ -15,11 +15,11 @@
 
 \setcopyright{none}
 \ifdefined\anonymousversion
-  \newcommand{\authorword}{authors}\newcommand{\takeword}{take}  % neutral in review: does not reveal author count
+  \newcommand{\appx}[1]{}\newcommand{\authorposs}{authors'}\newcommand{\authorword}{authors}\newcommand{\takeword}{take}  % neutral in review: does not reveal author count
   \acmConference[ICAIF '27]{ACM International Conference on AI in Finance}{2027}{TBA}
   \acmYear{2027}\copyrightyear{2027}
 \else
-  \newcommand{\authorword}{author}\newcommand{\takeword}{takes}
+  \newcommand{\appx}[1]{#1}\newcommand{\authorposs}{author's}\newcommand{\authorword}{author}\newcommand{\takeword}{takes}
   % preprint: no venue, no ACM reference block
   \settopmatter{printacmref=false}
   \renewcommand\footnotetextcopyrightpermission[1]{}
