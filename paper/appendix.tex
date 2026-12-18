@@ -88,6 +88,12 @@ signal. Rerunning on the long-history predictions gives the same conclusion
 
 \paragraph{The gap to 71\%.} Factors varied one at a time (Figure~\ref{fig:gap} of the main text): model class, protocol, history, period, fund-level data, firm characteristics, label noise, foundation models and universe size; none moves accuracy by more than a few points. By a rule set before the rebuild (56--62\%), the rebuild result is consistent with a difference in construction rather than period or fund type; because factors were varied one at a time, interactions are not ruled out.
 
+\paragraph{Flow-like scaling.} Part of habit is flow-like scaling of the whole book: measuring each share change against the fund's median change that quarter leaves \activegainA{} [\actloA, \acthiA] (Form ADV).
+
+\paragraph{Weighting and model class.} Weighting by dollar value gives \dwA{} (Form ADV); an LSTM as in~\cite{cohen2026mimicking} gets \lstmM\% (hand-picked).
+
+\paragraph{Two pitfalls.} Keeping only stocks that stay in the universe inflated an early spread to 0.79\% per quarter; funds that change legal entity silently drop out of a sample keyed on one SEC identifier.
+
 \paragraph{Trade size.} LightGBM explains \tsrA\% of the out-of-sample variance of $\log\frac{s_t+1}{s_{t-1}+1}$ (clipped at $\pm3$, so exits sit at about $-3$) beyond each fund's median change (Form ADV).
 
 \paragraph{Planted mechanisms.} Planted mechanisms land in the right ladder step (position habit \synpos\%, direction shocks \syndir\%, a stock rule \synstock\% of baseline log-loss; at most \synnullmax\% with no signal).
