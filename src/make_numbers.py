@@ -1432,6 +1432,11 @@ def nested_numbers():
         h = L[(L.population == pop) & (L.step == "level H")].acc.iloc[0]
         sh.append(min(100 * r.gm / r.gmx, 100)); hs.append(min(100 * h / r.gmx, 100))
     m("cpsharemin", num(min(sh), 0)); m("habsharemin", num(min(hs), 0))
+    C = pd.read_csv(ROOT / "experiments" / "cross_population.csv").set_index("population")
+    nacc = {pop: C.loc[pop, "majority_acc"] + N.loc[pop, "gmx"] for pop, _ in keys}
+    order = sorted(nacc, key=nacc.get)
+    m("nestaccL", num(nacc["long-only managers"])); m("nestaccF", num(nacc["N-PORT fund families"]))
+    m("nestrankL", ["fifth", "fourth", "third", "second", "first"][order.index("long-only managers")])
 
 
 def write():
