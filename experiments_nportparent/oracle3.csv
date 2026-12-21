@@ -1,0 +1,3 @@
+sample,rule,gain,lo,hi,median_gain,n_funds,share_hold_pred
+nportparent,oracle three-way (other-half modal label),3.9389737576458423,2.2830583986271895,5.913727274365769,1.4563106796116498,53,0.12631887456037513
+nportparent,oracle two-way (buy vs sell),0.16546418313874336,-3.422070884211032,3.260125833734911,0.0,53,0.0

@@ -34,7 +34,7 @@ Mark items [x] when done; append new work found.
 - [x] 20. Refresh ~/Projects/hedge-fund-13f-anonymous + identity scan.
 - [x] 21. SSRN package draft (non-anonymous PDF, abstract, keywords) for the user.
 - [x] 22. Final consistency pass; STATUS.md summary + suggested commit message.
-- [ ] 23. Weekly: check whether ICAIF '27 CFP is posted; adapt format.
+- [ ] 23. Weekly: check whether ICAIF '27 CFP is posted; adapt format. (2026-12-21: not posted.)
 
 ## Needs the user (do not block on these)
 - commits, anonymous upload, SSRN posting, human reader, decisions if a result changes the main claim.

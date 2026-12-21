@@ -287,7 +287,7 @@ def samples_table():
                        f"{num(st.loc[stk[k], 'gain'], sign=True)} [{num(st.loc[stk[k], 'gain_lo'])}, {num(st.loc[stk[k], 'gain_hi'])}]"),
              "shorterr": (f"{x['error_reduction_of_means'] * 100:.0f}\\%" if k in "NP" else f"{st.loc[stk[k], 'error_reduction_pct']:.0f}\\%"),
              "fw": num(xe.loc["LightGBM, fund-weighted training", "mean_fund_gain"], sign=True),
-             "oracle": num(xe.loc["oracle: fund's actual net direction at t", "mean_fund_gain"], sign=True),
+             "oracle": (lambda o: f"{num(o['gain'], sign=True)} [{num(o['lo'])}, {num(o['hi'])}]")(exp(k, "oracle3.csv").set_index("rule").loc["oracle three-way (other-half modal label)"]),
              "lgbor": num(xe.loc["LightGBM + oracle fund buy share at t", "mean_fund_gain"], sign=True)}
         if cached:
             c.update({key: cached[key] for key in ["funds", "mix", "test"]})
@@ -356,7 +356,7 @@ def samples_table():
                        ("\\midrule Same training window: gain", "short"),
                        ("\\midrule New positions: AUC (re-entry rule)", "eauc"),
                        ("\\quad top-$k$ hit rate (random)", "ehit"),
-                       ("\\midrule Oracle (fund's direction at $t$), gain", "oracle"),
+                       ("\\midrule Oracle (fund's modal action at $t$), gain [95\\% CI]", "oracle"),
                        ("LightGBM + oracle buy share only, gain", "lgbor")]:
         lab = label.replace("\\midrule ", "")
         if label.startswith("\\midrule"):
@@ -372,7 +372,9 @@ def samples_table():
         m(f"fundwtgain{k}", num(g("LightGBM, fund-weighted training"), sign=True))
         m(f"fundwtmed{k}", num(xs[k].loc["LightGBM, fund-weighted training", "median_fund_gain"]))
         m(f"nopeergain{k}", num(g("LightGBM without peer features"), sign=True))
-        m(f"oraclegain{k}", num(g("oracle: fund's actual net direction at t"), sign=True))
+        o3 = exp(k, "oracle3.csv").set_index("rule")
+        m(f"oraclegain{k}", num(o3.loc["oracle three-way (other-half modal label)", "gain"], sign=True))
+        m(f"oracletwo{k}", num(o3.loc["oracle two-way (buy vs sell)", "gain"], sign=True))
         m(f"lgboraclegain{k}", num(g("LightGBM + oracle fund buy share at t"), sign=True))
         m(f"lgboracle{k}", num(xs[k].loc["LightGBM + oracle fund buy share at t", "mean_fund_accuracy"] * 100))
         m(f"recentgain{k}", num(g("recent majority (last 8 quarters)"), sign=True))
@@ -916,6 +918,8 @@ def roadmap():
         m(f"hogain{k}", num(H["gain"], sign=True)); m(f"holo{k}", num(H["lo"])); m(f"hohi{k}", num(H["hi"]))
         m(f"hofunds{k}", str(int(H["funds"]))); m(f"hopos{k}", f"{int(H['positions']):,}"); m(f"hoauc{k}", num(H["within_auc"], 2))
         m(f"hohab{k}", num(H["habit_acc"])); m(f"homod{k}", num(H["model_acc"]))
+    Hl = pd.read_csv(E / "holdout_2026q3_adv_latebuild.csv").iloc[0]
+    m("hogainoldA", num(Hl["gain"], sign=True)); m("holooldA", num(Hl["lo"])); m("hohioldA", num(Hl["hi"]))
     for k, d in [("A", "experiments_adv"), ("M", "experiments")]:
         O = pd.read_csv(ROOT / d / "heldout_funds.csv").set_index("comparison")
         r = O.loc["unseen-fund model vs own-fund majority (reference)"]; m(f"unseen{k}", num(r["mean"], sign=True)); m(f"unseenlo{k}", num(r["lo"])); m(f"unseenhi{k}", num(r["hi"]))
