@@ -332,13 +332,10 @@ def samples_table():
         m(f"active{k}", str(te["fund"].nunique()))
         m(f"hold{k}", num(sh.get("HOLD", 0)))
     lines = [r"\begin{table*}[t]",
-             r"  \caption{The five samples under the identical pipeline. Funds: in the sample (active in the test",
-             r"  period 2022Q1--2026Q2). Accuracy is mean per-fund accuracy; gains are in points over each fund's",
-             r"  majority action, with 95\% intervals from resampling funds. The 13F samples train on 2013Q3--2020Q4;",
-             r"  N-PORT begins in late 2019, so the ``same training window'' rows retrain every sample on",
-             r"  2020Q1--2021Q2 (validation 2021H2) for a like-for-like comparison. The per-fund protocol",
-             r"  of~\cite{cohen2026mimicking} (20 training and 8 test quarters, four blocks 2018Q3--2026Q2, one model",
-             r"  per fund, gains over the same blocks' majority baseline) needs 28 quarters and is not available for N-PORT.}",
+             r"  \caption{The five samples, identical pipeline (test 2022Q1--2026Q2). Gains: points of mean per-fund accuracy",
+             r"  over each fund's majority action, 95\% intervals resampling funds. ``Same training window'' retrains every",
+             r"  sample on 2020Q1--2021Q2, when N-PORT begins. The per-fund protocol of~\cite{cohen2026mimicking} (20 training,",
+             r"  8 test quarters, four blocks 2018Q3--2026Q2) needs 28 quarters, so not N-PORT.}",
              r"  \label{tab:samples}", r"  \small", r"  \setlength{\tabcolsep}{4pt}",
              r"  \begin{tabular}{@{}lccccc@{}}", r"    \toprule",
              r"     & \multicolumn{2}{c}{Hedge funds (13F)} & Long-only & \multicolumn{2}{c}{Mutual funds (N-PORT)} \\",
@@ -918,6 +915,13 @@ def roadmap():
         m(f"hogain{k}", num(H["gain"], sign=True)); m(f"holo{k}", num(H["lo"])); m(f"hohi{k}", num(H["hi"]))
         m(f"hofunds{k}", str(int(H["funds"]))); m(f"hopos{k}", f"{int(H['positions']):,}"); m(f"hoauc{k}", num(H["within_auc"], 2))
         m(f"hohab{k}", num(H["habit_acc"])); m(f"homod{k}", num(H["model_acc"]))
+    Hs = pd.read_csv(E / "hold_share.csv").set_index("sample")
+    m("holdpoolA", num(Hs.loc["adv", "pooled"])); m("holdfundA", num(Hs.loc["adv", "fund_mean"]))
+    Dg = pd.read_csv(E / "holdout_diag.csv")
+    g = lambda a, b: float(Dg[(Dg.model_trained_on == a) & (Dg.holdout_rows_from == b)]["gain"].iloc[0])
+    m("hocommonold", num(g("late", "late"), sign=True))
+    m("hotraineff", num(((g("late", "late") - g("ontime", "late")) + (g("late", "ontime") - g("ontime", "ontime"))) / 2))
+    m("hofeateff", num(((g("late", "late") - g("late", "ontime")) + (g("ontime", "late") - g("ontime", "ontime"))) / 2))
     Hl = pd.read_csv(E / "holdout_2026q3_adv_latebuild.csv").iloc[0]
     m("hogainoldA", num(Hl["gain"], sign=True)); m("holooldA", num(Hl["lo"])); m("hohioldA", num(Hl["hi"]))
     for k, d in [("A", "experiments_adv"), ("M", "experiments")]:

@@ -44,7 +44,7 @@ average economic policy uncertainty (EPU~\cite{baker2016epu}). As a check we add
 book-to-market, earnings yield, ROA, gross profitability, operating margin,
 leverage, cash, and asset and sales growth from SEC XBRL statements (used only
 if the period ended at least 120 days before the cutoff), and one-month
-return, 12--1 momentum, volatility, beta, illiquidity and turnover.
+return, 12--1 momentum, volatility, beta, illiquidity and turnover; they add \firmextraM{} [\firmextraloM, \firmextrahiM] points.
 
 \paragraph{Models.} \emph{Baselines:} each fund's most common training action
 (the baseline of~\cite{cohen2026mimicking}); its most common action over the
@@ -59,9 +59,9 @@ eight quarters (action, log change in shares, log portfolio weight, held flag)
 with one 32-unit layer, and joins the standardized static features and an
 8-dimensional fund embedding in a 64-unit head (dropout 0.2, Adam, early
 stopping on 2021 log-loss; full settings in the code). All hyperparameters were fixed in advance rather than
-tuned; 2021 is used only for early stopping and cut-offs. (Per-fund check: 15 leaves, 20 per leaf, no early stopping.)
-\emph{Foundation models and news:} Chronos-2~\cite{ansari2025chronos2}, TimesFM~2.5~\cite{das2024timesfm} and a Chronos pre-trained only on U.S.\ returns to 2020~\cite{rahimikia2025tsfm} forecast each position's share history zero-shot; Chronos-2 is also fine-tuned, used as an embedding for LightGBM, and trained end to end as a classifier. News sentiment, LLM ratings and ChronoBERT~\cite{he2025chrono} embeddings enter LightGBM as features, after removing headlines about funds' own stakes\appx{ (settings in the online appendix)}.
-\emph{Decomposition.} With nested information sets (fund-level, then the fund's past actions on the stock, then the position's weight, rank and age, then stock characteristics, then the realized direction as a diagnostic), $L_k$ is the out-of-sample log-loss of LightGBM on the first $k$ sets ($L_0$: per-fund class frequencies) and $\Delta_k = L_{k-1}-L_k$; contributions are predictive and order-dependent, not causal (cf.~\cite{williamson2023vim}). \emph{Diagnostics:} two oracles that know quarter $t$: a rule predicting, for every position, the fund's most common actual action that quarter (SELL, HOLD or BUY), and LightGBM given the fund's actual quarter-$t$ buy share. Both use the other random half of the fund-quarter's positions, so a position's own label never enters (empty half: training majority). An earlier BUY-vs-SELL rule could not predict HOLD and lost to habit (\oracletwoA{} Form ADV).
+tuned; 2021 is used only for early stopping and cut-offs.
+\emph{Foundation models and news:} Chronos-2~\cite{ansari2025chronos2}, TimesFM~2.5~\cite{das2024timesfm} and a Chronos pre-trained only on U.S.\ returns to 2020~\cite{rahimikia2025tsfm} forecast each position's share history zero-shot; Chronos-2 is also fine-tuned, used as an embedding for LightGBM, and trained end to end as a classifier. News sentiment, LLM ratings and ChronoBERT~\cite{he2025chrono} embeddings enter LightGBM as features, after removing headlines about funds' own stakes\appx{ (appendix)}.
+\emph{Decomposition.} With nested information sets (fund-level, then the fund's past actions on the stock, then the position's weight, rank and age, then stock characteristics, then the realized direction as a diagnostic), $L_k$ is the out-of-sample log-loss of LightGBM on the first $k$ sets ($L_0$: per-fund class frequencies) and $\Delta_k = L_{k-1}-L_k$; contributions are predictive and order-dependent, not causal (cf.~\cite{williamson2023vim}). \emph{Diagnostics:} two oracles that know quarter $t$: a rule predicting, for every position, the fund's most common actual action that quarter (SELL, HOLD or BUY), and LightGBM given the fund's actual quarter-$t$ buy share. Both use the other random half of the fund-quarter's positions, so a position's own label never enters (empty half: training majority). An earlier BUY-vs-SELL rule could not predict HOLD (\holdpoolA\% of Form ADV cases, but \holdfundA\% for the average fund) and lost to habit (\oracletwoA).
 
 
 \paragraph{Metrics.} Our main measure is mean per-fund accuracy (the measure
@@ -85,7 +85,7 @@ model's label matches the fund's action, and a \emph{surprise} otherwise. The
 primary test uses the pre-disclosure window: from the end of quarter $t$ to the
 day the fund's 13F for $t$ became public (its first filing, capped at the
 45-day deadline). For each trade we take the stock's dividend-adjusted return
-over this window minus that of universe stocks in the same size and momentum tercile (in the spirit of~\cite{daniel1997measuring}; our original plan used the average universe stock; we switched after seeing its results, following an informal pre-submission review, and report both), and average across
+over this window minus that of universe stocks in the same size and momentum tercile (in the spirit of~\cite{daniel1997measuring}; our original plan used the average universe stock; we switched after seeing its results, after an AI (Claude) review suggested it, and report both), and average across
 trades each quarter. We form three spreads (sells: predicted minus surprise;
 buys: surprise minus predicted; stocks: least minus most predictable quintile,
 by the share of their holders' trades the model predicted, net of the average stock only), so a positive
@@ -98,7 +98,7 @@ surprise and predicted trades within the same fund and quarter, use the
 three months after the filing (a copier's window), and relate each fund's predictability to its trades' payoff. We
 regress \powmonths{} monthly returns of calendar-time portfolios on the Fama--French
 five factors~\cite{fama2015five} and momentum~\cite{carhart1997persistence},
-with Newey--West errors~\cite{newey1987hac} (lags equal to holding months); 3 spreads $\times$ 2 weightings $\times$ 4 holding windows (3, 6, 12 months; months 3--5) give 24 tests. Quarters whose return window ends after our last price are dropped,
+with Newey--West errors~\cite{newey1987hac} (lags equal to holding months); 3 spreads $\times$ 2 weightings $\times$ 4 holding windows (3, 6, 12 months; months 3--5) give 24 tests (\rqthreesig{} of 24 reach $|t| \geq 1.96$, about what chance gives). Quarters whose return window ends after our last price are dropped,
 not truncated. Yahoo returns cover the stocks behind 95\% of test positions. The rest
 are mostly stocks without a current U.S.\ ticker, many of them delisted, and
 they are spread evenly across buys, sells, surprises and predicted trades. The main tests drop
