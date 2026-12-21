@@ -7,7 +7,7 @@
 
 \textbf{Takeaway: beyond a baseline set by one dominant action, hedge fund trades are predictable mostly from each position's own history.}
 
-\emph{The headline gain.} On the Form ADV funds, selected by rule before the sample period, LightGBM beats each fund's majority action by \gainA{} points of mean per-fund accuracy [\gainloA, \gainhiA]; the median fund gains \medgainA. The gain holds out of sample: \hogainA{} [\holoA, \hohiA] on 2026Q3, a quarter fetched after the method was frozen (current on-time build, \hofundsA{} funds; features beyond mechanics add \hoxinfoA{} [\hoxinfoloA, \hoxinfohiA]; hand-picked \hogainM{} [\holoM, \hohiM]). The older build with late filings gave \hogainoldA{} [\holooldA, \hohioldA] (same funds: \hotraineff{} points from its larger training set, \hofeateff{} from the holdout features), and \unseenA{} [\unseenloA, \unseenhiA] on funds the model never saw (\unknA{} [\unknloA, \unknhiA] relative to knowing them). Hand-picked funds gain \gainM{} [\gainloM, \gainhiM], positive in all \dmposM{} test quarters.
+\emph{The headline gain.} On the Form ADV funds, selected by rule before the sample period, LightGBM beats each fund's majority action by \gainA{} points of mean per-fund accuracy [\gainloA, \gainhiA]; the median fund gains \medgainA. The gain holds out of sample: \hogainA{} [\holoA, \hohiA] on 2026Q3, a quarter fetched after the method was frozen (current on-time build, \hofundsA{} funds; features beyond mechanics add \hoxinfoA{} [\hoxinfoloA, \hoxinfohiA]; hand-picked, whose list needed no on-time rebuild, \hogainM{} [\holoM, \hohiM]). The older build with late filings gave \hogainoldA{} [\holooldA, \hohioldA] (same funds: \hotraineff{} points from its larger training set, \hofeateff{} from the holdout features). On funds the model never saw, the gain is \unseenA{} [\unseenloA, \unseenhiA] (\unknA{} [\unknloA, \unknhiA] relative to knowing them). Hand-picked funds gain \gainM{} [\gainloM, \gainhiM], positive in all \dmposM{} test quarters.
 
 \emph{Most of it is past actions} (Figure~\ref{fig:base}, Table~\ref{tab:crosspop}). Fund-specific habit adds no accuracy over pooled action frequencies (pooled majority \globgainA{} [\globgainloA, \globgainhiA]), though it lowers log-loss by \dllfundA\%. With one learner throughout (LightGBM, same settings), the fund's last three actions add \lhabA{} [\lhabloA, \lhabhiA] over fund identity alone and raise within-fund-quarter AUC by \lhabaucA; mechanics then add \lmechA{} [\lmechloA, \lmechhiA] for hedge funds but \lmechL{} [\lmechloL, \lmechhiL] for long-only managers; a nested model adding every other feature to these inputs gains \xinfoA{} [\xinfoloA, \xinfohiA] ([\xinfotwloA, \xinfotwhiA] also resampling quarters), and only \otxinfo{} [\otxinfolo, \otxinfohi] ([\otxinfotwlo, \otxinfotwhi]) with all inputs on time, with no gain in within-fund-quarter AUC (\xinfoaucA) or log-loss. Across populations other features add \xinfoL{} to \xinfoM{} points.
 
@@ -18,7 +18,7 @@
   \caption{The two central results. (A) Gain in mean per-fund accuracy added by each input set, same LightGBM throughout: past actions over fund identity, mechanics over past actions, and every remaining public feature over mechanics (nested model). (B) Spearman correlation of per-fund gains between the two halves of the test period: both halves against the shared training baseline, each half against a baseline from its own disjoint, equal-length pre-test window (disjoint), and gains beyond the mechanics model. Bars show 95\% CIs from 2{,}000 fund-bootstrap draws (stratified by population for the pooled estimate).}
   \label{fig:base}
 \end{figure*}
-\emph{Where the information sits} (Table~\ref{tab:decomp}). Adding information sets in turn, fund-level information removes \dlloneA\% of the baseline's log-loss, the fund's past actions on the stock \dlllagsA\%, the position's weight, rank and age \dlltwoA\%, and stock characteristics \dllthreeA\% (\dllrevstockA\% if added first). A Shapley split over all orders gives \shlagA\%, \shwraA\% and \shstockA\% [\shstockloA, \shstockhiA]; the best simpler habit model (Markov, \bestbaseA) trails LightGBM by \bestbasegapA{} [\bestbasegaploA, \bestbasegaphiA] points, a gap within noise. This is prediction, not mechanism: a position's weight may reflect conviction as well as habit.
+\emph{Where the information sits} (Table~\ref{tab:decomp}). Adding information sets in turn, fund-level information removes \dlloneA\% of the baseline's log-loss, the fund's past actions on the stock \dlllagsA\%, the position's weight, rank and age \dlltwoA\%, and stock characteristics \dllthreeA\% (\dllrevstockA\% if added first). A Shapley split over all orders gives \shlagA\%, \shwraA\% and \shstockA\% [\shstockloA, \shstockhiA]; the best simpler habit model (Markov, \bestbaseA) trails LightGBM by \bestbasegapA{} [\bestbasegaploA, \bestbasegaphiA] points, a gap within noise. By accuracy, past actions carry most of the gain; by log-loss, position weight, rank and age contribute more (\shwraA\% vs.\ \shlagA\%): they sharpen the probabilities more than they change the predicted action. This is prediction, not mechanism: a position's weight may reflect conviction as well as habit.
 
 \emph{Which stocks: slightly predictable, and not through exits.} Within fund-quarters that both bought and sold, LightGBM ranks bought above sold stocks with AUC \selcombA{} [\selcombloA, \selcombhiA] (\selposA{} from position features alone), above the 99.9th percentile of label shuffles (\selnullA). Exits themselves are predictable, but a simple size rule does as well: the main model does not rank them (\xretA), and a dedicated exit model (\exlgbA) does no better than dropping the smallest positions (\exsmallA{} [\exsmallloA, \exsmallhiA]; paired difference in $[\exruleloA, \exrulehiA]$). The fund's realized direction adds \dllfourA\% of log-loss but no significant accuracy, and \errswapA\% of errors are buys taken for sells or the reverse: for hedge funds, what public data miss is mostly \emph{which stocks}.
 
@@ -37,8 +37,7 @@ The gain stays positive for buy/sell thresholds from 0.5\% to 10\% (at least \th
 \paragraph{New positions.} Ranking every universe stock a fund did not hold by the chance it opens a position, LightGBM reaches a within-fund-quarter AUC of \entryaucM, barely above re-entering past holdings (\entryreaucM; Table~\ref{tab:samples}); surprising initiations earn no more before disclosure (\entryretM\%, $t = \entryrettM$).
 
 \paragraph{Can the pipeline find predictability where it exists?} A null
-means something only if a positive could have been found
-\appx{(appendix)}. We plant rules in a random quarter of the funds
+means something only if a positive could have been found\appx{ (appendix)}. We plant rules in a random quarter of the funds
 and measure how much of the attainable gain the model recovers (mean over
 three draws per rule):
 \begin{itemize}
@@ -64,7 +63,7 @@ are less predictable.
 \paragraph{Why not 71\%?} No sample approaches the 71\% of~\cite{cohen2026mimicking}; a public rebuild of their setting gives \replstm\% against \repbase\% for habit\appx{ (appendix)}.
 
 \begin{table}[t]
-  \caption{Gain in mean per-fund accuracy over each fund's majority action, test 2022--2026Q2, all models on the same rows. Habit, +mech.: logistic on fund and last action, then adding drift, scaling and size; G(H), G(M), full: LightGBM on fund and last three actions, then adding mechanics, then adding every other feature (nested; the published model of Table~\ref{tab:samples} differs slightly). Extra = full $-$ G(M) from unrounded values, fund-bootstrap 95\% CI.}
+  \caption{Gain in mean per-fund accuracy over each fund's majority action (test 2022--2026Q2, same rows). Habit, +mech.: logistic on fund and last action, then drift, scaling and size. G(H), G(M), Full: nested LightGBM on fund and last three actions, then mechanics, then all features. Extra = Full $-$ G(M), fund-bootstrap 95\% CI.}
   \label{tab:crosspop}
   \footnotesize\setlength{\tabcolsep}{2.5pt}
   \begin{tabular}{lrrrrrrrl}
@@ -94,18 +93,18 @@ News (covering \newscov\% of test positions) does not help either, from any wind
 
 \subsection{RQ3: Do unpredicted trades earn more?}
 
-\textbf{Takeaway: no detectable effect.} Nor did the portfolios we tested pay: buying stocks the funds are predicted to buy and shorting predicted sells held from 45 days after the previous quarter end (the filing deadline) to quarter end, earns \econM\% a quarter before costs ($t=\econtM$; Form ADV \econA\%).
+\textbf{Takeaway: no detectable effect.} Buying predicted buys and shorting predicted sells earns \econM\% a quarter before costs ($t=\econtM$).
 
 \emph{Design.} We use the window before the fund's trades were public: from
 the end of quarter $t$ to the day its 13F for $t$ became public (median
 \filinglagmedian{} days), over \rqthreequartersM{} quarters. Returns are per
-window and, in the primary test, measured against universe stocks in the same
-size and momentum terciles (adopted after seeing the original average-stock results; both reported). A ``surprise'' is mostly a trade against the fund's
-usual direction.
+window, in the primary test measured against universe stocks in the same
+size and momentum terciles (adopted after seeing the original average-stock results; both reported).
 
-\emph{Primary tests.} No matched spread is significant (largest: hand-picked sells, \adjsellsM\%, $t = \adjsellstM$, Holm $p = \adjsellsholmM$).
-Hand-picked sells earn \pdsellsM\% [\rawsellsloM, \rawsellshiM] against the average stock and \adjsellsM\% [\adjsellsciloM, \adjsellscihiM] matched (Form ADV: \pdsellsA\% [\rawsellsloA, \rawsellshiA] and \adjsellsA\% [\adjsellsciloA, \adjsellscihiA]; \% per window). The paired drop, \attenM{} [\attenloM, \attenhiM], is not significant, so matching does not explain the raw spread either.
+\emph{Primary tests.} No matched spread is significant (largest: hand-picked sells, \adjsellsM\%, $t = \adjsellstM$, Holm $p = \adjsellsholmM$). Against the average stock hand-picked sells earn \pdsellsM\% [\rawsellsloM, \rawsellshiM]; the drop from matching (\attenM) is not significant.
 
 \emph{Frozen quarter} (pre-specified): on 2026Q3 hand-picked sells earn \hosellsM\% [\hosellsloM, \hosellshiM] matched, the opposite sign, but one quarter is too little to tell: inconclusive.
 
-\emph{Power.} Power refers to calendar-time spreads (next-quarter holding; monthly six-factor alphas), not the per-window returns above; there the hand-picked sell spread is \ffsells\% per month ($t=\ffsellst$). Trade-level spreads could detect \trademdelo--\trademdehi\% per month (80\% power) and their intervals exclude the 0.32\% of~\cite{cohen2026mimicking}, but not their 91~bp a year gap between wrong and correct predictions (about 0.08\% a month); stock-level sorts could not rule it out\appx{ (appendix)}.
+\emph{Long history.} Over \lqnM{} quarters, unpredicted trades of hand-picked funds earn \lqsM\% (sells) and \lqbM\% (buys) per window after matching (both $t=\lqtsM$). We do not treat this as robust: the list was chosen with hindsight, no such spread is significant for Form ADV or long-only managers, and pricing missing stocks as delistings reverses the sign.
+
+\emph{Power.} In calendar time (monthly six-factor alphas), trade-level spreads could detect \trademdelo--\trademdehi\% per month (80\% power) and their intervals exclude the 0.32\% of~\cite{cohen2026mimicking}, but not their 91~bp a year gap between wrong and correct predictions (about 0.08\% a month); stock-level sorts could not rule out the 0.32\%\appx{ (appendix)}.

@@ -26,10 +26,4 @@ directions of hedge funds, with matched comparison samples.
 Chronos~\cite{ansari2024chronos}, Chronos-2~\cite{ansari2025chronos2} and
 TimesFM~\cite{das2024timesfm} forecast series they have never seen
 (zero-shot). Off-the-shelf models forecast daily excess returns poorly; finance-trained ones do better and are released per year~\cite{rahimikia2025tsfm}, and gains over a random walk are small and rare~\cite{noguer2026tsfm}. These studies forecast prices; we forecast
-the size of an investor's position.
-
-\paragraph{News, sentiment and lookahead bias.}
-Large language model (LLM) forecasts can be inflated when the model has
-memorized outcomes; Gao, Jiang and Yan~\cite{gao2025lookahead} propose a test
-for this lookahead bias, and hiding company names does not fully hide identity
-from an LLM~\cite{sung2026alphaleak}.
+the size of an investor's position. LLM forecasts can also be inflated by memorized outcomes~\cite{gao2025lookahead,sung2026alphaleak}.
