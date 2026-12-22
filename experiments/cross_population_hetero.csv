@@ -1,8 +1,8 @@
 population,measure,value,lo,hi,funds
-Form ADV hedge funds,persistence: gain over majority,0.5610827412505802,0.3034639421580403,0.7725577018322843,63
-Form ADV hedge funds,persistence: gain over mechanics G(M),0.27484506057728897,-0.005727110238990076,0.5665502102545285,63
-Form ADV hedge funds,persistence: log-loss gain over training frequencies,0.5389304915514592,0.2977329490846558,0.7215246001713149,63
-Form ADV hedge funds,"persistence: gain over majority, partial (baseline acc, entropy)",0.498455748967573,0.21889890202471024,0.7334276752314696,63
+Form ADV hedge funds,persistence: gain over majority,0.6328594650832855,0.37558080294605656,0.8345490588198371,63
+Form ADV hedge funds,persistence: gain over mechanics G(M),0.32547263286122347,0.02922748951496985,0.6045841956073865,63
+Form ADV hedge funds,persistence: log-loss gain over training frequencies,0.6214957757296468,0.41888387783423287,0.7759842583249245,63
+Form ADV hedge funds,"persistence: gain over majority, partial (baseline acc, entropy)",0.5939055782269779,0.32820053541155836,0.7969713259801686,63
 hand-picked hedge funds,persistence: gain over majority,0.5257241107053036,0.19698332053538053,0.779358344604503,48
 hand-picked hedge funds,persistence: gain over mechanics G(M),0.2964562569213732,-0.06603734817733525,0.6265616268241606,48
 hand-picked hedge funds,persistence: log-loss gain over training frequencies,0.5882544507164568,0.31933774058045306,0.7886155213576819,48

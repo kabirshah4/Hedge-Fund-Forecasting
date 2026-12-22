@@ -1,8 +1,8 @@
 model,auc,hit_at_k,candidates_test,entries_test,fund_quarters,ret_lag1,mom4_lag1,size_rank,peer_hold,peer_new,held_before,since_exit,fund_n,fund_new_rate,fund_id,spread_pct,t,p,quarters
-base rate (random),0.5,0.11464066634706427,,,,,,,,,,,,,,,,,
-peer popularity,0.6489911150390304,0.1726729933183188,,,,,,,,,,,,,,,,,
-re-enter past holdings,0.7040438858160701,0.20195770285177747,,,,,,,,,,,,,,,,,
-LightGBM,0.7149309319791284,0.20948727098508363,,,,,,,,,,,,,,,,,
-info,,,412900.0,15700.0,999.0,,,,,,,,,,,,,,
-importance,,,,,,0.005,0.008,0.011,0.03,0.004,0.016,0.078,0.501,0.03,0.316,,,,
-"returns: surprising minus expected new positions (pre-disclosure, %)",,,,,,,,,,,,,,,,-1.2900772449544289,-2.345593946387228,0.03221525814992531,17.0
+base rate (random),0.5,0.11496413001244424,,,,,,,,,,,,,,,,,
+peer popularity,0.6472899905010897,0.17255050659333634,,,,,,,,,,,,,,,,,
+re-enter past holdings,0.703451924247861,0.2025624986051874,,,,,,,,,,,,,,,,,
+LightGBM,0.7163711534743791,0.21219807734649018,,,,,,,,,,,,,,,,,
+info,,,412950.0,15734.0,999.0,,,,,,,,,,,,,,
+importance,,,,,,0.005,0.01,0.011,0.029,0.003,0.017,0.078,0.519,0.028,0.3,,,,
+"returns: surprising minus expected new positions (pre-disclosure, %)",,,,,,,,,,,,,,,,-1.3381006979271557,-2.17758591647109,0.04474667671487643,17.0

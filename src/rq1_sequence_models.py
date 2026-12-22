@@ -31,6 +31,7 @@ import robustness as RB
 import sample as SMP
 
 SEQ = 8
+FEAS = os.environ.get("FEASIBLE") == "1"
 SEED = int(os.environ.get("SEED", 7)); torch.manual_seed(SEED)
 np.random.seed(SEED)
 NUM = [f for f in BS.FEATURES if f != "fund_id"]
@@ -198,9 +199,15 @@ def main() -> None:
         add("their protocol", "majority (per fund)", majb, sub, block)
         add("their protocol", "logistic regression per fund", p_lr, sub, block)
         add("their protocol", "LSTM per fund", p_ls, sub, block)
+        if FEAS:  # R11: Cohen et al.'s feasible cases = held in all SEQ prior quarters
+            fe = X[mte][:, :, 6].all(axis=1)
+            sf = sub[fe]
+            for nm, pr in [("majority (per fund)", majb), ("logistic regression per fund", p_lr), ("LSTM per fund", p_ls)]:
+                add("their protocol, feasible cases", nm, pr[fe], sf, block)
+            rows[-1]["feasible_share"] = float(fe.mean())
         print(f"  block {block} done", flush=True)
     R = pd.DataFrame(rows)
-    R.to_csv(SMP.EXP / ("rq1_sequence_models.csv" if SEED == 7 else f"rq1_sequence_models_seed{SEED}.csv"), index=False)
+    R.to_csv(SMP.EXP / ("rq1_sequence_models_feasible.csv" if FEAS else "rq1_sequence_models.csv" if SEED == 7 else f"rq1_sequence_models_seed{SEED}.csv"), index=False)
     pd.set_option("display.width", 200)
     print(R.round(3).to_string(index=False))
     print("\nprotocol, averaged over blocks:",

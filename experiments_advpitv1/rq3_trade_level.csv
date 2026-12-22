@@ -1,0 +1,11 @@
+test,window,group,mean,t,quarters
+trade level,next_q,surprise trades,0.002102540077232093,0.7787714294168322,17
+trade level,next_q,predicted trades,-0.0019094332796313082,-1.0079851323138376,17
+trade level,next_q,surprise minus predicted,0.004011973356863401,1.0296022754602068,17
+BUY only: surprise minus predicted (raw return),next_q,BUY,-0.001890052571448575,-0.46088201348298036,17
+SELL only: surprise minus predicted (raw return),next_q,SELL,-0.0012557715763471158,-0.3011809627044866,17
+trade level,post_filing,surprise trades,-0.006660548945934016,-2.02883028047612,17
+trade level,post_filing,predicted trades,0.007436514042188308,1.7702876172619277,17
+trade level,post_filing,surprise minus predicted,-0.014097062988122326,-1.9012090045533825,17
+BUY only: surprise minus predicted (raw return),post_filing,BUY,-0.004230693117560374,-1.1573427168733774,17
+SELL only: surprise minus predicted (raw return),post_filing,SELL,-0.003751594882099989,-1.5932380938447115,17

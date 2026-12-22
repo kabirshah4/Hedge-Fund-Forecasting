@@ -1,0 +1,4 @@
+model,gain_points,ci_low,ci_high,matched
+fund x last action,2.6959161748313587,,,
+fund x last action x holding age,0.23447233760233166,,,
+LightGBM over lookup,1.2389940179026229,0.2823906470207014,2.3379553035479175,1.0

@@ -164,21 +164,24 @@ def rq1():
             (r"\quad + returns, EPU covariates", ch.loc["D", "accuracy"], ch.loc["D", "macro_f1"], ch.loc["D", "mean_fund_accuracy"], np.nan),
             ("TimesFM 2.5, zero-shot", tf.iloc[0]["accuracy"], tf.iloc[0]["macro_f1"], tf.iloc[0]["mean_fund_accuracy"], auc["TimesFM 2.5 (raw score)"]),
             ("Chronos, finance-trained", tf.iloc[1]["accuracy"], tf.iloc[1]["macro_f1"], tf.iloc[1]["mean_fund_accuracy"],
-             auc["Chronos finance-trained (raw score)"])]
+             auc["Chronos finance-trained (raw score)"]),
+            # trained end to end as a classifier: fund accuracy = majority + mean gain over 3 seeds (same cells)
+            ("Chronos-2, trained classifier", np.nan, np.nan,
+             b.loc["majority", "mean_fund_accuracy"] + pd.read_csv(ROOT / "experiments" / "fm_seed_paired.csv").chronos_gain.mean() / 100, np.nan)]
     ba = exp("A", "rq1_baselines.csv").set_index("model")
     sa = exp("A", "rq1_sequence_models.csv"); sa = sa[sa["check"] == "main split"].set_index("model")
     xa = exp("A", "rq1_extra.csv").set_index("model")
     adv = [ba.loc["majority", "mean_fund_accuracy"], xa.loc["recent majority (last 8 quarters)", "mean_fund_accuracy"],
            ba.loc["repeat", "mean_fund_accuracy"], sa.loc[rule, "mean_fund_accuracy"],
            sa.loc["logistic regression (pooled)", "mean_fund_accuracy"], sa.loc["LSTM (pooled, 8-quarter sequences)", "mean_fund_accuracy"],
-           ba.loc["lightgbm", "mean_fund_accuracy"]] + [np.nan] * 4
+           ba.loc["lightgbm", "mean_fund_accuracy"]] + [np.nan] * 5
     rows = [r[:4] + (adv[i],) + r[4:] for i, r in enumerate(rows)]
     best = [max(r[k] for r in rows if not np.isnan(r[k])) for k in (1, 2, 3, 4, 5)]
     lines = [r"\begin{table}[t]",
              r"  \caption{RQ1 and RQ2: predicting hedge funds' quarterly trades, test period 2022Q1--2026Q2. Columns 2--4: hand-picked sample (\testrowsM{} positions); ADV: fund accuracy for the main Form ADV sample (zero-shot foundation models run on the hand-picked sample only; see Sec.~\ref{sec:rq2} for Form ADV).",
              r"  Fund acc.\ is accuracy averaged over funds; AUC ranks",
              r"  BUY against SELL from each model's continuous score. Foundation models are zero-shot on each",
-             r"  position's share history. Best value in each column in bold. Fund accuracy is the primary metric; we keep LightGBM, best in the other three columns and within a point of the LSTM here.}",
+             r"  position's share history, except the trained classifier (mean of three seeds, fund accuracy only). Best value in each column in bold. Fund accuracy is the primary metric; we keep LightGBM, best in the other three columns and within a point of the LSTM here.}",
              r"  \label{tab:rq1}", r"  \footnotesize", r"  \setlength{\tabcolsep}{2pt}",
              r"  \begin{tabular}{@{}lccccc@{}}", r"    \toprule", r"    Model & Accuracy & Macro-F1 & Fund acc. & ADV & AUC \\", r"    \midrule"]
     for i, (name, acc, f1, fa, fadv, au) in enumerate(rows):
@@ -915,6 +918,12 @@ def roadmap():
         m(f"hogain{k}", num(H["gain"], sign=True)); m(f"holo{k}", num(H["lo"])); m(f"hohi{k}", num(H["hi"]))
         m(f"hofunds{k}", str(int(H["funds"]))); m(f"hopos{k}", f"{int(H['positions']):,}"); m(f"hoauc{k}", num(H["within_auc"], 2))
         m(f"hohab{k}", num(H["habit_acc"])); m(f"homod{k}", num(H["model_acc"]))
+    for k, d in [("A", "experiments_adv"), ("M", "experiments"), ("L", "experiments_longonly"), ("N", "experiments_nport"), ("F", "experiments_nportparent")]:
+        Fb = pd.read_csv(ROOT / d / "framework_baselines.csv").set_index("model")
+        m(f"cpmk{k}", num(Fb.loc["Markov (fund x last action)", "gain"], sign=True))
+    bv = pd.read_csv(ROOT / "experiments_advpitv1" / "rq1_bootstrap.csv")
+    bv = bv[(bv["resampling"] == "by fund") & (bv["metric"] == "mean per-fund accuracy")].iloc[0]
+    m("pitvgain", num(bv["gain_points"], sign=True))
     Hs = pd.read_csv(E / "hold_share.csv").set_index("sample")
     m("holdpoolA", num(Hs.loc["adv", "pooled"])); m("holdfundA", num(Hs.loc["adv", "fund_mean"]))
     Dg = pd.read_csv(E / "holdout_diag.csv")
@@ -987,6 +996,11 @@ def replication():
     B = pd.read_csv(ROOT / "experiments_nqv2_long" / "build_summary.csv").iloc[0]
     m("repmatch", num(B["cusip_match_pct"], 0)); m("repvalue", num(B["value_check_pct"], 0))
     m("repfunds", str(int(B["label_funds"]))); m("repfirst", str(int(B["first_year"])))
+    Fz = pd.read_csv(ROOT / "experiments_nqv2_long" / "rq1_sequence_models_feasible.csv")
+    Fz = Fz[Fz["check"] == "their protocol, feasible cases"]
+    fg = Fz.groupby("model")["mean_fund_accuracy"].mean() * 100
+    m("feaslstm", num(fg["LSTM per fund"])); m("feasbase", num(fg["majority (per fund)"]))
+    m("feasshare", num(Fz["feasible_share"].dropna().median() * 100, 0))
     for k, d in [("", "experiments_nqv2_long"), ("clean", "experiments_nqclean_long"), ("vone", "experiments_nq_long")]:
         S = pd.read_csv(ROOT / d / "rq1_sequence_models.csv")
         S = S[S["check"] == "their protocol"].groupby("model")["mean_fund_accuracy"].mean() * 100
