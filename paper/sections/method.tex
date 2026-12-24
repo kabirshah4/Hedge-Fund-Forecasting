@@ -7,8 +7,8 @@ $sh_{i,s,t-1}$:
 \[
 y_{i,s,t} =
 \begin{cases}
-\text{BUY} & \text{if } sh_{i,s,t} / sh_{i,s,t-1} - 1 \ge 0.01,\\
-\text{SELL} & \text{if } sh_{i,s,t} / sh_{i,s,t-1} - 1 \le -0.01,\\
+\text{BUY} & \text{if } sh_{i,s,t} / sh_{i,s,t-1} - 1 > 0.01,\\
+\text{SELL} & \text{if } sh_{i,s,t} / sh_{i,s,t-1} - 1 < -0.01,\\
 \text{HOLD} & \text{otherwise,}
 \end{cases}
 \]
@@ -34,11 +34,7 @@ portfolio weight and rank; the fund's number of holdings, last-quarter
 turnover, buy share and long-run average action; the stock's last-quarter
 return, four-quarter momentum and size rank; the share of the other funds
 \emph{in the same sample} that bought or sold the stock last quarter; and
-average economic policy uncertainty (EPU~\cite{baker2016epu}). As a check we add \firmn{} firm characteristics:
-book-to-market, earnings yield, ROA, gross profitability, operating margin,
-leverage, cash, and asset and sales growth from SEC XBRL statements (used only
-if the period ended at least 120 days before the cut-off date), and one-month
-return, 12--1 momentum, volatility, beta, illiquidity and turnover; they add \firmextraM{} [\firmextraloM, \firmextrahiM] points.
+average economic policy uncertainty (EPU~\cite{baker2016epu}). As a check we add \firmn{} firm characteristics: valuation, profitability, leverage and growth from SEC XBRL statements (period ended at least 120 days earlier), and momentum, volatility, beta and liquidity; they add \firmextraM{} [\firmextraloM, \firmextrahiM] points.
 
 \paragraph{Models.} \emph{Baselines:} each fund's most common training action
 (its \emph{habit}, the baseline of~\cite{cohen2026mimicking}); its most common action over the
@@ -62,8 +58,8 @@ tuned; 2021 is used only for early stopping and cut-offs (N-PORT, which starts i
 of~\cite{cohen2026mimicking}). We also report pooled accuracy, macro-F1, and
 measures that depend less on the class mix: the share of the
 baseline's errors that the model fixes, the reduction in log-loss relative to
-each fund's training class frequencies, the AUC for BUY versus SELL (within fund-quarter: at least four trades of both kinds, averaged by fund, then over funds), and per-fund balanced accuracy (\baccM\% vs.\ 33.3\% for habit; \baccgainM{} [\baccgainloM, \baccgainhiM] points).
-Confidence intervals resample whole funds (2,000 draws). To test whether a
+each fund's training class frequencies, the AUC for BUY versus SELL (within fund-quarter: at least four buys and sells in total and one of each, averaged by fund, then over funds), and per-fund balanced accuracy (\baccM\% vs.\ 33.3\% for habit; \baccgainM{} [\baccgainloM, \baccgainhiM] points).
+Confidence intervals resample whole funds (2,000 draws), holding fitted models and the test period fixed. To test whether a
 gain could be luck, we apply the Diebold--Mariano
 test~\cite{diebold1995comparing} to quarterly fund-averaged differences in
 accuracy and log-loss (Newey--West, one lag; correction of~\cite{harvey1997testing}).
@@ -91,9 +87,7 @@ regress \powmonths{} monthly returns of calendar-time portfolios on the Fama--Fr
 five factors~\cite{fama2015five} and momentum~\cite{carhart1997persistence},
 with Newey--West errors~\cite{newey1987hac} (lags equal to holding months); \rqthreesig{} of 24 such tests reach $|t| \geq 1.96$, about what chance gives. Quarters whose return window ends after our last price are dropped,
 not truncated. Yahoo returns cover the stocks behind 95\% of test positions; the rest, many of them delisted, are spread evenly across buys, sells, surprises and predicted trades. The main tests drop
-trades without a price. As a check we price them from all 13F filers' value
-over shares, scaling the next quarter's return to the window (ratios near
-split factors left out). As a stress test (not a bound), we treat every trade without a price as a delisting that loses 30\%
+trades without a price. As a check we price them from 13F values over shares. As a stress test (not a bound), we treat every trade without a price as a delisting that loses 30\%
 in the window. Each stock in the universe at quarter-end keeps its later
 returns even if it leaves the universe.
 

@@ -1487,6 +1487,20 @@ def nested_numbers():
     m("xaucM", num(Nn.auc, 3, sign=True)); m("xaucloM", num(Nn.auc_lo, 3)); m("xauchiM", num(Nn.auc_hi, 3))
     Ga = pd.read_csv(ROOT / "experiments_adv" / "lstm_ladder_full.csv").set_index("fund"); Gm = pd.read_csv(ROOT / "experiments" / "lstm_ladder_full.csv").set_index("fund")
     m("lsaccA", num(100 * Ga.mean(axis=1).mean())); m("lsaccM", num(100 * Gm.mean(axis=1).mean()))
+    Px = pd.read_csv(ROOT / "experiments" / "persistence_cross.csv", keep_default_na=False, na_values=[""]).set_index(["kind", "cell"])  # R18a
+    for nm, k in [("pxboth", ("estimate", "shared both")), ("pxbase", ("estimate", "separate baselines")), ("pxmod", ("estimate", "separate models")), ("pxnone", ("estimate", "nothing shared")), ("pxcross", ("estimate", "crossed")),
+                  ("pxdrop", ("estimate", "shared both - nothing shared")), ("pxnullboth", ("null", "shared both")), ("pxnullnone", ("null", "nothing shared")), ("pxsplit", ("split range", "nothing shared")), ("pxnof", ("no families", "nothing shared"))]:
+        r = Px.loc[k]; m(nm, num(r.value, 2)); m(nm + "lo", num(r.lo, 2)); m(nm + "hi", num(r.hi, 2))
+    pp = Px.loc["population"].value; m("pxpopmin", num(pp.min(), 2)); m("pxpopmax", num(pp.max(), 2)); m("pxn", str(int(Px.loc[("estimate", "nothing shared"), "funds"])))
+    m("pxcut", num(100 * Px.loc[("estimate", "shared both - nothing shared"), "value"] / Px.loc[("estimate", "shared both"), "value"], 0))
+    Fa = pd.read_csv(ROOT / "experiments" / "persistence_diff_funds.csv"); rkf = lambda v: v.groupby(Fa.population).rank(pct=True)  # R15c pairings
+    for nm, m1, m2, b1, b2 in [("pxoldab", "pA1", "pB2", "w11", "w22"), ("pxoldabx", "pA1", "pB2", "w21", "w12"), ("pxoldba", "pB1", "pA2", "w11", "w22"), ("pxoldbax", "pB1", "pA2", "w21", "w12")]:
+        m(nm, num(np.corrcoef(rkf(Fa[m1] - Fa[b1]), rkf(Fa[m2] - Fa[b2]))[0, 1], 2))
+    Mt = pd.read_csv(ROOT / "experiments" / "fm_matched.csv").set_index("sample")  # R18b
+    for k, sm in [("A", "Form ADV"), ("M", "hand-picked")]:
+        r = Mt.loc[sm]; m("fmmatch" + k, num(r.lgbmH_minus_chronos)); m("fmmatchlo" + k, num(r.lo)); m("fmmatchhi" + k, num(r.hi))
+    r = pd.read_csv(ROOT / "experiments_adv" / "framework_baselines.csv").set_index("model").loc["L4 + realized direction (diagnostic)"]
+    m("dirinc", num(r.diff_vs_main, sign=True)); m("dirinclo", num(r.diff_lo2)); m("dirinchi", num(r.diff_hi2))
     for nm, k in [("nofgap", ("published model, no families", "full - disjoint")), ("nofsep", ("separate models, no families", "disjoint"))]:  # R16
         r = Pd.loc[k]; m(nm, num(r.value, 2)); m(nm + "lo", num(r.lo, 2)); m(nm + "hi", num(r.hi, 2))
     Ll = pd.read_csv(ROOT / "experiments" / "lstm_ladder.csv").set_index(["sample", "measure"])  # R16a

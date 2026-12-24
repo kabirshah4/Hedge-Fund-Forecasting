@@ -43,9 +43,9 @@ for j, (meas, lab, mk) in enumerate([("gain over training majority", "shared bas
         yy = yb[i] + 0.22 - 0.22 * j
         b.plot([r.lo, r.hi], [yy, yy], color=COL[j], lw=0.9)
         b.plot(r.value, yy, mk, color=COL[j], ms=3.6, mec="white", mew=0.4, label=lab if i == 0 else None)
-D = pd.read_csv(ROOT / "experiments" / "persistence_diff.csv").set_index(["model", "measure"]).loc[("separate models", "disjoint")]
+D = pd.read_csv(ROOT / "experiments" / "persistence_cross.csv").set_index(["kind", "cell"]).loc[("estimate", "nothing shared")]
 yy = yb[-1] - 0.44
-b.plot([D.lo, D.hi], [yy, yy], color="#CC79A7", lw=0.9); b.plot(D.value, yy, "^", color="#CC79A7", ms=3.8, mec="white", mew=0.4, label="+ sep. models")
+b.plot([D.lo, D.hi], [yy, yy], color="#CC79A7", lw=0.9); b.plot(D.value, yy, "^", color="#CC79A7", ms=3.8, mec="white", mew=0.4, label="nothing shared")
 b.axvline(0, color="#888888", lw=0.5)
 b.set_yticks(yb, [s for _, s in rows]); b.tick_params(length=0, pad=2)
 b.set_xlabel("Rank corr. of per-fund gains, 1st vs. 2nd test half", labelpad=1)
