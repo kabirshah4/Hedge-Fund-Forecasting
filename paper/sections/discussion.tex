@@ -2,13 +2,12 @@
 
 \paragraph{What the evidence supports.} Beyond habit, hedge funds' 13F trades are hard to predict, and we find no evidence that they are harder to predict than other managers'. The contrast with the 71\% for mutual
 funds~\cite{cohen2026mimicking} is therefore not evidence of hedge fund
-secrecy or skill: our public rebuild of their setting gives \replstm\% against \repbase\% for habit. Nor does it show that unpredicted trades earn nothing. Our nulls concern public data only, not whether hedge funds use private information.
+secrecy or skill, and our public rebuild of their setting does not reach it. Our nulls concern public data only, not whether hedge funds use private information.
 
-\paragraph{What kind of trading is predictable?} We test four explanations: flows, rebalancing, turnover and active share. The ladder attributes accuracy to inputs, not mechanisms (position size may also reflect selection). Flows do not appear to drive it (gain \flowlowA{} in the quietest third of Form ADV fund-quarters, \flowhighA{} in the busiest). Rebalancing appears not to either: trades oppose a position's price drift only \againstmin--\againstmax\% of the time. Across \cffunds{} funds the gain falls with training-period turnover (\cfturn{} points per standard deviation [\cfturnlo, \cfturnhi]) and flow volatility (\cfflow{} [\cfflowlo, \cfflowhi]), not clearly with active share. Predictable managers trade little and repeat their own past actions in quiet quarters, which tentatively fits routine maintenance better than flows, rebalancing or index-like mandates, though our tests cannot exclude them.
+\paragraph{What kind of trading is predictable?} We test four explanations: flows, rebalancing, turnover and active share. The ladder attributes accuracy to inputs, not mechanisms (position size may also reflect selection). Flows do not appear to drive it (gain \flowlowA{} in the quietest third of Form ADV fund-quarters, \flowhighA{} in the busiest). Trades oppose a position's price drift \againstmin--\againstmax\% of the time, so we see no sign of simple drift rebalancing, though this coarse test cannot rule out rebalancing to targets. Across \cffunds{} fund entries (samples overlap) the gain falls with training-period turnover (\cfturn{} points per standard deviation [\cfturnlo, \cfturnhi]) and flow volatility (\cfflow{} [\cfflowlo, \cfflowhi]), not clearly with active share. Predictable managers trade little and repeat their past actions, which tentatively fits routine maintenance, though our tests cannot exclude the alternatives.
 
 \paragraph{Threats to validity.}
 \textbf{What 13F shows:} long positions at quarter-end, combined
   across a firm; no shorts, most derivatives or intra-quarter trades, and we drop the options it does list.
   \textbf{Samples:} the hand-picked list is curated.
   \textbf{Scope:} the universe excludes small stocks, where private information may matter most; a 13F ``fund'' is a management firm.
-  \textbf{Data and power:} Yahoo prices miss 5\% of test positions; RQ3 has \rqthreequartersM{} quarters.

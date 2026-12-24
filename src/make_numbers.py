@@ -337,7 +337,7 @@ def samples_table():
     lines = [r"\begin{table*}[t]",
              r"  \caption{The five samples, identical pipeline (test 2022Q1--2026Q2). Gains: points of mean per-fund accuracy",
              r"  over each fund's majority action, 95\% intervals resampling funds. ``Same training window'' retrains every",
-             r"  sample on 2020Q1--2021Q2, when N-PORT begins. The per-fund protocol of~\cite{cohen2026mimicking} (20 training,",
+             r"  sample on 2020Q1--2021Q2, the N-PORT training window. The per-fund protocol of~\cite{cohen2026mimicking} (20 training,",
              r"  8 test quarters, four blocks 2018Q3--2026Q2) needs 28 quarters, so not N-PORT.}",
              r"  \label{tab:samples}", r"  \small", r"  \setlength{\tabcolsep}{4pt}",
              r"  \begin{tabular}{@{}lccccc@{}}", r"    \toprule",
@@ -968,7 +968,7 @@ def framework_table():
     Dl = _dll("experiments_adv")
     neg = lambda x: x.replace("-0.0]", "0.0]").replace("-", "$-$")
     L = [r"\begin{table}[t]",
-         r"  \caption{Where the gain over habit comes from (Form ADV; HP: hand-picked gain). Gain: points of mean per-fund accuracy over the fund-majority baseline (95\% CI resampling funds); vs.\ main: paired difference from the main model (CI resampling funds and quarters); $\Delta$LL: share of global-frequency log-loss removed by each step; AUC: within fund-quarter, buys vs.\ sells. $^\dagger$Diagnostic: realized shares from the other random half of the fund-quarter; its AUC is within halves, not comparable.}",
+         r"  \caption{Where the gain over habit comes from (Form ADV; HP: hand-picked gain). Gain: points of mean per-fund accuracy over the fund-majority baseline (95\% CI resampling funds); vs.\ main: paired difference from the main model (CI resampling funds and quarters); $\Delta$LL: log-loss removed by each step, as a share of the global-frequency log-loss (a common denominator); AUC: within fund-quarter, buys vs.\ sells. $^\dagger$Diagnostic: realized shares from the other random half of the fund-quarter; its AUC is within halves, not comparable.}",
          r"  \label{tab:decomp}", r"  \footnotesize", r"  \setlength{\tabcolsep}{1.5pt}",
          r"  \begin{tabular}{@{}lccccc@{}}", r"    \toprule", r"    Model & Gain & vs.\ main & $\Delta$LL & AUC & HP \\", r"    \midrule"]
     for key, name, nested in rows:
@@ -1474,6 +1474,12 @@ def nested_numbers():
     for nm, k in [("prsgapfull", ("published model", "full - disjoint")), ("prsgapmatch", ("published model", "matched - disjoint")), ("prsbest", ("published model", "best")),
                   ("prssepsh", ("separate models", "full")), ("prssepdis", ("separate models", "disjoint")), ("prshalfdis", ("one half-window model", "disjoint"))]:
         r = Pd.loc[k]; m(nm, num(r.value, 2)); m(nm + "lo", num(r.lo, 2)); m(nm + "hi", num(r.hi, 2))
+    for nm, k in [("nofgap", ("published model, no families", "full - disjoint")), ("nofsep", ("separate models, no families", "disjoint"))]:  # R16
+        r = Pd.loc[k]; m(nm, num(r.value, 2)); m(nm + "lo", num(r.lo, 2)); m(nm + "hi", num(r.hi, 2))
+    Ll = pd.read_csv(ROOT / "experiments" / "lstm_ladder.csv").set_index(["sample", "measure"])  # R16a
+    for k, smp in [("A", "Form ADV"), ("M", "hand-picked")]:
+        for nm, meas in [("lsfull", "full gain"), ("lshab", "H3 gain"), ("lsextra", "full - H3"), ("lslgb", "full - lgb")]:
+            r = Ll.loc[(smp, meas)]; m(nm + k, num(r.value)); m(nm + "lo" + k, num(r.lo)); m(nm + "hi" + k, num(r.hi))
     Pc = pd.read_csv(ROOT / "experiments" / "persistence_calib.csv").set_index(["rho", "measure"])  # R15b
     m("calnulldis", num(Pc.loc[(0.0, "disjoint"), "mean"], 2)); m("calnulldislo", num(Pc.loc[(0.0, "disjoint"), "lo"], 2)); m("calnulldishi", num(Pc.loc[(0.0, "disjoint"), "hi"], 2))
     m("calnullsh", num(Pc.loc[(0.0, "full"), "mean"], 2)); m("calnullmatch", num(Pc.loc[(0.0, "matched"), "mean"], 2))

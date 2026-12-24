@@ -216,6 +216,12 @@ book-to-market and momentum benchmarks, hand-picked funds' sells return
 
 \paragraph{Benchmark.} The repository's \texttt{benchmark/} folder fixes the task, the splits and the label, and its evaluation script reports the metrics above (gain over the fund majority with fund and manager CIs, log-loss, within-fund-quarter AUC, and persistence with shared and disjoint baselines). It also checks that no training or validation rows are predicted, that the whole test set is covered and that probabilities are valid, and it warns when shared-baseline persistence exceeds the disjoint estimate. Its tests show each check catching a deliberately broken submission, and the reference model reproducing the Form ADV gain.
 
+\paragraph{Holdout on the older build.} On 2026Q3 the earlier Form ADV build, which included late filings, gave \hogainoldA{} [\holooldA, \hohioldA] (on-time build: \hogainA{} [\holoA, \hohiA]); on the same funds \hotraineff{} points come from its larger training set and \hofeateff{} from the holdout features.
+
+\paragraph{Ranking uncertainty.} Resampling fund-quarters, long-only managers rank last by accuracy in \rplastmain\% of draws, first by gain in \rpfirstmain\%, and both in \rpbothmain\%.
+
+\paragraph{LSTM on past actions only.} Same network and settings, three seeds, gain over the fund majority, fund-bootstrap CIs. Form ADV: all inputs \lsfullA{} [\lsfullloA, \lsfullhiA], fund identity and last three actions \lshabA{} [\lshabloA, \lshabhiA]; LSTM minus LightGBM \lslgbA{} [\lslgbloA, \lslgbhiA]. Hand-picked: \lsfullM{} [\lsfullloM, \lsfullhiM], \lshabM{} [\lshabloM, \lshabhiM] and \lslgbM{} [\lslgbloM, \lslgbhiM].
+
 \paragraph{Fund identity.} Dropping the fund-identity inputs (fund code and the fund's historical mean action) leaves LightGBM's gain at \abnoidM{} (hand-picked) and \abnoidA{} (Form ADV); identity and last action alone give \abidonlyM{} and \abidonlyA.
 
 \paragraph{LSTM seeds.} Across \lstmseedn{} random seeds the pooled LSTM's

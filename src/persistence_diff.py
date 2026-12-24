@@ -28,7 +28,7 @@ for name, smp in POPS:
     D = pd.DataFrame(D)
     has = D.index.isin(m1.index) & D.index.isin(m2.index); D = D[has].dropna(); D["population"] = name; J.append(D)
     print(name, len(D), flush=True)
-A = pd.concat(J); pop = A.population.to_numpy(); idx = [np.flatnonzero(pop == n) for n, _ in POPS]
+A = pd.concat(J); A.to_csv(ROOT / "experiments" / "persistence_diff_funds.csv"); pop = A.population.to_numpy(); idx = [np.flatnonzero(pop == n) for n, _ in POPS]
 
 
 def pooled(x, y, sel=None):  # Pearson of within-population percentile ranks, as persistence.py
@@ -50,6 +50,13 @@ for lab, P in SETS.items():
     e = est(P); bs = pd.DataFrame([est(P, s) for s in draws]); bsets[lab] = bs
     for d in (e, bs): d["full - disjoint"] = d["full"] - d["disjoint"]; d["matched - disjoint"] = d["matched"] - d["disjoint"]
     for k in e: rows.append({"model": lab, "measure": k, "value": e[k], "lo": bs[k].quantile(.025), "hi": bs[k].quantile(.975), "funds": len(A)})
+# R16: same without the N-PORT families, whose funds are already in the N-PORT population (ranks are within population)
+nof = np.flatnonzero(pop != "N-PORT fund families"); keep = [i for i in idx if pop[i[0]] != "N-PORT fund families"]
+g = np.random.default_rng(0); draws = [np.concatenate([i[g.integers(0, len(i), len(i))] for i in keep]) for _ in range(2000)]
+for lab in ("published model", "separate models"):
+    e = est(SETS[lab], nof); bs = pd.DataFrame([est(SETS[lab], s) for s in draws])
+    for d in (e, bs): d["full - disjoint"] = d["full"] - d["disjoint"]; d["matched - disjoint"] = d["matched"] - d["disjoint"]
+    for k in e: rows.append({"model": lab + ", no families", "measure": k, "value": e[k], "lo": bs[k].quantile(.025), "hi": bs[k].quantile(.975), "funds": len(nof)})
 R = pd.DataFrame(rows); R.to_csv(ROOT / "experiments" / "persistence_diff.csv", index=False); print(R.round(3).to_string(index=False))
 # calibrated simulation: only model skill is simulated, baselines are the realized ones
 s1, s2 = (A.mod1 - A.top1).to_numpy(), (A.mod2 - A.top2).to_numpy()
