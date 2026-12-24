@@ -1645,11 +1645,31 @@ def audit_numbers():  # R19: src/audit_checks.py, src/baseline_ties.py
     ci("notop", T.loc[("hand-picked hedge funds", "without the fund with the largest gain", "X")]); ci("notopr", T.loc[("hand-picked hedge funds", "without the fund with the largest gain", "H/X")], 0)
 
 
+def weighting_numbers():  # R20: src/audit_holes.py, src/pooled_ladder.py
+    pops = [("A", "Form ADV hedge funds"), ("M", "hand-picked hedge funds"), ("L", "long-only managers"), ("N", "N-PORT funds"), ("F", "N-PORT fund families")]
+    W = pd.read_csv(ROOT / "experiments" / "pooled_ladder.csv"); W7 = W[(W.seed == 7) & (W.weighting == "row-pooled")].set_index(["population", "measure"])
+    Hg = pd.read_csv(ROOT / "experiments" / "audit_holes_gain.csv").set_index(["population", "check"])
+    def ci(nm, r, d=1, sign=False):
+        m(nm, num(r.value, d, sign=sign)); m(nm + "lo", num(r.lo, d)); m(nm + "hi", num(r.hi, d))
+    for k, p in pops:
+        for nm, c in [("pwh", "H"), ("pwm", "M - H"), ("pwx", "X - M"), ("pwf", "X"), ("pwp", "H+position")]: ci(nm + k, W7.loc[(p, c)], 1, True)
+        ci("pwr" + k, W7.loc[(p, "H/X %")], 0)
+        for nm, c in [("hlall", "all"), ("hltop", "without largest gain"), ("hltrim", "trimmed 10%"), ("hlpool", "row-pooled gain")]: ci(nm + k, Hg.loc[(p, c)], 1, True)
+        m("hlup" + k, num(Hg.loc[(p, "% funds gaining")].value, 0)); m("hldown" + k, num(Hg.loc[(p, "% funds losing")].value, 0))
+        m("hlrows" + k, str(int(Hg.loc[(p, "rows of largest-gain fund")].value))); m("hlmax" + k, num(Hg.loc[(p, "largest gain")].value, sign=True))
+        m("pwten" + k, num(W7.loc[(p, "H")].top10_rows_pct, 0))
+    s = W[(W.weighting == "row-pooled") & (W.measure == "H/X %") & W.population.isin([pops[0][1], pops[1][1]])].value; m("pwseedlo", num(s.min(), 0)); m("pwseedhi", num(s.max(), 0))
+    s = W[(W.weighting == "row-pooled") & (W.measure == "H/X %") & ~W.population.isin([pops[0][1], pops[1][1]])].value; m("pwothmin", num(s.min(), 0))
+    Q = pd.read_csv(ROOT / "experiments" / "audit_holes_persistence.csv").set_index("measure"); r = Q.loc["controlling for action mix"]; ci("pmix", r, 2)
+    m("pmixnull", num(r.null, 2)); m("pmixnulllo", num(r.null_lo, 2)); m("pmixnullhi", num(r.null_hi, 2)); r = Q.loc["raw"]; m("prawnull", num(r.null, 2)); m("prawnulllo", num(r.null_lo, 2)); m("prawnullhi", num(r.null_hi, 2))
+    m("mixrho", num(Q.loc["persistence of action mix itself"].value, 2))
+
+
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
               data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, rq3_ci, shapley_rq3ho, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
-              llm_numbers, new_checks, review8, ladder_numbers, nested_numbers, persistence_numbers, r9_numbers, ontime_all_numbers, audit_numbers]:
+              llm_numbers, new_checks, review8, ladder_numbers, nested_numbers, persistence_numbers, r9_numbers, ontime_all_numbers, audit_numbers, weighting_numbers]:
         try:
             f()
         except Exception as e:  # missing inputs: keep that section's earlier macros and tables

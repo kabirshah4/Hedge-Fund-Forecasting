@@ -1,11 +1,11 @@
 \section{Discussion}
 
-\paragraph{What the evidence supports.} Beyond habit, hedge funds' 13F trades are hard to predict, and we find no evidence that they are harder to predict than other managers'. The gap to the 71\% for mutual funds~\cite{cohen2026mimicking} is not evidence of secrecy or skill: our public rebuild of their setting does not reach it either. Our nulls concern public data only.
+\paragraph{What the evidence supports.} Beyond habit, hedge funds' 13F trades are hard to predict, but no harder, as far as we can tell, than other managers'. Our nulls concern public data only.
 
-\paragraph{What kind of trading is predictable?} We test four explanations: flows, rebalancing, turnover and active share. Flows do not appear to drive it (gain \flowlowA{} in the quietest third of Form ADV fund-quarters, \flowhighA{} in the busiest). Trades oppose a position's price drift \againstmin--\againstmax\% of the time, no sign of simple drift rebalancing (rebalancing to targets is not ruled out). Across \cffunds{} fund entries (samples overlap) the gain falls with training-period turnover (\cfturn{} points per standard deviation [\cfturnlo, \cfturnhi]) and flow volatility (\cfflow{} [\cfflowlo, \cfflowhi]), not clearly with active share. These exploratory patterns tentatively fit routine maintenance; the alternatives are not excluded.
+\paragraph{What kind of trading is predictable?} Flows do not appear to drive it (gain \flowlowA{} in the quietest third of Form ADV fund-quarters, \flowhighA{} in the busiest). Trades oppose a position's price drift \againstmin--\againstmax\% of the time, no sign of simple drift rebalancing. Across \cffunds{} fund entries (samples overlap) the gain falls with training-period turnover (\cfturn{} points per standard deviation [\cfturnlo, \cfturnhi]) and flow volatility (\cfflow{} [\cfflowlo, \cfflowhi]), not clearly with active share. These patterns are exploratory.
 
 \paragraph{Threats to validity.}
 \textbf{What 13F shows:} long positions at quarter-end, combined
   across a firm; no shorts, most derivatives or intra-quarter trades, and we drop the options it does list.
-  \textbf{Samples:} the hand-picked list is curated.
+  \textbf{Samples:} the hand-picked list is curated. \textbf{Test reuse:} we revised samples and added checks after seeing 2022--2026Q2 results; only the first 2026Q3 score is free of this.
   \textbf{Scope:} the universe excludes small stocks, where private information may matter most; a 13F ``fund'' is a management firm.
