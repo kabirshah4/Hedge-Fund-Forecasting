@@ -14,6 +14,8 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
+from sklearn.metrics import roc_auc_score
+
 import baselines as B
 
 FUND = ["fund_id", "fund_changed", "fund_buy_share", "fund_hist_mean_action", "n_holdings", "epu_lag1"]
@@ -33,7 +35,18 @@ PF = np.vstack([ffreq.loc[x].to_numpy() if x in ffreq.index else glob for x in f
 PF = (PF + 1e-3) / (PF + 1e-3).sum(1, keepdims=True)
 hit0 = (PF.argmax(1) == y).astype(float); LL0 = -np.log(PF[np.arange(n), y])
 
-LL, HIT = {}, {}
+LL, HIT, AUC = {}, {}, {}
+BS = np.flatnonzero(y != 1); _cells = pd.DataFrame({"i": BS, "f": f[BS], "q": te["q"].to_numpy()[BS]}).groupby(["f", "q"]).i.apply(np.array)
+_cells = {k: i for k, i in _cells.items() if len(i) >= 4 and 0 < (y[i] == 2).sum() < len(i)}  # R15e, as ladder.wauc
+
+
+def fund_auc(score):
+    r = {}
+    for (fu, q), i in _cells.items():
+        r.setdefault(fu, []).append(roc_auc_score(y[i] == 2, score[i]))
+    return pd.Series({k: np.mean(v) for k, v in r.items()})
+
+
 for k in range(4):
     for sub in combinations("AWS", k):
         F = FUND + sum((GROUPS[g] for g in sub), [])
@@ -43,12 +56,12 @@ for k in range(4):
         pr = np.clip(m.predict(te[F], num_iteration=m.best_iteration), 1e-6, None)
         pr /= pr.sum(1, keepdims=True)
         key = frozenset(sub)
-        LL[key] = -np.log(pr[np.arange(n), y]); HIT[key] = (pr.argmax(1) == y).astype(float)
+        LL[key] = -np.log(pr[np.arange(n), y]); HIT[key] = (pr.argmax(1) == y).astype(float); AUC[key] = fund_auc(pr[:, 2] - pr[:, 0])
         print("".join(sub) or "L1", round(LL[key].mean(), 4), flush=True)
 
 
-def shap(D, g):  # per-row Shapley contribution: reduction of loss (D = LL) or gain in hits (D = -HIT)
-    out = np.zeros(n)
+def shap(D, g, size=None):  # per-row Shapley contribution: reduction of loss (D = LL) or gain in hits (D = -HIT)
+    out = np.zeros(size or n)
     for perm in permutations("AWS"):
         before = frozenset(perm[:perm.index(g)])
         out += D[before] - D[before | {g}]
@@ -77,14 +90,19 @@ def ci_pooled(v):  # row-pooled mean (log-loss, as in the paper), funds resample
 
 negHIT = {k: -v for k, v in HIT.items()}
 rows = []
+negAUC = {k: -v.to_numpy() for k, v in AUC.items()}; na = len(next(iter(negAUC.values())))
+adraws = [np.random.default_rng(1000 + b).integers(0, na, na) for b in range(2000)]
+aci = lambda v: np.percentile([v[d].mean() for d in adraws], [2.5, 97.5])
 for g in "AWS":
+    su = shap(negAUC, g, na)
     sl = shap(LL, g); sa = shap(negHIT, g) * 100
     pl, pa = per_fund(sl), per_fund(sa)
     rows.append({"group": NAMES[g], "shap_logloss": sl.mean(), "pct_of_L0": 100 * sl.mean() / LL0.mean(), "pct_lo": 100 * ci_pooled(sl)[0] / LL0.mean(), "pct_hi": 100 * ci_pooled(sl)[1] / LL0.mean(),
-                 "ll_lo": ci_pooled(sl)[0], "ll_hi": ci_pooled(sl)[1], "shap_acc_pts": pa.mean(), "acc_lo": ci(pa)[0], "acc_hi": ci(pa)[1]})
+                 "ll_lo": ci_pooled(sl)[0], "ll_hi": ci_pooled(sl)[1], "shap_acc_pts": pa.mean(), "acc_lo": ci(pa)[0], "acc_hi": ci(pa)[1], "shap_auc": su.mean(), "auc_lo": aci(su)[0], "auc_hi": aci(su)[1]})
 full = frozenset("AWS"); base = frozenset()
 tot_l = per_fund(LL[base] - LL[full]); tot_a = per_fund((HIT[full] - HIT[base]) * 100)
-rows.append({"group": "total (L1 -> all)", "shap_logloss": (LL[base] - LL[full]).mean(),
+ta = negAUC[base] - negAUC[full]
+rows.append({"group": "total (L1 -> all)", "shap_auc": ta.mean(), "auc_lo": aci(ta)[0], "auc_hi": aci(ta)[1], "shap_logloss": (LL[base] - LL[full]).mean(),
              "pct_of_L0": 100 * (LL[base] - LL[full]).mean() / LL0.mean(), "ll_lo": ci_pooled(LL[base] - LL[full])[0], "ll_hi": ci_pooled(LL[base] - LL[full])[1],
              "shap_acc_pts": tot_a.mean(), "acc_lo": ci(tot_a)[0], "acc_hi": ci(tot_a)[1]})
 out = pd.DataFrame(rows); out.to_csv(B.EXP / "shapley.csv", index=False)

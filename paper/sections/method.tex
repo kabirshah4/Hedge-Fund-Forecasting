@@ -18,11 +18,7 @@ detector for the rest (a share ratio near a split ratio, confirmed by an
 inverse move in the stock's 13F-implied price). The adjustment passes nine hand-checked cases (e.g.\
 Apple 4:1 in 2020, NVIDIA 10:1 in 2024, AMD with no split). We form no labels
 across a missed filing. At most \splitlikepct\% of prediction cases have a
-share ratio within 0.2\% of a split ratio with no split applied. This is an
-upper bound on missed splits, since many of these are trades that exactly
-double or halve a position. Only \cusipchangen{} test-period exits
-(\cusipchangepct\% of SELLs) coincide with a new position in a different CUSIP
-of the same issuer, the sign of a CUSIP change.
+share ratio within 0.2\% of a split ratio with no split applied. This is an upper bound: many are trades that exactly double or halve a position.
 
 \paragraph{Prediction task and timing.} As in~\cite{cohen2026mimicking}, we
 predict $y_{i,s,t}$ for positions held at the end of $t-1$. Features use only
@@ -31,8 +27,7 @@ quarter $t$ (a few are filed late; see below), plus prices and indices up to the
 from quarter $t$, so we predict trades not yet disclosed (some may already have occurred). In the all-inputs-on-time specification the prediction can thus be made 45 days into quarter $t$, before $t$ ends; the leakage audit conservatively dates it at the later due date of the report for $t$, and the return test starts at the end of $t$. Like
 \cite{cohen2026mimicking}, we exclude new positions (zero shares at $t-1$,
 \newM\% of labels in the main sample). Predicting \emph{which} of 500 stocks a
-fund will start buying is a different, far more imbalanced task, which we
-analyze separately (Section~\ref{sec:results}, \emph{New positions}). We split the data by time: training 2013Q3--2020Q4,
+fund will start buying is a different, far more imbalanced task\appx{ (Online Appendix)}. We split the data by time: training 2013Q3--2020Q4,
 validation 2021 (early stopping and cut-offs only), and test 2022Q1--2026Q2.
 
 \paragraph{Features.} \emph{Mechanics} are price drift (the stock's last-quarter return minus the fund's book return), fund-wide scaling (last quarter's share of buys and of changed positions) and position size (relative log weight; rank). All features: the fund's last three actions on the stock; holding age;
@@ -61,7 +56,7 @@ with one 32-unit layer, and joins the standardized static features and an
 stopping on 2021 log-loss; full settings in the code). All hyperparameters were fixed in advance rather than
 tuned; 2021 is used only for early stopping and cut-offs (N-PORT, which starts in late 2019: training 2020Q1--2021Q2, validation 2021H2).
 \emph{Foundation models and news:} Chronos-2~\cite{ansari2025chronos2}, TimesFM~2.5~\cite{das2024timesfm} and a Chronos pre-trained only on U.S.\ returns to 2020~\cite{rahimikia2025tsfm} forecast each position's share history zero-shot; Chronos-2 is also fine-tuned, used as an embedding for LightGBM, and trained end to end as a classifier. News sentiment, LLM ratings and ChronoBERT~\cite{he2025chrono} embeddings enter LightGBM as features, after removing headlines about funds' own stakes\appx{ (appendix)}.
-\emph{Decomposition.} With nested information sets (fund-level, then the fund's past actions on the stock, then the position's weight, rank and age, then stock characteristics, then the realized direction as a diagnostic), $L_k$ is the out-of-sample log-loss of LightGBM on the first $k$ sets ($L_0$: per-fund class frequencies) and $\Delta_k = L_{k-1}-L_k$; contributions are predictive and order-dependent, not causal (cf.~\cite{williamson2023vim}). \emph{Diagnostics:} two oracles that know quarter $t$: a rule predicting, for every position, the fund's most common actual action that quarter (SELL, HOLD or BUY), and LightGBM given the fund's actual quarter-$t$ buy share. Both use the other random half of the fund-quarter's positions, so a position's own label never enters (empty half: training majority). An earlier BUY-vs-SELL rule could not predict HOLD (\holdpoolA\% of Form ADV test cases, but \holdfundA\% for the average fund) and lost to habit (\oracletwoA).
+\emph{Decomposition.} With nested information sets (fund-level, then the fund's past actions on the stock, then the position's weight, rank and age, then stock characteristics, then the realized direction as a diagnostic), $L_k$ is the out-of-sample log-loss of LightGBM on the first $k$ sets ($L_0$: per-fund class frequencies) and $\Delta_k = L_{k-1}-L_k$; contributions are predictive and order-dependent, not causal (cf.~\cite{williamson2023vim}). \emph{Diagnostics:} two oracles that know quarter $t$: a rule predicting, for every position, the fund's most common actual action that quarter (SELL, HOLD or BUY), and LightGBM given the fund's actual quarter-$t$ buy share. Both use the other random half of the fund-quarter's positions, so a position's own label never enters (empty half: training majority).
 
 
 \paragraph{Metrics.} Our main measure is mean per-fund accuracy (the measure
@@ -92,10 +87,7 @@ by the share of their holders' trades the model predicted, net of the average st
 value always means the surprising trades did better. We test the \rqthreequartersM{}
 quarterly spreads (2022Q1--2026Q1; our prices end at 2026Q2's quarter-end) with Newey--West standard errors (one lag)
 and $t$-distribution $p$-values, and correct for multiple testing with Holm's
-method within each sample and across samples. Secondary versions (code repository) use the average-stock benchmark, sort trades by the model's probability of the
-action taken (surprise intensity), report all buys minus all sells, compare
-surprise and predicted trades within the same fund and quarter, use the
-three months after the filing (a copier's window), and relate each fund's predictability to its trades' payoff. We
+method within each sample and across samples. We
 regress \powmonths{} monthly returns of calendar-time portfolios on the Fama--French
 five factors~\cite{fama2015five} and momentum~\cite{carhart1997persistence},
 with Newey--West errors~\cite{newey1987hac} (lags equal to holding months); 3 spreads $\times$ 2 weightings $\times$ 4 holding windows (3, 6, 12 months; months 3--5) give 24 tests (\rqthreesig{} of 24 reach $|t| \geq 1.96$, about what chance gives). Quarters whose return window ends after our last price are dropped,

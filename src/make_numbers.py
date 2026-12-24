@@ -1470,6 +1470,25 @@ def nested_numbers():
     Ps = pd.read_csv(ROOT / "experiments" / "persistence.csv").query("population == 'pooled'").set_index("measure")  # R14 matched-length shared baseline
     m("prsmatchlo", num(min(Ps.loc[["shared matched-length baseline (later window)", "shared matched-length baseline (earlier window)"], "value"]), 2))
     m("prsmatchhi", num(max(Ps.loc[["shared matched-length baseline (later window)", "shared matched-length baseline (earlier window)"], "value"]), 2))
+    Pd = pd.read_csv(ROOT / "experiments" / "persistence_diff.csv").set_index(["model", "measure"])  # R15a, c
+    for nm, k in [("prsgapfull", ("published model", "full - disjoint")), ("prsgapmatch", ("published model", "matched - disjoint")), ("prsbest", ("published model", "best")),
+                  ("prssepsh", ("separate models", "full")), ("prssepdis", ("separate models", "disjoint")), ("prshalfdis", ("one half-window model", "disjoint"))]:
+        r = Pd.loc[k]; m(nm, num(r.value, 2)); m(nm + "lo", num(r.lo, 2)); m(nm + "hi", num(r.hi, 2))
+    Pc = pd.read_csv(ROOT / "experiments" / "persistence_calib.csv").set_index(["rho", "measure"])  # R15b
+    m("calnulldis", num(Pc.loc[(0.0, "disjoint"), "mean"], 2)); m("calnulldislo", num(Pc.loc[(0.0, "disjoint"), "lo"], 2)); m("calnulldishi", num(Pc.loc[(0.0, "disjoint"), "hi"], 2))
+    m("calnullsh", num(Pc.loc[(0.0, "full"), "mean"], 2)); m("calnullmatch", num(Pc.loc[(0.0, "matched"), "mean"], 2))
+    for nm, k in [("calgapfull", "full - disjoint"), ("calgapmatch", "matched - disjoint")]:
+        v = Pc.xs(k, level="measure")["mean"]; m(nm + "lo", num(v.min(), 2)); m(nm + "hi", num(v.max(), 2))
+    Fp = pd.read_csv(ROOT / "experiments_adv" / "fm_paired.csv").iloc[0]  # R15d
+    m("fmadvdiff", num(Fp.lgbm_minus_chronos)); m("fmadvdifflo", num(Fp.lo)); m("fmadvdiffhi", num(Fp.hi))
+    Sa = pd.read_csv(ROOT / "experiments_adv" / "shapley.csv").set_index("group")  # R15e
+    for nm, k in [("lag", "lagged actions"), ("wra", "weight, rank, age"), ("stock", "stock characteristics"), ("tot", "total (L1 -> all)")]:
+        r = Sa.loc[k]; m(f"shacc{nm}", num(r.shap_acc_pts, 1, sign=True)); m(f"shacc{nm}lo", num(r.acc_lo)); m(f"shacc{nm}hi", num(r.acc_hi))
+        m(f"shauc{nm}", num(r.shap_auc, 3, sign=True)); m(f"shauc{nm}lo", num(r.auc_lo, 3)); m(f"shauc{nm}hi", num(r.auc_hi, 3))
+    Pw = pd.read_csv(ROOT / "experiments" / "rq3_power.csv").set_index(["test", "spread"])
+    r = Pw.loc[("adv sample", "sells")]; m("tradeciloAs", num(r.ci_low, 2)); m("tradecihiAs", num(r.ci_high, 2))
+    oth = Pw.loc[[(t, s) for t in ["main sample", "adv sample", "longonly sample"] for s in ["sells", "buys"] if (t, s) != ("adv sample", "sells")]]
+    m("tradecihioth", num(oth.ci_high.max(), 2)); assert oth.ci_high.max() < 0.32 < r.ci_high
     Sm = pd.read_csv(ROOT / "experiments" / "prs_sim.csv").set_index(["true_rho", "estimator"])["mean"]  # R14a simulation
     m("simnulldis", num(Sm[(0.0, "disjoint")], 2)); m("simnullsh", num(Sm[(0.0, "shared_matched")], 2))
     m("simsixdis", num(Sm[(0.6, "disjoint")], 2)); m("simsixsh", num(Sm[(0.6, "shared_long")], 2))
