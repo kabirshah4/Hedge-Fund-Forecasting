@@ -1623,11 +1623,33 @@ def write():
     print(f"wrote {len(macros)} macros and {len(list(TAB.glob('*.tex')))} tables")
 
 
+def audit_numbers():  # R19: src/audit_checks.py, src/baseline_ties.py
+    pops = [("A", "Form ADV hedge funds"), ("M", "hand-picked hedge funds"), ("L", "long-only managers"), ("N", "N-PORT funds"), ("F", "N-PORT fund families")]
+    A = pd.read_csv(ROOT / "experiments" / "audit_checks.csv").set_index(["population", "check", "measure"])
+    T = pd.read_csv(ROOT / "experiments" / "baseline_ties.csv").set_index(["population", "check", "measure"])
+    def ci(nm, r, d=1, block=False):
+        m(nm, num(r.value, d)); m(nm + "lo", num(r.block_lo if block else r.lo, d)); m(nm + "hi", num(r.block_hi if block else r.hi, d))
+    tie = "no near-tied baselines (<5 points)"; fix = "no events, baseline from all training rows"
+    for k, p in pops:
+        ci("noev" + k, A.loc[(p, "no events", "X")]); ci("noevr" + k, A.loc[(p, "no events", "H/X")], 0)
+        ci("blk" + k, A.loc[(p, "all", "X")], 1, True)
+        r = A.loc[(p, "all", "NOV - X")]; m("nov" + k, num(r.value, sign=True)); m(f"nov{k}lo", num(r.lo)); m(f"nov{k}hi", num(r.hi))
+        ci("tie" + k, T.loc[(p, tie, "X")]); ci("tier" + k, T.loc[(p, tie, "H/X")], 0); m("tien" + k, str(int(T.loc[(p, "near-tied funds", "n")].value)))
+    fl = [A.loc[(p, "flag share of test rows %", "event")].value for _, p in pops]; m("evmin", num(min(fl))); m("evmax", num(max(fl)))
+    for nm, c in [("a", "0.5"), ("b", "0.75"), ("c", "0.9")]:
+        r = A.loc[("Form ADV hedge funds", f"purity>={c}", "X")]; ci("pur" + nm, r); m(f"pur{nm}n", str(int(r.funds))); ci(f"pur{nm}r", A.loc[("Form ADV hedge funds", f"purity>={c}", "H/X")], 0)
+    oth = [p for _, p in pops if p != "hand-picked hedge funds"]
+    for nm, D, c in [("allr", A, "all"), ("noevr", A, "no events"), ("tier", T, tie)]:
+        v = [D.loc[(p, c, "H/X")].value for p in oth]; m(nm + "min", num(min(v), 0)); m(nm + "max", num(max(v), 0))
+    ci("fixr", T.loc[("hand-picked hedge funds", fix, "H/X")], 0)
+    ci("notop", T.loc[("hand-picked hedge funds", "without the fund with the largest gain", "X")]); ci("notopr", T.loc[("hand-picked hedge funds", "without the fund with the largest gain", "H/X")], 0)
+
+
 def main():
     TAB.mkdir(exist_ok=True)
     for f in [sample_stats, rq1, samples_table, robust_table, style_table, rq2_table, rq3, rq3_main, mechanism,
               data_quality, u2000, fm_probe, hetero, news_cov, decomposition, within_spread, eq_matched, long_history, within_auc, balanced_acc, crowding, aggregation, exante, new_tests, dgtw, lstm_seeds, fm_longhist, fundid_ablation, thr_calib, book_context, e2e_adv, rq3_long, late_check, selection_test, e2e_rand, decomp_table, conc_match, fm_paired, roadmap, framework_table, rq3_ci, shapley_rq3ho, replication, scaling_labels, dollar_weighted, lsv, lstm_sweep, rank_split, who_departs, fm_e2e, survivors, val_sens, f1_numbers, lstm_ci, controls, extras, dm_numbers, weak_numbers, firm_numbers, big_yearly_numbers,
-              llm_numbers, new_checks, review8, ladder_numbers, nested_numbers, persistence_numbers, r9_numbers, ontime_all_numbers]:
+              llm_numbers, new_checks, review8, ladder_numbers, nested_numbers, persistence_numbers, r9_numbers, ontime_all_numbers, audit_numbers]:
         try:
             f()
         except Exception as e:  # missing inputs: keep that section's earlier macros and tables
