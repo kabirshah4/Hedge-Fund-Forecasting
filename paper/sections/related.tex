@@ -19,8 +19,7 @@ a simple persistence forecast beats all but one of them, with manager and
 stock features adding under 1.2\%. Simple heuristics and
 persistence also beat learned models at predicting mutual funds' next
 portfolios~\cite{thomaz2024nextportfolio} and asset
-allocations~\cite{zhong2026recoverability}. We study stock-level trade
-directions of hedge funds, with matched comparison samples.
+allocations~\cite{zhong2026recoverability}. None of these separates what a fund's own habit already predicts from what other inputs add, or tests the same design across hedge funds and mutual funds: \cite{cohen2026mimicking} report one learner against one baseline on mutual funds; \cite{izadifar2026holdings}, \cite{thomaz2024nextportfolio} and \cite{zhong2026recoverability} forecast weights, portfolios or allocations rather than per-position trade directions. We decompose the gain by input set with one learner, test selection within the portfolio, and measure persistence against disjoint baselines.
 
 \paragraph{Foundation models in finance.}
 Chronos~\cite{ansari2024chronos}, Chronos-2~\cite{ansari2025chronos2} and
