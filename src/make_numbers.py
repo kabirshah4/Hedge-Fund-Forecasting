@@ -345,7 +345,7 @@ def samples_table():
              r"    \cmidrule(lr){2-3} \cmidrule(lr){5-6}",
              r"     & Hand-picked & Form ADV & managers (13F) & Individual funds & Fund families \\", r"    \midrule"]
     for label, key in [("Funds (active in test)", "funds"),
-                       ("\\quad SELL/BUY/HOLD (\\%)", "mix"), ("Test cases", "test"), ("Training window", "train"),
+                       ("\\quad SELL/BUY/HOLD (\\%, all quarters)", "mix"), ("Test cases", "test"), ("Training window", "train"),
                        ("\\midrule Majority baseline", "base"), ("Gain [95\\% CI]", "gain"),
                        ("Baseline errors fixed", "err"),
 ("HOLD band $\\pm5\\%$, gain", "hb"),
@@ -1466,6 +1466,13 @@ def nested_numbers():
     Hc = pd.read_csv(ROOT / "experiments" / "habshare_ci.csv").set_index("population")  # R13a fund-bootstrap CI of H/X
     m("habsharelo", num(100 * Hc.loc[pj, "lo"], 0)); m("habsharehi", num(min(100 * Hc.loc[pj, "hi"], 100), 0))
     m("habshareothlo", num(100 * Hc.drop(pj).lo.min(), 0))
+    m("habsharetwlo", num(100 * Hc.loc[pj, "tw_lo"], 0)); m("habsharetwhi", num(100 * Hc.loc[pj, "tw_hi"], 0))
+    Ps = pd.read_csv(ROOT / "experiments" / "persistence.csv").query("population == 'pooled'").set_index("measure")  # R14 matched-length shared baseline
+    m("prsmatchlo", num(min(Ps.loc[["shared matched-length baseline (later window)", "shared matched-length baseline (earlier window)"], "value"]), 2))
+    m("prsmatchhi", num(max(Ps.loc[["shared matched-length baseline (later window)", "shared matched-length baseline (earlier window)"], "value"]), 2))
+    Sm = pd.read_csv(ROOT / "experiments" / "prs_sim.csv").set_index(["true_rho", "estimator"])["mean"]  # R14a simulation
+    m("simnulldis", num(Sm[(0.0, "disjoint")], 2)); m("simnullsh", num(Sm[(0.0, "shared_matched")], 2))
+    m("simsixdis", num(Sm[(0.6, "disjoint")], 2)); m("simsixsh", num(Sm[(0.6, "shared_long")], 2))
     C = pd.read_csv(ROOT / "experiments" / "cross_population.csv").set_index("population")
     nacc = {pop: C.loc[pop, "majority_acc"] + N.loc[pop, "gmx"] for pop, _ in keys}
     order = sorted(nacc, key=nacc.get)

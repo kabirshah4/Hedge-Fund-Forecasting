@@ -47,6 +47,27 @@ N-PORT years: LightGBM & \repnppool & \repvonenppool & \repcleannppool \\
 \end{tabular}
 \end{table}
 
+\begin{table}[h]
+\caption{Cohen et al.\ versus the public rebuild. ``Tested'' marks differences we can vary; the rest cannot be isolated without their data. This is a public-data transportability test, not a replication.}
+\small
+\begin{tabular}{@{}p{0.2\linewidth}p{0.28\linewidth}p{0.3\linewidth}l@{}}
+\toprule
+ & Cohen et al. & Rebuild & Tested \\
+\midrule
+Holdings & Morningstar & N-Q/N-CSR, then N-PORT (EDGAR) & no \\
+Years & 1990--2023 & \repfirst--2026 & partly (N-Q vs.\ N-PORT years) \\
+Funds & active U.S.\ mutual funds & \repfunds{} funds in our N-PORT trusts, $\ge$28 quarters & no \\
+Security match & vendor identifiers & name-to-CUSIP, \repmatch\% of equity rows & partly (v1, clean) \\
+Scored positions & feasible (held 8 prior quarters) & all, and feasible (median \feasshare\%) & yes \\
+Model & per-fund LSTM & per-fund LSTM; pooled LightGBM & yes \\
+Protocol & one model per fund & per-fund rolling (20/8 quarters); main split & yes \\
+Labels & buy/hold/sell & same definition as main text & no \\
+Weighting & as reported there & mean per-fund accuracy & no \\
+Result & 71\% vs.\ 52\% habit & \replstm\% vs.\ \repbase; feasible \feaslstm\% vs.\ \feasbase & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 On our own split (main protocol) these funds gain \repmain{} points
 [\repmainlo, \repmainhi] over habit. Before running the rebuild we set a
 rule: an LSTM accuracy near 71\% would point to the period or fund type;
@@ -181,7 +202,7 @@ book-to-market and momentum benchmarks, hand-picked funds' sells return
 
 \paragraph{Return power.} The primary spreads are returns per disclosure window (median \filinglagmedian{} days) and are not converted to months. Power uses the calendar-time version instead: a monthly spread over \powmonths{} months, regressed on the Fama--French five factors plus momentum with Newey--West standard errors. The minimum detectable effect at two-sided $\alpha=0.05$ and 80\% power is $(1.96+0.84)\times\mathrm{SE}\approx2.8\,\mathrm{SE}$. For trade-level spreads (predicted vs.\ unpredicted buys and sells) the standard errors are \tradesematmin--\tradesematmax\% per month, so the detectable effect is \trademdelo--\trademdehi\%, at or below the 0.32\% per month (3.86\% a year) stock-level alpha of~\cite{cohen2026mimicking}; every trade-level interval lies below 0.32\% (upper bound at most \tradecihimax\%). For stock-level sorts on the model's probability the detectable effect is \stockmdelo--\stockmdehi\%, larger than 0.32\%: their intervals ([\stockciloA, \stockcihiA] Form ADV; [\stockciloM, \stockcihiM] hand-picked) exclude 0.32\% only because their point estimates are negative, so at the stock level we cannot rule out a positive effect of that size.
 
-\paragraph{Persistence bounds.}\label{app:prs} Let fund $i$'s true gain in half $h$ be $g_{ih}$ with $\mathrm{Var}(g_{ih})=S$ and $\mathrm{Cov}(g_{i1},g_{i2})=C$, so true persistence is $\rho=C/S$. A baseline estimated with error adds $e_{ih}$ to the measured gain, with $\mathrm{Var}(e_{ih})=V$ and errors independent of true gains. \emph{Shared baseline:} $e_{i1}=e_{i2}=e_i$, so $\hat\rho_{\text{sh}}=(C+V)/(S+V)$, which exceeds $\rho$ whenever $\rho<1$ and equals $V/(S+V)>0$ when $\rho=0$. \emph{Disjoint baselines:} $e_{i1}\perp e_{i2}$, so $\hat\rho_{\text{dis}}=C/(S+V)=\rho\,S/(S+V)$, attenuated toward zero but of the right sign. Hence $\hat\rho_{\text{dis}}\le\rho\le\hat\rho_{\text{sh}}$ for $\rho\ge0$, and $\hat\rho_{\text{dis}}>0$ is evidence of persistence that a shared baseline cannot supply. The bound assumes errors independent of true gains and equal variances across halves; a disjoint window estimated on fewer quarters has larger $V$, which only widens the attenuation. The same logic applies to rank correlations approximately.
+\paragraph{Persistence simulation.}\label{app:prs} Under an additive model in which fund $i$'s measured gain in half $h$ is its true gain plus a baseline error, a shared baseline adds the error variance to the split-half covariance, and independent errors from disjoint windows do not. The actual baseline is a discrete training-majority class whose realized accuracy differs across halves, and the statistic is a Spearman correlation with ties, so we simulate it (\texttt{src/prs\_sim.py}; 300 funds, 150 test positions per half, 150 positions per baseline window, 500 replications). Each fund has SELL/HOLD/BUY shares drawn from a Dirichlet(2, 0.3, 2), so SELL and BUY are often close; the model's accuracy is the true majority share plus a skill term with known split-half correlation $\rho$, observed with binomial noise. With $\rho=0$ the disjoint estimator averages \simnulldis{} and a shared baseline of matched length \simnullsh; with $\rho=0.6$ they average \simsixdis{} and about \simsixsh. Shared baselines are biased upward under no persistence, and every estimator is strongly attenuated by sampling noise in the gains, so neither identifies $\rho$; a positive disjoint estimate is evidence of persistence, and its size is a lower bound only in this sense. In the data, a shared baseline from one window of the same length as each disjoint window gives \prsmatchlo--\prsmatchhi{} pooled, against \prsdisP{} for disjoint windows, so the drop is not an artefact of shorter windows. The fitted model itself is shared across halves (same training data and parameters); this can also correlate gains and is not removed by disjoint baselines.
 
 \paragraph{Dependence across managers and populations.} Twenty-five managers appear in both hedge-fund samples, and the overlap is larger for mutual funds: every fund family is an aggregate of N-PORT funds in our fund sample. Gains: resampling managers (registrant or filer CIK) instead of funds changes interval widths by a factor of \depwidthmin--\depwidthmax. Persistence with disjoint pre-test baselines, pooled: all funds \prsdisP{} (manager bootstrap [\prsdismgrlo, \prsdismgrhi]); fund families dropped \prsdisnofam{} [\prsdisnofamlo, \prsdisnofamhi]; each of the \dedupmgr{} managers counted once \prsdisdedup{} [\prsdisdeduplo, \prsdisdeduphi]. Persistence of gains beyond mechanics is \prsmechnofam{} [\prsmechnofamlo, \prsmechnofamhi] without families and \prsmechdedup{} [\prsmechdeduplo, \prsmechdeduphi] with each manager once, so it is not robust.
 

@@ -42,6 +42,19 @@ for name, smp in POPS:
     for _ in range(5000):
         i = rng.integers(0, len(h), len(h)); bs.append(h[i].mean() / x[i].mean())
     lo, hi = np.percentile(bs, [2.5, 97.5])
-    rows.append({"population": name, "H": h.mean(), "X": x.mean(), "share": h.mean() / x.mean(), "lo": lo, "hi": hi, "funds": len(h)})
+    # R14b: fund x quarter two-way bootstrap of the same ratio
+    S = te.groupby(["fund", "q"])[["c_H", "c_X", "c_maj"]].sum(); N = te.groupby(["fund", "q"]).size()
+    fu, qu = te.fund.unique(), np.sort(te.q.unique()); fi = {f: i for i, f in enumerate(fu)}; qi = {q: i for i, q in enumerate(qu)}
+    ia, ib = S.index.get_level_values(0).map(fi), S.index.get_level_values(1).map(qi)
+    Mx = {c: np.zeros((len(fu), len(qu))) for c in S.columns}; Nn = np.zeros((len(fu), len(qu)))
+    for c in S.columns: Mx[c][ia, ib] = S[c].to_numpy()
+    Nn[ia, ib] = N.to_numpy(); r2 = np.random.default_rng(0); tw = []
+    for _ in range(2000):
+        wf = np.bincount(r2.integers(0, len(fu), len(fu)), minlength=len(fu)); wq = np.bincount(r2.integers(0, len(qu), len(qu)), minlength=len(qu))
+        den = Nn @ wq; ok = (den > 0) & (wf > 0)
+        A = {c: np.sum(wf[ok] * (Mx[c] @ wq)[ok] / den[ok]) / wf[ok].sum() for c in Mx}
+        tw.append((A["c_H"] - A["c_maj"]) / (A["c_X"] - A["c_maj"]))
+    tlo, thi = np.percentile(tw, [2.5, 97.5])
+    rows.append({"population": name, "H": h.mean(), "X": x.mean(), "share": h.mean() / x.mean(), "lo": lo, "hi": hi, "tw_lo": tlo, "tw_hi": thi, "funds": len(h)})
     print(rows[-1], flush=True)
 pd.DataFrame(rows).to_csv(ROOT / "experiments" / "habshare_ci.csv", index=False)
