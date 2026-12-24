@@ -224,6 +224,8 @@ book-to-market and momentum benchmarks, hand-picked funds' sells return
 
 \paragraph{Fund identity.} Dropping the fund-identity inputs (fund code and the fund's historical mean action) leaves LightGBM's gain at \abnoidM{} (hand-picked) and \abnoidA{} (Form ADV); identity and last action alone give \abidonlyM{} and \abidonlyA.
 
+\paragraph{LightGBM seeds.} Refitting the ladder with \habseedn{} seeds, fund identity and past actions recover \habseedloA--\habseedhiA\% of the full model's gain (Form ADV), \habseedloM--\habseedhiM\% (hand-picked; \habseedavg\% for seed-averaged gains), \habseedloL--\habseedhiL\% (long-only), \habseedloN--\habseedhiN\% (N-PORT funds) and \habseedloF--\habseedhiF\% (families). The step from past actions to mechanics ranges over \mechseedloA{} to \mechseedhiA{} points for Form ADV, so its sign there is within seed noise; for long-only managers it is \mechseedloL{} to \mechseedhiL.
+
 \paragraph{LSTM seeds.} Across \lstmseedn{} random seeds the pooled LSTM's
 mean per-fund accuracy (hand-picked, main split) ranges from \lstmseedlo\%
 to \lstmseedhi\% (SD \lstmseedsd{} points).

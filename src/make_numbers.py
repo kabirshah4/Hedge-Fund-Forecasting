@@ -181,7 +181,7 @@ def rq1():
              r"  \caption{RQ1 and RQ2: predicting hedge funds' quarterly trades, test period 2022Q1--2026Q2. Columns 2--4: hand-picked sample (\testrowsM{} positions); ADV: fund accuracy for the main Form ADV sample (zero-shot foundation models run on the hand-picked sample only; see Sec.~\ref{sec:rq2} for Form ADV).",
              r"  Fund acc.\ is accuracy averaged over funds; AUC ranks",
              r"  BUY against SELL from each model's continuous score. Foundation models are zero-shot on each",
-             r"  position's share history, except the trained classifier (mean of three seeds, fund accuracy only). Best value in each column in bold. Fund accuracy is the primary metric; we keep LightGBM, best in the other three columns and within a point of the LSTM here.}",
+             r"  position's share history, except the trained classifier (mean of three seeds, fund accuracy only). Best value in each column in bold. The LSTM row is one seed; its three-seed means are \lsaccM\% and \lsaccA\% (ADV), so on ADV it only ties LightGBM.}",
              r"  \label{tab:rq1}", r"  \footnotesize", r"  \setlength{\tabcolsep}{2pt}",
              r"  \begin{tabular}{@{}lccccc@{}}", r"    \toprule", r"    Model & Accuracy & Macro-F1 & Fund acc. & ADV & AUC \\", r"    \midrule"]
     for i, (name, acc, f1, fa, fadv, au) in enumerate(rows):
@@ -729,6 +729,7 @@ def lstm_seeds():
     for f in fs:
         D = pd.read_csv(f)
         v.append(100 * D[(D["check"] == "main split") & D["model"].str.startswith("LSTM (pooled")]["mean_fund_accuracy"].iloc[0])
+    v += list(100 * pd.read_csv(E / "lstm_ladder_full.csv").set_index("fund")[["8", "9"]].mean())  # R16 seeds (7 is the published run)
     v = pd.Series(v)
     m("lstmseedn", str(len(v))); m("lstmseedlo", num(v.min())); m("lstmseedhi", num(v.max())); m("lstmseedsd", num(v.std(), 2))
 
@@ -965,6 +966,7 @@ def framework_table():
             ("L2 + position history", "$L_3$: + weight, rank, age", True),
             ("L3 + stock characteristics (main)", "$L_4$: + stock chars (main)", True), ("L4 + realized direction (diagnostic)", "$L_5$: + realized direction$^\\dagger$", True)]
     D = {k: pd.read_csv(ROOT / d / "framework_baselines.csv").set_index("model") for k, d in [("A", "experiments_adv"), ("M", "experiments")]}
+    m("Lonegain", num(D["A"].loc["L1 + fund-level"].gain, sign=True)); m("LonegainM", num(D["M"].loc["L1 + fund-level"].gain, sign=True))
     Dl = _dll("experiments_adv")
     neg = lambda x: x.replace("-0.0]", "0.0]").replace("-", "$-$")
     L = [r"\begin{table}[t]",
@@ -1474,6 +1476,17 @@ def nested_numbers():
     for nm, k in [("prsgapfull", ("published model", "full - disjoint")), ("prsgapmatch", ("published model", "matched - disjoint")), ("prsbest", ("published model", "best")),
                   ("prssepsh", ("separate models", "full")), ("prssepdis", ("separate models", "disjoint")), ("prshalfdis", ("one half-window model", "disjoint"))]:
         r = Pd.loc[k]; m(nm, num(r.value, 2)); m(nm + "lo", num(r.lo, 2)); m(nm + "hi", num(r.hi, 2))
+    Sl = pd.read_csv(ROOT / "experiments" / "seed_ladder.csv")  # R17: LightGBM seeds
+    g = Sl[Sl.population == "hand-picked hedge funds"]; assert Sl.ratio.min() == g.ratio.min()
+    m("habseedlo", num(g.ratio.min(), 0)); m("habseedhi", num(g.ratio.max(), 0)); m("habseedn", str(len(g))); m("habseedavg", num(100 * g.H.mean() / g.X.mean(), 0))
+    for k, pn in [("A", "Form ADV hedge funds"), ("M", "hand-picked hedge funds"), ("L", "long-only managers"), ("N", "N-PORT funds"), ("F", "N-PORT fund families")]:
+        g = Sl[Sl.population == pn]; m(f"habseedlo{k}", num(g.ratio.min(), 0)); m(f"habseedhi{k}", num(g.ratio.max(), 0)); m(f"mechseedlo{k}", num((g.M - g.H).min(), sign=True)); m(f"mechseedhi{k}", num((g.M - g.H).max(), sign=True))
+    Pa = pd.read_parquet(ROOT / "data" / "processed_adv" / "rq1_test_preds.parquet"); Pa["d"] = (Pa.pred_lightgbm == Pa.y).astype(int) - (Pa.pred_majority == Pa.y).astype(int)
+    qa = Pa.groupby(["period", "fund"]).d.mean().groupby("period").mean(); m("dmposA", str(int((qa > 0).sum())))
+    Nn = pd.read_csv(ROOT / "experiments" / "ladder_nested.csv").set_index("population").loc["hand-picked hedge funds"]
+    m("xaucM", num(Nn.auc, 3, sign=True)); m("xaucloM", num(Nn.auc_lo, 3)); m("xauchiM", num(Nn.auc_hi, 3))
+    Ga = pd.read_csv(ROOT / "experiments_adv" / "lstm_ladder_full.csv").set_index("fund"); Gm = pd.read_csv(ROOT / "experiments" / "lstm_ladder_full.csv").set_index("fund")
+    m("lsaccA", num(100 * Ga.mean(axis=1).mean())); m("lsaccM", num(100 * Gm.mean(axis=1).mean()))
     for nm, k in [("nofgap", ("published model, no families", "full - disjoint")), ("nofsep", ("separate models, no families", "disjoint"))]:  # R16
         r = Pd.loc[k]; m(nm, num(r.value, 2)); m(nm + "lo", num(r.lo, 2)); m(nm + "hi", num(r.hi, 2))
     Ll = pd.read_csv(ROOT / "experiments" / "lstm_ladder.csv").set_index(["sample", "measure"])  # R16a
@@ -1482,6 +1495,7 @@ def nested_numbers():
             r = Ll.loc[(smp, meas)]; m(nm + k, num(r.value)); m(nm + "lo" + k, num(r.lo)); m(nm + "hi" + k, num(r.hi))
     Pc = pd.read_csv(ROOT / "experiments" / "persistence_calib.csv").set_index(["rho", "measure"])  # R15b
     m("calnulldis", num(Pc.loc[(0.0, "disjoint"), "mean"], 2)); m("calnulldislo", num(Pc.loc[(0.0, "disjoint"), "lo"], 2)); m("calnulldishi", num(Pc.loc[(0.0, "disjoint"), "hi"], 2))
+    m("calthree", num(Pc.loc[(0.3, "disjoint"), "mean"], 2)); m("calthreelo", num(Pc.loc[(0.3, "disjoint"), "lo"], 2)); m("calthreehi", num(Pc.loc[(0.3, "disjoint"), "hi"], 2))
     m("calnullsh", num(Pc.loc[(0.0, "full"), "mean"], 2)); m("calnullmatch", num(Pc.loc[(0.0, "matched"), "mean"], 2))
     for nm, k in [("calgapfull", "full - disjoint"), ("calgapmatch", "matched - disjoint")]:
         v = Pc.xs(k, level="measure")["mean"]; m(nm + "lo", num(v.min(), 2)); m(nm + "hi", num(v.max(), 2))
