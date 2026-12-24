@@ -1662,6 +1662,8 @@ def weighting_numbers():  # R20: src/audit_holes.py, src/pooled_ladder.py
     s = W[(W.weighting == "row-pooled") & (W.measure == "H/X %") & ~W.population.isin([pops[0][1], pops[1][1]])].value; m("pwothmin", num(s.min(), 0))
     Q = pd.read_csv(ROOT / "experiments" / "audit_holes_persistence.csv").set_index("measure"); r = Q.loc["controlling for action mix"]; ci("pmix", r, 2)
     m("pmixnull", num(r.null, 2)); m("pmixnulllo", num(r.null_lo, 2)); m("pmixnullhi", num(r.null_hi, 2)); r = Q.loc["raw"]; m("prawnull", num(r.null, 2)); m("prawnulllo", num(r.null_lo, 2)); m("prawnullhi", num(r.null_hi, 2))
+    K = pd.read_csv(ROOT / "experiments" / "locked_2026-09-30.csv"); K = K[K.weighting == "row-pooled"].set_index(["population", "measure"])  # R21
+    for k, p in pops[:2]: ci("lkm" + k, K.loc[(p, "M - H")], 1, True); ci("lkh" + k, K.loc[(p, "H")], 1, True); ci("lkf" + k, K.loc[(p, "X")], 1, True); m("lkr" + k, num(K.loc[(p, "H/X %")].value, 0))
     m("mixrho", num(Q.loc["persistence of action mix itself"].value, 2))
 
 
