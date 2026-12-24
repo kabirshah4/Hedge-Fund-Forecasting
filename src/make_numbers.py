@@ -1463,6 +1463,9 @@ def nested_numbers():
     j = int(np.argmin(hs)); pj = keys[j][0]; hj = L[(L.population == pj) & (L.step == "level H")].acc.iloc[0]
     m("habminpop", {"Form ADV hedge funds": "Form ADV hedge funds", "hand-picked hedge funds": "hand-picked hedge funds", "long-only managers": "long-only managers", "N-PORT funds": "N-PORT funds", "N-PORT fund families": "fund families"}[pj])
     m("habminnum", num(hj, 2)); m("habminden", num(N.loc[pj, "gmx"], 2))
+    Hc = pd.read_csv(ROOT / "experiments" / "habshare_ci.csv").set_index("population")  # R13a fund-bootstrap CI of H/X
+    m("habsharelo", num(100 * Hc.loc[pj, "lo"], 0)); m("habsharehi", num(min(100 * Hc.loc[pj, "hi"], 100), 0))
+    m("habshareothlo", num(100 * Hc.drop(pj).lo.min(), 0))
     C = pd.read_csv(ROOT / "experiments" / "cross_population.csv").set_index("population")
     nacc = {pop: C.loc[pop, "majority_acc"] + N.loc[pop, "gmx"] for pop, _ in keys}
     order = sorted(nacc, key=nacc.get)
