@@ -395,7 +395,7 @@ def robust_table():
             ("\\quad LightGBM pooled", base, p["LightGBM pooled"]),
             ("BUY vs.\\ SELL only (no HOLD)", bsr.loc["majority (per fund)", "mean_fund_accuracy"] * 100, bsr.loc["LightGBM", "mean_fund_accuracy"] * 100),
             ("HOLD band $\\pm5\\%$ instead of $\\pm1\\%$", hb.loc["majority (per fund)", "mean_fund_accuracy"] * 100, hb.loc["LightGBM", "mean_fund_accuracy"] * 100),
-            ("Main result (Table~\\ref{tab:rq1})", b.loc["majority", "mean_fund_accuracy"] * 100, b.loc["lightgbm", "mean_fund_accuracy"] * 100)]
+            ("Main result (main text, Table 1)", b.loc["majority", "mean_fund_accuracy"] * 100, b.loc["lightgbm", "mean_fund_accuracy"] * 100)]
     lines = [r"\begin{table}[t]",
              r"  \caption{RQ1 robustness, hand-picked sample: mean per-fund accuracy of the per-fund majority",
              r"  baseline and each model. The rolling protocol follows~\cite{cohen2026mimicking}: 20 training and",

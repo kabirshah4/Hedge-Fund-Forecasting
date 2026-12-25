@@ -1,7 +1,8 @@
 % Online appendix. Build: tectonic appendix.tex. All numbers come from numbers.tex
 % (src/make_numbers.py); never type a result by hand.
-\documentclass[sigconf,nonacm]{acmart}
+\documentclass[sigconf,nonacm,balance=false]{acmart} % balancing the last page drops queued tables
 \usepackage{booktabs}
+\usepackage{placeins}
 \input{numbers}
 \begin{document}
 \title{Online Appendix: Habit, Mechanics, and Selection: What Predicts Institutional Trades in 13F Filings}
@@ -267,6 +268,7 @@ tried for end-to-end fine-tuning, the gain ranges from \fmswlo{} to
 \input{tables/rq2}
 \input{tables/rq3main}
 \input{tables/robust}
+\FloatBarrier
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
 \end{document}
