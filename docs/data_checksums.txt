@@ -1,0 +1,7 @@
+SHA-256 of the market-data files behind the paper (not redistributed), 2026-12-26
+6cb75243f42b7e11d1f53e4f9e471334f78803f87289bf3fab9767c6dc1681cd  data/processed/prices_daily.parquet
+68da4355d4105c8bec2ed568fbdaa0064970c342af0d2ebd4a408a9b612994b0  data/processed/prices_daily_pre.parquet
+7df08ffcdcdb2a1bb14e3c34e788fd96979e74ce1ffb3940a026fb7d890972e0  data/processed/implied_prices.parquet
+f00e3be04a3a0db69c4fd4fc7c8d681b61acd26349f152a97b77ba1c2ab0eea4  data/processed/universe.parquet
+3b4531484358307ad2c4e9fce03bd0657fbf249d41ffdb87f85a3481bc31e068  data/processed/cusip_map.parquet
+8820ed9800951a810a8ec6f645e5c8427c0bff2f40bab6c7a6cd124bf739c125  data/processed/splits.parquet

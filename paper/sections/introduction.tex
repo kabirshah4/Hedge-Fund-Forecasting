@@ -23,11 +23,11 @@ mutual funds under the same measure? \textbf{RQ2:} Do time-series foundation
 models or news improve the predictions? \textbf{RQ3:} Do unpredicted trades
 perform better?
 
-\textbf{Answer to RQ1:} modestly; for the average fund mostly from its own past trading, for the average hedge fund trade about equally from position size and scaling. LightGBM beats each
+\textbf{Answer to RQ1:} modestly; for the average fund mostly from its own past trading, for the average hedge fund trade about equally from position size and scaling (post hoc). LightGBM beats each
 hedge fund's own most common action by \gainA{} points [\gainloA, \gainhiA] (Form ADV funds; \gainM{} hand-picked),
 but the median fund gains \medgainA{}; we find no evidence that hedge funds are harder to predict
 than other managers. Beyond past actions and portfolio mechanics, every remaining public feature adds only \xinfoA{} [\xinfoloA, \xinfohiA] (at most \xinfoM{} in any population; \pwxA{} [\pwxAlo, \pwxAhi] per trade). \textbf{Answer to RQ2:} no; trained end to end as a
-classifier, Chronos-2 never beats LightGBM (hand-picked: \fmseedmean{} over three seeds vs.\ \fmseedlgb; Form ADV: \fmadvdiff{} points behind [\fmadvdifflo, \fmadvdiffhi]), and no foundation-model or news feature adds more than half a point. \textbf{Answer to RQ3:} not robustly; the one spread significant within its sample (Holm $p=\pdsellsholmM$; \pdsellsholmallM{} across samples)
+classifier, Chronos-2 never beats LightGBM (hand-picked: \fmseedmean{} over three seeds vs.\ \fmseedlgb; Form ADV: \fmadvdiff{} points behind [\fmadvdifflo, \fmadvdiffhi]), and no foundation-model or news feature adds more than half a point in point estimates. \textbf{Answer to RQ3:} not robustly; the one spread significant within its sample (Holm $p=\pdsellsholmM$; \pdsellsholmallM{} across samples)
 is not significant after size--momentum matching and is inconclusive on a frozen later quarter.
 
 

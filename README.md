@@ -1,6 +1,6 @@
-# What makes institutional trading predictable?
+# Habit, Mechanics, and Selection
 
-Code for the paper *What Makes Institutional Trading Predictable? Separating Portfolio Mechanics from Stock Selection in 13F Filings*.
+Code for the paper *Habit, Mechanics, and Selection: What Predicts Institutional Trades in 13F Filings*.
 
 It asks three questions:
 - **RQ1:** How predictable are hedge funds' quarterly buy/hold/sell decisions from public information?
@@ -23,12 +23,12 @@ All inputs are free and public: SEC Form 13F and Form ADV data, OpenFIGI, Yahoo 
 
 ## Reproducing (what works from a fresh clone)
 
-Checked on a fresh clone (2026-12-18):
+Checked on a fresh clone (2026-12-26):
 
 | Step | Command | Needs |
 |---|---|---|
 | Install | `uv venv -p 3.12 && uv pip install -e .` | nothing |
-| Paper numbers from saved results | `cd src && ../.venv/bin/python make_numbers.py` | nothing: about 1,760 of the paper's ~1,880 numbers are regenerated from the tracked `experiments*/` tables; the rest come from processed data, and the script prints which it kept |
+| Paper numbers from saved results | `cd src && ../.venv/bin/python make_numbers.py` | nothing: about 2,170 of the 2,422 generated numbers are rebuilt from the tracked `experiments*/` tables; the rest come from processed data, and the script prints which it kept |
 | Tests and benchmark | `python tests/run_tests.py`, `cd benchmark && python test_benchmark.py` | processed data (otherwise they print SKIP) |
 | Everything from raw SEC data | `./reproduce_all.sh` | `EDGAR_IDENTITY`, hand-downloaded files below, days of runtime |
 
@@ -74,6 +74,18 @@ Put these files in `data/raw/`:
 | 11 | `rq2_models.py`, `llm_memorization.py` | RQ2 |
 | 12 | `rq3_returns.py`, `rq3_factors.py`, `rq3_by_style.py` | RQ3 |
 | 13 | `leakage_audit.py` | future-scramble test |
+
+## Later checks (each script's docstring gives its usage)
+
+| Script | Question |
+|---|---|
+| `ladder.py`, `ladder_nested.py`, `seed_ladder.py`, `lstm_ladder.py` | what past actions, mechanics and other features each add |
+| `persistence_cross.py`, `persistence_diff.py` | persistence when test halves share a model, a baseline, both or nothing |
+| `audit_checks.py`, `baseline_ties.py` | hedge-fund share, corporate events, revisable inputs, near-tied baselines |
+| `audit_holes.py`, `pooled_ladder.py` | reliance on single funds; funds vs. trades weighted equally |
+| `locked_test.py` | saved models for the pre-specified 2026Q4 test (`docs/prereg_2026Q4.md`) |
+
+Yahoo prices are not redistributed; `docs/data_checksums.txt` identifies the copies used. `python tests/check_pdfs.py` checks the built PDFs for missing tables, figures or references.
 
 ## Rule-based sample (SEC Form ADV)
 
